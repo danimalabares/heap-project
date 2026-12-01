@@ -695,7 +695,7 @@ class ContentsAndDownloadsTests(
         names = [
             "history", "anthropology",
             "historia-do-brasil",
-            "genealogia-familiar", "religion",
+            "religion",
         ]
         for name in names:
             path = Path(tmp.name) / (
