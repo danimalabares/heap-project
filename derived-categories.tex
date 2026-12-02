@@ -1703,6 +1703,464 @@ requires a lot of formal theory, which
 is the construction of the derived
 category.''
 
+\section{Right derived functors}
+\label{section-right-derived-functors}
+%% speaker: Jethro van Ekeren, IMPA
+%% place: Homological Algebra, IMPA
+%% date: December 2, 2026
+
+Lecture of 2 December 2026 in Jethro
+van Ekeren's course on homological
+algebra at IMPA. It continues Section
+\ref{section-derived-functors-preview}.
+The starting point is that a bounded
+below complex can be replaced by a
+bounded below complex of injectives.
+Morphisms into such replacements can
+then be computed up to chain homotopy.
+This lets us apply a functor to a
+whole complex and recover the usual
+derived functors by taking cohomology.
+
+\medskip\noindent
+{\bf Sources.} Daniel's written notes
+cover the lecture. Four overlapping
+board photographs record the opening
+and the statement of the injective
+replacement proposition.
+The proof of that proposition follows
+van Ekeren's course notes
+\cite[Section 8.6, Proposition 8.6.1
+pages 155--156, 7 October version]
+{vanEkerenHomologicalAlgebra2026}.
+The previous lecture cites the online
+revision as Section 9.6. Four audio
+recordings supply spoken remarks.
+There is a gap during the injective
+replacement proof. The course notes
+supply the intervening construction.
+The argument below for the equivalence
+uses the Stacks Project
+\cite[Section 13.18]{stacks-project}.
+
+\medskip\noindent
+{\bf Boundedness.} The objects of
+$D^+(\mathcal{A})$ have vanishing
+cohomology in sufficiently low degrees.
+They can be represented by complexes
+with zero terms in sufficiently low
+degrees, by good truncation.
+In $D^-(\mathcal{A})$ the cohomology
+vanishes in sufficiently high degrees.
+In $D^b(\mathcal{A})$ it vanishes
+outside a finite interval. The board
+presents these categories using bounded
+representatives. See
+\cite[Definition 13.11.3, Tag 05RU]
+{stacks-project}. The bounded category
+is common in algebraic geometry.
+The bounded-below category gives
+room for injective resolutions to
+continue to the right.
+
+\medskip\noindent
+{\it Spoken.} The lower bound gives
+a starting point for induction.
+Jethro also pointed out the dual use
+of $D^-(\mathcal{A})$ for left derived
+functors computed by projective
+resolutions, which extend towards
+lower degrees.
+
+\medskip\noindent
+{\bf The degree-zero case.}
+The board first states what the
+construction must recover. Given
+a left exact additive functor
+$F:\mathcal{A}\to\mathcal{B}$, there
+is a total right derived functor
+$$
+RF:D^+(\mathcal{A})\to D^+(\mathcal{B}).
+$$
+The construction starts with enough
+injectives in $\mathcal{A}$.
+The familiar case is an object $A$
+placed in degree zero. Write $A[0]$
+for this complex. The formula is
+$$
+H^n(RF(A[0]))\cong R^nF(A).
+$$
+
+\medskip\noindent
+{\bf Daniel's question.}
+That last equation confuses me.
+I guess the RHS is the usual derived
+functors, which is the cohomology of
+an injective resolution. Ah! Now I
+get it: D\textasciicircum{}+ is a
+category of complexes, so we can
+compute the cohomology of RF(A). OK.
+
+\medskip\noindent
+{\bf Editorial answer.}
+For $A$ in degree zero, an ordinary
+injective resolution starts with
+$$
+0\to A\to I^0\to I^1\to\cdots.
+$$
+Its augmentation gives a
+quasi-isomorphism $A[0]\to I^\bullet$.
+Both sides of the displayed formula
+are obtained by taking $H^n$ of
+the same complex $F(I^\bullet)$.
+In this computation the cohomology
+is taken after applying $F$.
+See \cite[Section 13.20, Tag 0156]
+{stacks-project}.
+
+\begin{proposition}
+Suppose $\mathcal{A}$ has enough
+injectives. Every bounded below complex
+$A^\bullet$ admits a quasi-isomorphism
+$A^\bullet\to I^\bullet$ with
+$I^\bullet$ bounded below and each
+$I^n$ injective.
+\end{proposition}
+
+\begin{proof}
+This is the pushout construction in
+van Ekeren's course notes. Start
+with a monomorphism of the first term
+of $A^\bullet$ into an injective.
+Suppose the terms through degree $n$
+have been constructed. For the complexes
+cut off after degree $n$, the comparison
+is an isomorphism on cohomology below
+$n$ and a monomorphism in degree $n$.
+
+Let $Q_A$ and $Q_I$ be the cokernels
+of the differentials into $A^n$ and
+$I^n$, respectively. Form the pushout
+of $Q_A\to Q_I$ along the map
+$Q_A\to A^{n+1}$ induced by the
+differential. The pushout is $P$ in
+the square
+$$
+\xymatrix{
+Q_A \ar[r] \ar[d] & A^{n+1} \ar[d] \\
+Q_I \ar[r] & P.
+}
+$$
+Choose an embedding
+$P\hookrightarrow I^{n+1}$ into an
+injective. The maps from $Q_I$ and
+$A^{n+1}$ to $P$ supply the new
+differential and comparison map.
+The kernel of $Q_I\to P$ is the image
+of the kernel of $Q_A\to A^{n+1}$.
+This gives an isomorphism in degree
+$n$, using the previous monomorphism.
+Also, $A^{n+1}/\operatorname{im}d_A^n$
+embeds in the cokernel of
+$Q_I\to I^{n+1}$, since the cokernel
+of $Q_I\to P$ is precisely that
+quotient. This supplies the next
+monomorphism and completes the
+induction. Compare
+\cite[Lemma 13.18.3, Tag 013K]
+{stacks-project}.
+\end{proof}
+
+\begin{proposition}
+Let $\mathcal{I}$ be the full additive
+subcategory of injectives of
+$\mathcal{A}$. The natural functor
+$$
+i:K^+(\mathcal{I})\to D^+(\mathcal{A})
+$$
+is an equivalence.
+\end{proposition}
+
+The homotopy category of complexes
+in $\mathcal{I}$ makes sense because
+$\mathcal{I}$ is additive. For a
+derived category of injectives, one
+would first need to specify which
+complexes count as acyclic.
+A chain map $f:X^\bullet\to Y^\bullet$
+gives the roof
+$$
+X^\bullet
+\xleftarrow{\mathrm{id}}X^\bullet
+\xrightarrow{f}Y^\bullet.
+$$
+
+\begin{proof}
+The preceding proposition gives
+essential surjectivity. For full
+faithfulness, a bounded below complex
+of injectives $J^\bullet$ is
+$K$-injective. This means every
+map from an acyclic complex to
+$J^\bullet$ is null-homotopic. Here is
+the inductive argument. Write the
+acyclic source as $T^\bullet$ and
+the map as $f$. Suppose the homotopy
+identity has been arranged in degrees
+below $n$. The correction in degree
+$n$ is
+$$
+g^n=f^n-d_J^{n-1}h^n.
+$$
+The homotopy identity in degree $n-1$
+and the chain-map identity give
+$g^nd_T^{n-1}=0$. Since $T^\bullet$
+is acyclic, $d_T^n$ induces an
+embedding of the cokernel of
+$d_T^{n-1}$ into $T^{n+1}$. The map
+induced by $g^n$ on that cokernel
+extends to $h^{n+1}:T^{n+1}\to J^n$
+by injectivity of $J^n$. This gives
+the identity in degree $n$. The lower
+bound on $J^\bullet$ starts the
+induction with zero homotopies.
+
+If $s:C^\bullet\to X^\bullet$ is a
+quasi-isomorphism, its cone is
+acyclic. Applying
+$\operatorname{Hom}(-,J^\bullet)$
+to the cone triangle shows that
+precomposition with $s$ is bijective
+in the homotopy category.
+Thus a roof into $J^\bullet$ with
+left leg $s$ has a unique chain map
+representative up to homotopy.
+See \cite[Lemmas 13.31.2 and 13.31.4]
+{stacks-project}.
+\end{proof}
+
+\medskip\noindent
+{\bf Editorial clarification.}
+The homotopy argument uses an acyclic
+source. A map which induces zero on
+cohomology can still be nonzero in
+the derived category. For instance,
+a nonzero element of
+$\operatorname{Ext}^1(A,B)$ gives
+a map from $A[0]$ to $B[1]$.
+The source and target have their
+cohomology in different degrees.
+For faithfulness above, the map in
+question vanishes in the derived
+category itself.
+
+\medskip\noindent
+{\bf The exactness used here.}
+For a distinguished triangle
+$$
+A\xrightarrow{u}B\xrightarrow{v}C
+\longrightarrow A[1],
+$$
+the sequence
+$$
+\operatorname{Hom}(C,X)
+\xrightarrow{v^*}
+\operatorname{Hom}(B,X)
+\xrightarrow{u^*}
+\operatorname{Hom}(A,X)
+$$
+is exact. Both arrows act by
+precomposition. The connecting
+maps involve the shifts of the
+triangle. See
+\cite[Lemma 13.4.2]{stacks-project}.
+
+\medskip\noindent
+{\bf Construction of $RF$.}
+For a left exact additive functor
+$F:\mathcal{A}\to\mathcal{B}$, choose
+a quasi-inverse to $i$. The total
+right derived functor is the composite
+$$
+\begin{gathered}
+D^+(\mathcal{A})
+\xrightarrow{i^{-1}}K^+(\mathcal{I})
+\xrightarrow{F}K^+(\mathcal{B})
+\longrightarrow D^+(\mathcal{B}).
+\end{gathered}
+$$
+The middle arrow applies $F$ term
+by term and respects homotopies
+by additivity. The equivalence lifts
+the derived morphisms to chain maps
+up to homotopy, so it also defines
+the action of $RF$ on morphisms.
+
+An object $B$ is $G$-acyclic if
+$R^qG(B)=0$ for all $q>0$.
+
+\begin{theorem}
+Suppose $F:\mathcal{A}\to\mathcal{B}$
+and $G:\mathcal{B}\to\mathcal{C}$
+are left exact and $\mathcal{A}$
+and $\mathcal{B}$ have enough
+injectives. If $F(I)$ is $G$-acyclic
+for each injective $I$, then the
+canonical comparison is an
+isomorphism
+$$
+R(G\circ F)\cong RG\circ RF.
+$$
+\end{theorem}
+
+\medskip\noindent
+{\bf Adapted classes.} In the
+injective version of the definition,
+a class $\mathcal{E}$ adapted to $F$
+admits a monomorphism from every
+object into an object of $\mathcal{E}$.
+Also, $F$ sends every bounded below
+acyclic complex with terms in
+$\mathcal{E}$ to an acyclic complex.
+In the lecture the first condition
+was phrased using quasi-isomorphisms
+to complexes with terms in
+$\mathcal{E}$. One constructs these
+using the same pushouts as in the
+injective replacement proof, choosing
+each new term in $\mathcal{E}$.
+For an object in degree zero this
+amounts to successively embedding
+the object and then the successive
+cokernels. The resulting augmented
+resolution gives the desired
+quasi-isomorphism.
+
+Injectives are adapted to any additive
+$F$ when there are enough injectives.
+A bounded below acyclic complex of
+injectives is contractible. Apply the
+null-homotopy argument above to its
+identity map. An additive functor
+preserves the contracting homotopy.
+
+\medskip\noindent
+{\bf Daniel's note.}
+This reminds of the fact that acyclic
+resolutions compute cohomology, which
+is used in Dolbeault-de Rham type
+arguments.
+
+\medskip\noindent
+{\bf Editorial answer.}
+It is the same acyclic-resolution
+principle. In the bounded below case,
+any complex of $F$-acyclic objects
+computes $RF$ by applying $F$
+term by term. For sheaf cohomology
+one takes $F$ to be global sections.
+For instance, a Dolbeault resolution
+uses fine sheaves, which are acyclic
+for global sections on a complex
+manifold. See
+\cite[Lemma 13.16.7, Tag 015E]
+{stacks-project}.
+
+\medskip\noindent
+{\bf Editorial proof of the acyclic
+resolution rule.}
+For an acyclic bounded below complex
+$T^\bullet$ of $F$-acyclic objects,
+write $Z^n=\ker(d^n)$. The exact
+sequences
+$$
+0\to Z^n\to T^n\to Z^{n+1}\to 0
+$$
+show by induction that all $Z^n$
+are $F$-acyclic. The induction
+starts where $Z^n=0$. The long
+exact sequence of derived functors
+gives $R^qF(Z^{n+1})=0$ for $q>0$
+and shows that each displayed
+sequence stays exact under $F$.
+It follows that $F(T^\bullet)$
+is acyclic.
+
+Now replace a bounded below complex
+$E^\bullet$ of $F$-acyclic objects
+by an injective complex $I^\bullet$.
+The cone of the quasi-isomorphism
+$E^\bullet\to I^\bullet$ is acyclic
+and its terms are finite sums of
+$F$-acyclic objects. Applying $F$
+preserves the cone and leaves it
+acyclic by the argument above.
+Consequently the map
+$F(E^\bullet)\to F(I^\bullet)$ is
+a quasi-isomorphism, as required.
+
+\medskip\noindent
+{\bf Proof of the composition formula.}
+For the proof, resolve in
+$\mathcal{A}$. The resulting complex
+after applying $F$ has $G$-acyclic
+terms, so applying $G$ term by term
+already computes $RG$ on it.
+See \cite[Lemma 13.22.1, Tag 015M]
+{stacks-project}.
+
+\medskip\noindent
+{\bf The spectral sequence revisited.}
+The closing discussion returned to
+\href{https://www.heap-project.org/%
+tag/08CB}{the lecture of 28 October}.
+For an object $A$ of $\mathcal{A}$,
+choose an injective resolution
+$A[0]\to I^\bullet$ and put
+$K^\bullet=F(I^\bullet)$. A
+Cartan--Eilenberg resolution
+$K^\bullet\to J^{\bullet,\bullet}$
+resolves its terms, cycles, boundaries
+and cohomology compatibly. Its total
+complex is a bounded below injective
+replacement of $K^\bullet$. In each
+total degree there are only finitely
+many summands. This is a concrete
+way to choose an injective complex
+representing $RF(A[0])$. See
+\cite[Lemmas 13.21.2--13.21.3,
+Tags 015I and 015J]{stacks-project}.
+
+With the hypotheses of the
+composition theorem, applying $G$
+to the double complex and filtering
+its total complex gives
+$$
+E_2^{p,q}=R^pG(R^qF(A))
+\Longrightarrow R^{p+q}(G\circ F)(A).
+$$
+Jethro recalled this computation
+without reproving the spectral
+sequence. See
+\cite[Lemma 13.22.2, Tag 015N]
+{stacks-project}.
+
+\medskip\noindent
+{\bf Spoken preview of duality.}
+Jethro ended by recalling the
+adjunction between pullback and
+pushforward of sheaves of modules.
+The derived adjunction is
+$Lf^*\dashv Rf_*$ for a morphism
+of ringed spaces
+\cite[Lemma 20.28.1, Tag 079W]
+{stacks-project}. He pointed ahead
+to Verdier duality, where the other
+pushforward, with proper support,
+has a right adjoint in suitable
+derived categories. This is the
+exceptional inverse image $f^!$.
+
 \bibliography{my}
 \bibliographystyle{amsalpha}
 
