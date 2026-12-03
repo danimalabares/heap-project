@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deformations of Stanley-Reisner schemes: live slides</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+#box{position:absolute;left:0;top:0;background:#fff}
+#pg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.slot{position:absolute;background:#fff;overflow:hidden;visibility:hidden}
+.slot iframe{width:100%;height:100%;border:0;display:block}
+#fsb{position:fixed;right:8px;top:6px;font:12px Georgia,serif;color:#555;opacity:.35;z-index:5;white-space:nowrap}
+#fsb:hover{opacity:1}#fsb label{margin-left:8px;cursor:pointer}
+.big{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:10}
+.enl{position:absolute;right:122px;top:6px;z-index:3;font:12px Georgia,serif;padding:2px 7px;border:1px solid #d9d6cf;border-radius:4px;background:#fff;color:#1c1c1c;cursor:pointer}
+#tl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;line-height:1}
+#tl span{position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0;font-family:Georgia,serif}
+#tl span::selection{background:rgba(0,90,255,.3)}
+#ll{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#ll a{position:absolute;display:block;pointer-events:auto;cursor:pointer;border-radius:2px}
+#ll a:hover{background:rgba(42,91,215,.15)}
+#toc{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:#fff;overflow:auto;display:none;padding:14px 18px 18px;box-sizing:border-box;font:13px/1.35 Georgia,serif;color:#1c1c1c}
+#toc h2{font:bold 16px Georgia,serif;margin:0 0 8px}
+#toc h2 small{font:12px Georgia,serif;color:#777;margin-left:10px}
+#toc .cols{-webkit-column-count:2;column-count:2;-webkit-column-gap:26px;column-gap:26px}
+#toc a{display:block;padding:1px 4px 1px 34px;text-indent:-30px;color:#1c1c1c;text-decoration:none;cursor:pointer;border-radius:3px;-webkit-column-break-inside:avoid;break-inside:avoid}
+#toc a:hover{background:#eee}
+#toc a.part{font-weight:bold;margin-top:7px}
+#toc a.cur{background:#dde8ff}
+#toc a.sel{outline:2px solid #2a5bd7;outline-offset:-2px}
+#toc a b{display:inline-block;width:26px;text-indent:0;font-weight:normal;color:#777}
+#tocq{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:5px 8px;font:14px Georgia,serif;border:1px solid #bbb;border-radius:4px;outline:none}
+#tocq:focus{border-color:#2a5bd7}
+#tocn{color:#777;font-style:italic;display:none}
+@media (max-width:520px){#toc .cols{-webkit-column-count:1;column-count:1}}
+#help{position:fixed;left:0;top:0;right:0;bottom:0;z-index:21;background:#fff;overflow:auto;display:none;padding:14px 18px 18px;box-sizing:border-box;font:14px/1.4 Georgia,serif;color:#1c1c1c}
+#help h2{font:bold 16px Georgia,serif;margin:0 0 8px}
+#help h2 small{font:12px Georgia,serif;color:#777;margin-left:10px}
+#help table{border-collapse:collapse;max-width:640px}
+#help td{padding:4px 10px 4px 0;vertical-align:top;border-bottom:1px solid #eee}
+#help td:first-child{white-space:nowrap;width:1%}
+#help kbd{font:12px Menlo,Consolas,monospace;border:1px solid #bbb;border-radius:3px;padding:0 4px;background:#f6f6f6}
+#note{position:fixed;right:8px;bottom:6px;font:11px Georgia,serif;color:#888;display:none}
+</style></head><body>
+<div id="box"><img id="pg" alt=""></div>
+<div id="note"></div>
+<div id="toc"><h2>Contents<small>type to search; arrows to move, Enter to open, Esc to close</small></h2><input id="tocq" type="text" placeholder="Search slide titles" autocomplete="off" spellcheck="false"><div id="tocn">No slide title matches.</div><div class="cols" id="tocl"></div></div>
+<div id="help"><h2>Keys<small>? or Esc to close</small></h2><table>
+<tr><td><kbd>&rarr;</kbd> <kbd>PageDown</kbd> <kbd>l</kbd> <kbd>j</kbd></td><td>Next slide.</td></tr>
+<tr><td><kbd>&larr;</kbd> <kbd>PageUp</kbd> <kbd>h</kbd> <kbd>k</kbd></td><td>Previous slide.</td></tr>
+<tr><td><kbd>space</kbd></td><td>Play or pause the model on the slide. On a slide without a model: next slide.</td></tr>
+<tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Previous or next model on the slide.</td></tr>
+<tr><td><kbd>t</kbd></td><td>Contents, with a search box: type words of a title; <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes.</td></tr>
+<tr><td>click</td><td>A link on the slide (a word that points to another slide, a citation) jumps there.</td></tr>
+<tr><td><kbd>u</kbd> <kbd>i</kbd></td><td>Back to the place before the last jump, and forward again. A jump is the contents, a link, Home or End.</td></tr>
+<tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First and last slide.</td></tr>
+<tr><td><kbd>s</kbd></td><td>Static pictures or live models.</td></tr>
+<tr><td><kbd>f</kbd></td><td>Full screen.</td></tr>
+<tr><td><kbd>?</kbd></td><td>This help.</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Close the contents, this help or an enlarged model.</td></tr>
+</table></div>
+<div id="fsb"><label id="tocb" title="Table of contents. Key t.">Contents</label><label id="helpb" title="The keys of the slideshow. Key ?.">Help</label><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+<script>/*PDFJS*/</script>
+<script>
+/*DATA*/
+(function(){
+var cur=0,N=IMGS.length,box=document.getElementById("box"),pg=document.getElementById("pg"),
+    live=true,ready={},frames={},slotEls={},fsDone=false;
+var vcv=document.createElement("canvas"),pdfDoc=null,tok=0,rt=null;
+vcv.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;display:none";box.appendChild(vcv);
+var tl=document.createElement("div");tl.id="tl";box.appendChild(tl);
+var ll=document.createElement("div");ll.id="ll";box.appendChild(ll);
+// The links of the PDF (a word that points to another slide, a web address), as clickable areas over the slide.
+function goDest(d){
+  if(!pdfDoc||!d)return;
+  var pr=(typeof d==="string")?pdfDoc.getDestination(d):Promise.resolve(d);
+  pr.then(function(x){if(!x)return;var r=x[0];
+    if(typeof r==="number"){jump(r);return;}
+    return pdfDoc.getPageIndex(r).then(function(i){jump(i);});}).then(null,function(){});
+}
+function linkLayer(p,my){
+  var v0=p.getViewport({scale:1}),vp=p.getViewport({scale:box.clientWidth/v0.width});
+  p.getAnnotations().then(function(an){
+    if(my!==tok)return;ll.innerHTML="";
+    var i,a,r,e;
+    for(i=0;i<an.length;i++){a=an[i];if(a.subtype!=="Link"||!(a.dest||a.url))continue;
+      r=vp.convertToViewportRectangle(a.rect);e=document.createElement("a");
+      e.style.left=Math.min(r[0],r[2])+"px";e.style.top=Math.min(r[1],r[3])+"px";
+      e.style.width=Math.abs(r[2]-r[0])+"px";e.style.height=Math.abs(r[3]-r[1])+"px";
+      e.onclick=(function(b){return function(ev){ev.stopPropagation();ev.preventDefault();
+        if(b.dest){goDest(b.dest);}else{try{window.open(b.url,"_blank");}catch(x){}}};})(a);
+      ll.appendChild(e);}
+  },function(){});
+}
+// Invisible text over the slide, so that it can be selected and copied.
+function textLayer(p,my){
+  var v0=p.getViewport({scale:1}),sc=box.clientWidth/v0.width,tr=p.getViewport({scale:sc}).transform;
+  p.getTextContent().then(function(tc){
+    if(my!==tok)return;tl.innerHTML="";
+    var i,it,m,x,y,fh,sp,w;
+    for(i=0;i<tc.items.length;i++){it=tc.items[i];if(!it.str)continue;m=it.transform;
+      x=tr[0]*m[4]+tr[2]*m[5]+tr[4];y=tr[1]*m[4]+tr[3]*m[5]+tr[5];fh=Math.sqrt(m[2]*m[2]+m[3]*m[3])*sc;if(!(fh>0))continue;
+      sp=document.createElement("span");sp.textContent=it.str+(it.hasEOL?"\n":" ");
+      sp.style.left=x+"px";sp.style.top=(y-fh)+"px";sp.style.fontSize=fh+"px";tl.appendChild(sp);
+      w=sp.getBoundingClientRect().width;if(w>0&&it.width>0){sp.style.transform="scaleX("+(it.width*sc/w)+")";}}
+  },function(){});
+}
+function render(){
+  if(!pdfDoc)return;var my=++tok;vcv.style.display="none";ll.innerHTML="";
+  pdfDoc.getPage(cur+1).then(function(p){
+    try{textLayer(p,my);}catch(e){}
+    try{linkLayer(p,my);}catch(e){}
+    var dpr=window.devicePixelRatio||1,w=Math.round(box.clientWidth*dpr),v0=p.getViewport({scale:1}),v=p.getViewport({scale:w/v0.width});
+    var c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);
+    p.render({canvasContext:c.getContext("2d"),viewport:v,background:"#ffffff"}).promise.then(function(){
+      if(my!==tok)return;vcv.width=c.width;vcv.height=c.height;vcv.getContext("2d").drawImage(c,0,0);vcv.style.display="block";});
+  });
+}
+function laterRender(){if(rt){clearTimeout(rt);}rt=setTimeout(render,150);}
+function initPdf(){
+  try{
+    var bin=atob(PDFB64),n=bin.length,u=new Uint8Array(n),i;for(i=0;i<n;i++){u[i]=bin.charCodeAt(i);}
+    pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([WORKER],{type:"text/javascript"}));
+    pdfjsLib.getDocument({data:u}).promise.then(function(d){pdfDoc=d;render();},function(){});
+  }catch(e){}
+}
+function size(){laterRender();
+  var W=window.innerWidth||document.documentElement.clientWidth,H=window.innerHeight||document.documentElement.clientHeight;
+  var w=W,h=W/ASPECT; if(h>H){h=H;w=H*ASPECT;}
+  box.style.width=w+"px";box.style.height=h+"px";box.style.left=((W-w)/2)+"px";box.style.top=((H-h)/2)+"px";
+}
+function mount(id){
+  if(frames[id])return;
+  var f=document.createElement("iframe");f.setAttribute("scrolling","no");
+  slotEls[id].appendChild(f);frames[id]=f;
+  var d=f.contentWindow.document;d.open();d.write(MODELS[id]);d.close();
+}
+function show(i){
+  if(i<0||i>=N)return;
+  var k,j,list;
+  if(i!==cur){
+    list=SLOTS[cur]||[];
+    for(j=0;j<list.length;j++){
+      var old=frames[list[j].id];if(old){old.contentWindow.postMessage("live-hide","*");}
+    }
+  }
+  for(k in slotEls){slotEls[k].style.display="none";}
+  cur=i;pg.src=IMGS[i];render();
+  list=SLOTS[i]||[];
+  for(j=0;j<list.length;j++){var id=list[j].id;slotEls[id].style.display="block";
+    slotEls[id].style.visibility=(live&&ready[id])?"visible":"hidden";mount(id);
+    try{frames[id].contentWindow.postMessage(live?"live-show":"live-hide","*");}catch(e){}}
+  try{location.hash=String(i+1);}catch(e){}
+  if(tocOpen()){sel=cur;tocMark();}
+  var nx=IMGS[i+1];if(nx){(new Image()).src=nx;}
+}
+// Space on a slide with a model: play or pause it (a model without an animation starts or stops turning). Elsewhere: next slide.
+// Up and down arrows on such a slide: the previous or the next model.
+function model(d){var list=SLOTS[cur]||[],j;
+  for(j=0;j<list.length;j++){if(list[j].auto&&frames[list[j].id]){try{frames[list[j].id].contentWindow.postMessage(d>0?"live-next":"live-prev","*");}catch(e){}}}}
+function space(){var list=SLOTS[cur]||[],j,hit=false;
+  for(j=0;j<list.length;j++){if(live&&frames[list[j].id]){hit=true;try{frames[list[j].id].contentWindow.postMessage("live-toggle","*");}catch(e){}}}
+  if(!hit){show(cur+1);}}
+var tocEl=document.getElementById("toc"),tocL=document.getElementById("tocl"),tocA=[];
+(function(){var i,a;for(i=0;i<N;i++){a=document.createElement("a");var t=(typeof TOC!=="undefined"&&TOC[i])||["",false];
+  a.innerHTML="<b>"+(i+1)+"</b>";a.appendChild(document.createTextNode(t[0]||("Slide "+(i+1))));if(t[1]){a.className="part";}
+  a.onclick=(function(k){return function(e){e.stopPropagation();tocShow(false);jump(k);};})(i);tocL.appendChild(a);tocA.push(a);}})();
+var sel=0;
+// Help: the keys of the slideshow. ? opens and closes it; Esc closes it; any other key closes it and then acts as usual.
+var helpEl=document.getElementById("help");
+function helpOpen(){return helpEl.style.display==="block";}
+function helpShow(v){helpEl.style.display=v?"block":"none";if(v){tocShow(false);try{window.focus();}catch(e){}}}
+helpEl.onclick=function(){helpShow(false);};
+function tocMark(){var i;for(i=0;i<tocA.length;i++){tocA[i].className=tocA[i].className.replace(/ ?(cur|sel)/g,"")+(i===cur?" cur":"")+(i===sel?" sel":"");}}
+function tocSel(i,d){d=d||(i>=sel?1:-1);while(i>=0&&i<tocA.length&&tocA[i].style.display==="none"){i+=d;}
+  if(i<0||i>=tocA.length)return;sel=i;tocMark();try{tocA[sel].scrollIntoView({block:"nearest"});}catch(e){}}
+// Left or right in the contents: the entry at the same height in the other column.
+function tocSide(d){var r=tocA[sel].getBoundingClientRect(),i,q,best=-1,bd=1e9,dy;
+  for(i=0;i<tocA.length;i++){q=tocA[i].getBoundingClientRect();
+    if(tocA[i].style.display!=="none"&&(d>0?q.left>r.left+20:q.left<r.left-20)){dy=Math.abs(q.top-r.top);if(dy<bd){bd=dy;best=i;}}}
+  if(best>=0){tocSel(best);}}
+// Keys while the contents are open. Returns true when the key was used.
+function tocKey(k){
+  if(k==="ArrowDown"||k==="Down"||k===40||k==="j"){tocSel(sel+1);}
+  else if(k==="ArrowUp"||k==="Up"||k===38||k==="k"){tocSel(sel-1);}
+  else if(k==="ArrowRight"||k==="Right"||k===39||k==="l"){tocSide(1);}
+  else if(k==="ArrowLeft"||k==="Left"||k===37||k==="h"){tocSide(-1);}
+  else if(k==="Home"||k===36){tocSel(0,1);}
+  else if(k==="End"||k===35){tocSel(tocA.length-1,-1);}
+  else if(k==="Enter"||k===13||k===" "||k==="Spacebar"||k===32){if(tocVis(sel)){tocShow(false);jump(sel);}}
+  else{return false;}
+  return true;}
+function tocOpen(){return tocEl.style.display==="block";}
+function tocShow(v){tocEl.style.display=v?"block":"none";
+  if(v){tocQ.value="";tocFilter();sel=cur;tocMark();try{tocA[cur].scrollIntoView({block:"center"});}catch(e){}try{window.focus();}catch(e){}try{tocQ.focus();}catch(e){}}
+  else{try{tocQ.blur();}catch(e){}}}
+// Search in the contents: keep the slides whose title (or number) contains every word typed.
+var tocQ=document.getElementById("tocq"),tocN=document.getElementById("tocn");
+function norm(x){x=String(x).toLowerCase();try{x=x.normalize("NFD").replace(/[̀-ͯ]/g,"");}catch(e){}return x;}
+function tocVis(i){return tocA[i]&&tocA[i].style.display!=="none";}
+function tocFilter(){var w=norm(tocQ.value).split(/\s+/).filter(function(z){return z;}),i,j,ok,txt,first=-1,n=0;
+  for(i=0;i<tocA.length;i++){txt=norm(tocA[i].textContent);ok=true;
+    for(j=0;j<w.length;j++){if(txt.indexOf(w[j])<0){ok=false;break;}}
+    tocA[i].style.display=ok?"":"none";if(ok){n++;if(first<0){first=i;}}}
+  tocN.style.display=n?"none":"block";
+  if(!tocVis(sel)){sel=first<0?sel:first;}tocMark();}
+tocQ.addEventListener("input",function(){tocFilter();if(tocVis(sel)){try{tocA[sel].scrollIntoView({block:"nearest"});}catch(e){}}},false);
+// Jumps (contents, Home, End) are remembered: u goes back to the place before the jump, i goes forward again (as next_state/prev_state in Sioyek).
+var back=[],fwd=[];
+function jump(i){if(i<0||i>=N||i===cur)return;back.push(cur);fwd=[];show(i);}
+function goBack(){if(!back.length)return;fwd.push(cur);show(back.pop());}
+function goFwd(){if(!fwd.length)return;back.push(cur);show(fwd.pop());}
+function setLive(v){live=v;show(cur);
+  var n=document.getElementById("note");n.style.display=v?"none":"block";n.textContent="static pictures (press s for live models)";}
+(function build(){
+  var p,list,j,s,e;
+  for(p in SLOTS){list=SLOTS[p];for(j=0;j<list.length;j++){s=list[j];e=document.createElement("div");
+    e.className="slot";e.style.left=(s.rect[0]*100)+"%";e.style.top=(s.rect[1]*100)+"%";
+    e.style.width=(s.rect[2]*100)+"%";e.style.height=(s.rect[3]*100)+"%";box.appendChild(e);slotEls[s.id]=e;}}
+})();
+window.addEventListener("message",function(ev){
+  var m=String(ev.data||"");
+  if(m.indexOf("live-key:")===0){var kk=m.slice(9);
+    if(kk==="?"){helpShow(!helpOpen());try{window.focus();}catch(e){}return;}
+    if(helpOpen()){helpShow(false);if(kk==="Escape"){try{window.focus();}catch(e){}return;}}
+    if(tocOpen()&&tocKey(kk)){}
+    else if(kk==="t"||kk==="T"){tocShow(!tocOpen());}else if(kk==="u"){goBack();}else if(kk==="i"){goFwd();}else if(kk==="Escape"){tocShow(false);}else if(kk===" "){space();}else if(kk==="ArrowDown"){model(1);}else if(kk==="ArrowUp"){model(-1);}else if(kk==="ArrowRight"||kk==="PageDown"||kk==="l"||kk==="j"){show(cur+1);}else if(kk==="ArrowLeft"||kk==="PageUp"||kk==="h"||kk==="k"){show(cur-1);}
+    try{window.focus();}catch(e){}return;}
+  if(m.indexOf("live-ready:")!==0)return;
+  var id=m.slice(11);ready[id]=true;
+  if(slotEls[id]&&slotEls[id].style.display==="block"&&live){slotEls[id].style.visibility="visible";}
+},false);
+function fsOn(){
+  var e=document.documentElement,r=e.requestFullscreen||e.webkitRequestFullscreen||e.mozRequestFullScreen||e.msRequestFullscreen;
+  try{if(r){r.call(e);}}catch(x){}
+}
+function exitfs(){var d=document,x=d.exitFullscreen||d.webkitExitFullscreen||d.mozCancelFullScreen||d.msExitFullscreen;try{x.call(d);}catch(e){}}
+function isfs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);}
+window.addEventListener("keydown",function(e){
+  var k=e.key||e.keyCode;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(k==="?"&&!(tocOpen()&&document.activeElement===tocQ)){helpShow(!helpOpen());e.preventDefault();return;}
+  if(helpOpen()){helpShow(false);if(k==="Escape"||k===27){e.preventDefault();return;}if(k==="Shift"||k===16){helpShow(true);return;}}
+  if(tocOpen()&&document.activeElement===tocQ){
+    if(k==="Escape"||k===27){tocShow(false);e.preventDefault();}
+    else if(k==="ArrowDown"||k==="Down"||k===40){tocSel(sel+1,1);e.preventDefault();}
+    else if(k==="ArrowUp"||k==="Up"||k===38){tocSel(sel-1,-1);e.preventDefault();}
+    else if(k==="Enter"||k===13){if(tocVis(sel)){tocShow(false);jump(sel);}e.preventDefault();}
+    return;}
+  if(tocOpen()&&tocKey(k)){e.preventDefault();}
+  else if(k===" "||k==="Spacebar"||k===32){if(!e.repeat){space();}e.preventDefault();}
+  else if(k==="ArrowRight"||k==="PageDown"||k==="Right"||k===39||k===34||k==="l"||k==="j"){show(cur+1);e.preventDefault();}
+  else if(k==="ArrowLeft"||k==="PageUp"||k==="Left"||k===37||k===33||k==="h"||k==="k"){show(cur-1);e.preventDefault();}
+  else if(k==="ArrowDown"||k==="Down"||k===40){model(1);e.preventDefault();}
+  else if(k==="ArrowUp"||k==="Up"||k===38){model(-1);e.preventDefault();}
+  else if(k==="Home"||k===36){jump(0);}
+  else if(k==="End"||k===35){jump(N-1);}
+  else if(k==="u"||k==="U"){goBack();}
+  else if(k==="i"||k==="I"){goFwd();}
+  else if(k==="f"||k==="F"||k===70){if(isfs()){exitfs();}else{fsOn();}}
+  else if(k==="t"||k==="T"||k===84){tocShow(!tocOpen());e.preventDefault();}
+  else if(k==="Escape"||k===27){tocShow(false);var bg=box.querySelectorAll(".big"),q;for(q=0;q<bg.length;q++){bg[q].className="slot";}}
+  else if(k==="s"||k==="S"||k===83){setLive(!live);}
+},false);
+var tx=null;
+document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},false);
+document.addEventListener("touchend",function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(dx<-50){show(cur+1);}else if(dx>50){show(cur-1);}},false);
+function syncFs(){var f=isfs();document.getElementById("fsF").checked=f;document.getElementById("fsW").checked=!f;size();}
+["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"].forEach(function(n){document.addEventListener(n,syncFs,false);});
+document.getElementById("fsF").onclick=function(e){e.stopPropagation();if(!isfs()){fsOn();}};
+document.getElementById("fsW").onclick=function(e){e.stopPropagation();if(isfs()){exitfs();}};
+document.getElementById("tocb").onclick=function(e){e.stopPropagation();helpShow(false);tocShow(!tocOpen());};
+document.getElementById("helpb").onclick=function(e){e.stopPropagation();helpShow(!helpOpen());};
+document.getElementById("fsb").addEventListener("click",function(e){e.stopPropagation();},false);
+window.addEventListener("resize",size,false);
+size();initPdf();
+var h=parseInt((location.hash||"").slice(1),10);
+show(h>0&&h<=N?h-1:0);
+})();
+</script></body></html>

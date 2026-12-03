@@ -1,0 +1,1149 @@
+\input{preamble}
+\title{Deformations of Stanley--Reisner schemes}
+\subtitle{Smoothing the Grünbaum sphere}
+\date{Informal talk, PUC-Rio \quad 3 December 2026}
+\begin{document}
+\begin{frame}\titlepage
+\vfill\centering{\footnotesize\href{https://www.heap-project.org/talks/stanley-reisner-puc-informal/live.html}{\textcolor{blue}{Click here for the live version}} (slides with moving models)}
+\end{frame}
+
+\begin{frame}{Spheres made of simplices}
+\begin{columns}[t]
+\begin{column}{0.3\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+\foreach \i in {0,...,5} \coordinate (p\i) at ({90+60*\i}:1.3);
+\draw (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--cycle;
+\foreach \i in {0,...,5} \fill (p\i) circle (1.6pt);
+\end{tikzpicture}
+\par\medskip
+\textbf{A circle.}\\ 6 vertices, 6 edges.
+\end{column}
+\begin{column}{0.3\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9,line join=round]
+\coordinate (t) at (0,1.5); \coordinate (u) at (0,-1.5);
+\coordinate (w) at (-1.4,-0.1); \coordinate (x) at (-0.3,-0.45);
+\coordinate (y) at (1.4,0.1); \coordinate (z) at (0.3,0.45);
+\draw[dashed] (w)--(z)--(y) (t)--(z)--(u);
+\draw (w)--(x)--(y) (t)--(w)--(u) (t)--(x)--(u) (t)--(y)--(u);
+\foreach \p in {t,u,w,x,y,z} \fill (\p) circle (1.6pt);
+\end{tikzpicture}
+\par\medskip
+\textbf{A \(2\)-sphere.}\\ 6 vertices, 12 edges, 8 triangles.
+\end{column}
+\begin{column}{0.36\textwidth}
+\centering
+\vspace{2mm}
+{\Large \(\mathcal M\)}
+\par\vspace{2mm}
+\textbf{A \(3\)-sphere.}\\ 8 vertices, 28 edges, 40 triangles, 20 tetrahedra.
+\end{column}
+\end{columns}
+\par\bigskip
+In this talk we discuss \(\mathcal M\), a specific triangulation of the \(3\)-sphere with \(8\) vertices, described by Grünbaum and Sreedharan in 1967 \cite{GS}.
+\src{\textcolor{red}{I did not confirm the incidence relations in any picture of this talk.}}
+\end{frame}
+
+\begin{frame}{The link of a vertex}
+The \emph{link} (or vertex figure) of a vertex: what is at incidence distance \(1\) from it.
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=0.78,line join=round]
+\coordinate (t) at (0,1.6); \coordinate (u) at (0,-1.6);
+\coordinate (w) at (-1.5,-0.1); \coordinate (x) at (-0.35,-0.5);
+\coordinate (y) at (1.5,0.1); \coordinate (z) at (0.35,0.5);
+\draw[dashed] (t)--(z)--(u);
+\draw (t)--(w)--(u) (t)--(x)--(u) (t)--(y)--(u);
+\draw[very thick,dashed] (w)--(z)--(y);
+\draw[very thick] (w)--(x)--(y);
+\foreach \p in {u,w,x,y,z} \fill (\p) circle (1.6pt);
+\fill (t) circle (2.4pt) node[above]{\(p\)};
+\node[below] at (u) {\(q\)};
+\begin{scope}[xshift=3.3cm]
+\draw[very thick] (-0.7,-0.7) rectangle (0.7,0.7);
+\foreach \a/\b in {-0.7/-0.7,0.7/-0.7,0.7/0.7,-0.7/0.7} \fill (\a,\b) circle (1.6pt);
+\end{scope}
+\draw[->] (1.8,0)--(2.3,0);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Octahedron, from \(p\).} A square: a circle with \(4\) vertices. The vertex \(q\) is at distance \(2\) and is not in it.
+\end{column}
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=0.45,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.5pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{\(\mathcal M\), from \(b\).} A \(2\)-sphere with \(7\) vertices, \(15\) edges, \(10\) triangles, drawn flat. Every vertex is at distance \(1\) from \(b\), so all seven are in it.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The link of \(b\): what it shows and what it misses}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=0.8,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{What it shows.} An edge \(xy\) of the picture is the triangle \(bxy\) of \(\mathcal M\). A triangle \(xyz\) of the picture is the tetrahedron \(bxyz\) of \(\mathcal M\).
+\par\medskip
+\textbf{What it misses.} Everything that does not touch \(b\):
+\begin{itemize}
+\setlength{\itemsep}{4pt}
+\item \(10\) of the \(20\) tetrahedra:\\ \(acdf,\ acef,\ adeg,\ adfg,\ aefh,\)\\ \(aegh,\ afgh,\ cdfg,\ cdgh,\ degh\);
+\item \(6\) of the \(28\) edges:\\ \(af,\ ag,\ ah,\ df,\ dg,\ eg\);
+\item \(15\) of the \(40\) triangles.
+\end{itemize}
+\par\medskip
+The picture is the surface of a ball. The missing tetrahedra fill the inside.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Provisional: the six missing edges, drawn}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=0.8,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw[red,dashed,thick] (a)--(f) (a) to[bend left=28] (g) (a)--(h) (d)--(f) (d)--(g) (e)--(g);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Dashed.} The \(6\) edges not touching \(b\):\\ \(af,\ ag,\ ah,\ df,\ dg,\ eg\).
+\par\medskip
+They are inside the ball. Drawn flat, they cross the other edges.
+\par\medskip
+Now every pair of the \(7\) points is joined: \(15+6=21\).
+\par\medskip
+The \(10\) missing tetrahedra are made of these lines. For example, \(afgh\) is the big triangle \(fgh\) with \(a\) inside: it covers the whole picture.
+\par\medskip
+The lines do not show which \(10\) of the \(35\) quadruples are the tetrahedra. For that: the 3D model.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why the link of \(b\) is a \(2\)-sphere}
+A sphere drawn flat: remove one face, flatten the rest. The removed face becomes the outside region. It is like stereographic projection from a point inside that face.
+\par\medskip
+\begin{columns}[c]
+\begin{column}{0.3\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (A) at (0,3.3); \coordinate (B) at (-3.7,-2.3); \coordinate (C) at (3.7,-2.3); \coordinate (O) at (0,-0.4);
+\draw (A)--(B)--(C)--cycle (O)--(A) (O)--(B) (O)--(C);
+\foreach \p in {A,B,C,O} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Tetrahedron.}\\ 3 triangles drawn\\ + the outside \(=4\).
+\end{column}
+\begin{column}{0.3\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (A) at (0,3.3); \coordinate (B) at (-3.7,-2.3); \coordinate (C) at (3.7,-2.3);
+\coordinate (a) at (0,-1.5); \coordinate (b) at (1.2,0.5); \coordinate (c) at (-1.2,0.5);
+\draw (A)--(B)--(C)--cycle (a)--(b)--(c)--cycle;
+\draw (A)--(b) (A)--(c) (B)--(c) (B)--(a) (C)--(a) (C)--(b);
+\foreach \p in {A,B,C,a,b,c} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Octahedron.}\\ 7 triangles drawn\\ + the outside \(=8\).
+\end{column}
+\begin{column}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p in {g,f,h,c,e,d,a} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Link of \(b\).}\\ 9 triangles drawn\\ + the outside \(fgh\) \(=10\).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\(\mathcal M\) is a non-polytopal sphere}
+\textbf{Definition.} A simplicial \(d\)-sphere is \emph{polytopal} if it is isomorphic to the boundary of a convex simplicial \((d+1)\)-polytope.
+\par\smallskip
+To prove non-polytopality, every possible convex realization must be ruled out. A nonconvex drawing proves nothing.
+\par\smallskip
+\textbf{Where it starts.} Every simplicial \(2\)-sphere is polytopal (Steinitz). Non-polytopal spheres start in dimension \(3\).
+\par\smallskip
+\textbf{Our sphere.} Grünbaum--Sreedharan \cite{GS}, Theorem 2: \(\mathcal M\), with \(8\) vertices and \(20\) tetrahedra, is not the boundary of any \(4\)-polytope.
+\par\medskip
+\textbf{Among \(8\)-vertex \(3\)-spheres.} There are \(39\) types; \(37\) are polytopal and two are not: \(\mathcal M\) and Barnette's sphere.
+\par\medskip
+\textbf{For this talk.} Non-polytopality is not, by itself, an obstruction to smoothing \(\SR(\mathcal M)\).
+\src{The count of \(8\)-vertex spheres is Barnette (1973), cited from my notes, not re-read.}
+\end{frame}
+
+\begin{frame}{Basic information about \(\mathcal M\)}
+\textbf{What it is.} A triangulation of the \(3\)-sphere with \(8\) vertices \(a,\dots,h\), which is not the boundary of a \(4\)-polytope \cite{GS}.
+\par\medskip
+\textbf{Counts.} \(8\) vertices, \(28\) edges, \(40\) triangles, \(20\) tetrahedra. Every two vertices are joined by an edge.
+\par\medskip
+\textbf{The \(16\) triples that are not triangles} (the sixteen cubics):
+\[
+abf,\ abg,\ abh,\ acg,\ ach,\ adh,\ bdf,\ bdg,\ beg,\ cde,\ ceg,\ ceh,\ cfh,\ def,\ dfh,\ efg.
+\]
+\textbf{Symmetry.} \(G\simeq S_3\), generated by \((b\,h)(c\,g)(d\,f)\) and \((a\,c)(b\,e)(d\,f)\). Orbits of vertices: \(\{a,c,g\}\), \(\{b,e,h\}\), \(\{d,f\}\).
+\end{frame}
+
+\begin{frame}{Why a triangulated \(2\)-sphere gives a K3 surface}
+\textbf{The surface.} Take one plane \(\Pj^2\) for each triangle and glue the planes as the triangles are glued: along a line for a common edge, at a point for a common vertex.
+\par\medskip
+\textbf{A K3 surface} is a smooth surface \(S\) with \(K_S=0\) and \(H^1(S,\mathcal O_S)=0\). Example: a smooth quartic in \(\Pj^3\).
+\par\medskip
+\textbf{First case.} The tetrahedron gives the four planes \(xyzw=0\) in \(\Pj^3\): a quartic, and a limit of smooth quartics.
+\par\medskip
+\textbf{In general.} The glued surface is not smooth, so it is not a K3 surface. It is called a \emph{degenerate} K3 surface because it resembles one in the three ways of the next slide. It need not be a limit of smooth K3 surfaces.
+\end{frame}
+
+\begin{frame}{Three ways the glued surface resembles a K3 surface}
+\begin{enumerate}
+\setlength{\itemsep}{8pt}
+\item \emph{Canonical class.} On a plane, \(K=-3\) lines. Each plane is glued to its neighbours along exactly \(3\) lines, the sides of its triangle. The two cancel.
+\item \emph{Cohomology.} \(H^i(\mathcal O)\) of the glued surface is \(H^i\) of the sphere: \(0\) for \(i=1\) and \(\C\) for \(i=2\), as for a K3 surface.
+\item \emph{Degree.} With \(n\) vertices, Euler's formula gives \(2n-4\) triangles and \(3n-6\) edges. A hyperplane cuts the surface in \(2n-4\) lines meeting in \(3n-6\) points: a curve of genus \((3n-6)-(2n-4)+1=n-1\). A K3 surface with hyperplane sections of genus \(g\) has degree \(2g-2\) in \(\Pj^g\). With \(g=n-1\): degree \(2n-4\) in \(\Pj^{n-1}\).
+\end{enumerate}
+\src{\textcolor{red}{Items 1 and 2 are standard, but I did not check a source. Item 3 is a count made for this talk.}}
+\end{frame}
+
+\begin{frame}{The link of a vertex is a degenerate K3 surface}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccl}
+\(2\)-sphere & vertices & among & planes & genus & smooth K3 surfaces\\ \hline
+tetrahedron & \(4\) & \(1\) of \(1\) & \(4\) in \(\Pj^3\) & \(3\) & quartics\\
+triangular double pyramid & \(5\) & \(1\) of \(1\) & \(6\) in \(\Pj^4\) & \(4\) & quadric \(\cap\) cubic\\
+octahedron & \(6\) & \(1\) of \(2\) & \(8\) in \(\Pj^5\) & \(5\) & three quadrics\\
+link of \(a,b,c,e,g,h\) in \(\mathcal M\) & \(7\) & \(1\) of \(5\) & \(10\) in \(\Pj^6\) & \(6\) & ?\\
+link of \(d,f\) in \(\mathcal M\) & \(7\) & \(1\) of \(5\) & \(10\) in \(\Pj^6\) & \(6\) & ?\\
+icosahedron & \(12\) & \(1\) of \(7595\) & \(20\) in \(\Pj^{11}\) & \(11\) & ?
+\end{tabular}
+\end{center}
+\textbf{Among.} The number of triangulated \(2\)-spheres with \(4,5,\dots,12\) vertices is \(1,1,2,5,14,50,233,1249,7595\).
+\par\smallskip
+\textbf{For \(\mathcal M\).} At the coordinate point of a vertex \(v\), \(\SR(\mathcal M)\) is the cone over the surface of the link of \(v\). The two links have different vertex degrees: \(3,3,4,4,5,5,6\) and \(3,4,4,4,5,5,5\).
+\src{Counts up to \(10\) vertices recomputed for this talk; \(1249\) and \(7595\) from OEIS A000109. \textcolor{red}{``?'': I do not know whether it is a limit of smooth K3 surfaces.}}
+\end{frame}
+
+\begin{frame}{A triangulated \(3\)-sphere gives a degenerate Calabi--Yau threefold}
+\textbf{One dimension up.} One \(\Pj^3\) for each tetrahedron, glued as the tetrahedra are. On \(\Pj^3\), \(K=-4\) planes: the \(4\) faces of the tetrahedron. The degree is the number of tetrahedra.
+\par\smallskip{\centering\small
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccll}
+\(3\)-sphere & vertices & among & pieces and equations & smooth Calabi--Yau threefolds\\ \hline
+\(5\)-cell & \(5\) & \(1\) of \(1\) & \(5\) in \(\Pj^4\), one quintic & quintic threefolds\\
+\(16\)-cell & \(8\) & \(1\) of \(39\) & \(16\) in \(\Pj^7\), four quadrics & intersections of four quadrics\\
+\(\mathcal M\) & \(8\) & \(1\) of \(39\) & \(20\) in \(\Pj^7\), sixteen cubics & the question of this talk\\
+\(600\)-cell & \(120\) & ? & \(600\) in \(\Pj^{119}\) & none: it is rigid
+\end{tabular}\par}\smallskip
+\textbf{Among.} \(3\)-spheres with \(5,\dots,10\) vertices: \(1,2,5,39,1296,247882\).
+\par\smallskip
+\textbf{In \(\Pj^7\).} A \(3\)-sphere with \(8\) vertices has between \(14\) and \(20\) tetrahedra. The eleven families of Calabi--Yau threefolds in \(\Pj^7\) of \cite{CGKK} have degrees \(14\) to \(20\). The \(16\)-cell gives their row 3 (degree \(16\)). \(\mathcal M\) has degree \(20\), as their row 11.
+\src{Counts of \(3\)-spheres: Altshuler--Steinberg and Lutz (arXiv:math/0604018), \textcolor{red}{taken from a search summary, not read. Rigid: Altmann--Christophersen, when every edge is in at least \(5\) tetrahedra; same status. I do not claim that \(\mathcal M\) smooths into row 11.}}
+\end{frame}
+
+
+
+\begin{frame}{The eleven Calabi--Yau threefolds in \(\Pj^7\) of \cite{CGKK}}
+{\centering\footnotesize
+\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccll}
+row & degree & \(h^{1,1}\) & \(h^{1,2}\) & description in their Table 1 & \(3\)-sphere with \(8\) vertices\\ \hline
+1 & \(14\) & \(2\) & \(86\) & divisor of bidegree \((2,4)\) in \(\Pj^1\times\Pj^3\) & ?\\
+2 & \(15\) & \(1\) & \(76\) & \(G(2,5)\,\cap\) cubic \(\cap\,\Pj^7\) & ?\\
+3 & \(16\) & \(1\) & \(65\) & four quadrics & \(16\)-cell\\
+4 & \(17\) & \(1\) & \(55\) & bilinked on \(Y_{2,2,2}\) to \(\Pj^3\) & ?\\
+5 & \(17\) & \(2\) & \(58\) & \(2\times2\) minors of a \(3\times3\) matrix, rows of degrees \(1,1,2\) & ?\\
+6 & \(17\) & \(2\) & \(54\) & rolling factors, codimension \(2\) in a cubic scroll & ?\\
+7 & \(18\) & \(1\) & \(46\) & bilinked on \(Y_{2,2,3}\) to \(F_1\) & ?\\
+8 & \(18\) & \(1\) & \(45\) & bilinked on \(Y_{2,2,3}\) to \(F_2\) & ?\\
+9 & \(19\) & \(2\) & \(37\) & bilinked on a special \(\mathrm{Pf}_{13}\) to \(F_1\) & ?\\
+10 & \(19\) & \(2\) & \(36\) & bilinked on a special \(\mathrm{Pf}_{13}\) to \(F_2\) & ?\\
+11 & \(20\) & \(2\) & \(34\) & \(3\times3\) minors of a \(4\times4\) matrix of linear forms & \(\mathcal M\)? (same degree)
+\end{tabular}\par}
+{\footnotesize\textbf{Notation.} \(Y_{a,b,c}\): complete intersection of those degrees. \(F_1\): a divisor of bidegree \((1,1)\) in \(\Pj^2\times\Pj^2\). \(F_2=\Pj^1\times\Pj^1\times\Pj^1\). \(\mathrm{Pf}_{13}\): codimension \(3\), degree \(13\), Pfaffians of a \(5\times5\) skew matrix with one row of quadrics.
+\par
+\textbf{Last column.} A sphere whose scheme is a limit of that family. Of the \(39\) spheres only the \(16\)-cell is placed. The authors conjecture that the list is complete.\par}
+\src{Table 1 and \S3 of \cite{CGKK}, \textcolor{red}{read in the arXiv HTML of v1, not in the PDF; ``degree \(13\)'' is my reading of \(\mathrm{Pf}_{13}\). ``?'': not computed.}}
+\end{frame}
+
+\begin{frame}{Is the list of eleven complete?}
+\small
+\textbf{The objects.} Smooth Calabi--Yau threefolds in \(\Pj^7\) whose coordinate ring is Gorenstein. Smoothings of spheres are of this kind.
+\par
+\textbf{Open.} \cite{CGKK} ask whether their eleven rows are all (Problem 3.1).
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \emph{Degrees \(14\) to \(17\).} They announce that the list is complete, with the proof in a paper in preparation. \textcolor{red}{I have not found that paper.}
+\item \emph{Shape of the equations.} \cite{SSY}: a smooth threefold of this kind has one of \(8\) Betti tables. The eleven rows realize all \(8\): rows 5 and 6 share one, as do rows 7 and 8, and rows 9 and 10. The shapes are classified; the families of a given shape are not.
+\item \emph{Degree \(19\).} \cite{QQ} construct two families, not identified with rows 9 and 10.
+\item \emph{Degree \(20\).} Nothing proved beyond row 11. \cite{QQ} also find threefolds with nodes that do not smooth.
+\end{itemize}
+\textbf{For the dictionary.} A sphere could smooth into a family that is not on the list; its equations would still have one of the \(8\) shapes.
+\src{From my reading notes of 6 November 2026. \textcolor{red}{Not re-read for this slide.}}
+\end{frame}
+
+\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(14\) to \(16\) tetrahedra}
+{\centering\small
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+spheres & tetrahedra & \(f\)-vector & Betti numbers & CGKK rows of that degree\\ \hline
+\textcolor{red}{1} & \textcolor{red}{\(14\)} & \textcolor{red}{\((8,23,30,14)\)} & \textcolor{red}{\((1,11,23,18,5)\)} & \textcolor{red}{1}\\
+2, 3 & \(14\) & \((8,22,28,14)\) & \((1,9,16,9,1)\) & 1\\
+4, 5, 6 & \(15\) & \((8,23,30,15)\) & \((1,9,16,9,1)\) & 2\\
+\textcolor{red}{7} & \textcolor{red}{\(15\)} & \textcolor{red}{\((8,24,32,15)\)} & \textcolor{red}{\((1,9,19,16,5)\)} & \textcolor{red}{2}\\
+13 & \(15\) & \((8,23,30,15)\) & \((1,6,10,6,1)\) & 2\\
+8, 9, 10, 14, 15 & \(16\) & \((8,24,32,16)\) & \((1,9,16,9,1)\) & 3\\
+16 & \(16\) & \((8,24,32,16)\) & \((1,7,12,7,1)\) & 3\\
+17 & \(16\) & \((8,24,32,16)\) & \((1,6,10,6,1)\) & 3\\
+34 (the \(16\)-cell) & \(16\) & \((8,24,32,16)\) & \((1,4,6,4,1)\) & 3\\
+\end{tabular}\par}\smallskip
+{\footnotesize \textbf{Spheres.} The numbers of the \(37\) polytopes in the list of \cite{GS}. \textbf{\(f\)-vector.} Vertices, edges, triangles, tetrahedra. \textbf{Betti numbers.} The ranks in the free resolution of the Stanley--Reisner ring: the second is the number of equations. \textbf{Degree \(16\).} The draft says that all eight smooth to the four quadrics, row 3; no proof there. \textcolor{red}{Red rows: the last Betti number is \(5\), but for a sphere it must be \(1\); the draft's data for these are wrong.}\par}
+\src{Appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. \textcolor{red}{Copied, not recomputed.}}
+\end{frame}
+
+\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(17\) to \(20\) tetrahedra}
+{\centering\small
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+spheres & tetrahedra & \(f\)-vector & Betti numbers & CGKK rows of that degree\\ \hline
+11, 12 & \(17\) & \((8,25,34,17)\) & \((1,11,20,11,1)\) & 4, 5, 6\\
+18, 19, 20, 21 & \(17\) & \((8,25,34,17)\) & \((1,9,16,9,1)\) & 4, 5, 6\\
+22 & \(17\) & \((8,25,34,17)\) & \((1,8,14,8,1)\) & 4, 5, 6\\
+26 & \(17\) & \((8,25,34,17)\) & \((1,7,12,7,1)\) & 4, 5, 6\\
+23, 24, 25 & \(18\) & \((8,26,36,18)\) & \((1,11,20,11,1)\) & 7, 8\\
+27, 28 & \(18\) & \((8,26,36,18)\) & \((1,10,18,10,1)\) & 7, 8\\
+\textcolor{red}{29} & \textcolor{red}{\(18\)} & \textcolor{red}{\((8,?,?,19)\)} & \textcolor{red}{\((1,13,24,20,5)\)} & \textcolor{red}{7, 8}\\
+30, 31, 32, 33 & \(19\) & \((8,27,38,19)\) & \((1,13,24,13,1)\) & 9, 10\\
+35, 36, 37, \(\mathcal M\) & \(20\) & \((8,28,40,20)\) & \((1,16,30,16,1)\) & 11\\
+\end{tabular}\par}\smallskip
+{\footnotesize \textbf{Degree \(20\).} \(\mathcal M\) and the three polytopes \(35,36,37\) have the same numbers: sixteen cubics. \textbf{Missing.} The draft has \(38\) of the \(39\) spheres; Barnette's sphere is not in it. \textbf{Not known from the draft.} Which sphere goes to which row when a degree has several rows, and whether it smooths at all. \textcolor{red}{Red row: as on the previous slide.}\par}
+\src{Appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. \textcolor{red}{Copied, not recomputed.}}
+\end{frame}
+
+\begin{frame}{The five spheres with \(7\) vertices}
+{\centering\small
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{cclc}
+sphere & tetrahedra & what its scheme deforms to, in \(\Pj^6\) & \((h^{1,1},h^{1,2})\)\\ \hline
+\(P^7_1\) & \(11\) & a threefold with one node: it does not smooth & \\
+\(P^7_2\) & \(12\) & two quadrics and a cubic & \((1,73)\)\\
+\(P^7_3\) & \(12\) & two quadrics and a cubic & \((1,73)\)\\
+\(P^7_4\) & \(13\) & Pfaffians of a \(5\times5\) skew matrix, one row of quadrics & \((1,61)\)\\
+\(P^7_5\) & \(14\) & Pfaffians of a \(7\times7\) skew matrix of linear forms & \((1,50)\)
+\end{tabular}\par}\medskip
+\textbf{A sphere that does not smooth.} For \(P^7_1\) the space of all deformations is smooth, and its general member still has a node. So no deformation is smooth.
+\par\smallskip
+\textbf{Two spheres, one family.} \(P^7_2\) and \(P^7_3\) both go to the complete intersections \((2,2,3)\).
+\par\smallskip
+\textbf{How it is proved.} Smoothness of the general member for \(P^7_2\) to \(P^7_5\) is checked by computer.
+\src{Fausk, \emph{Pfaffian Calabi--Yau threefolds, Stanley--Reisner schemes and mirror symmetry}, thesis, arXiv:1205.4871, Table 3.2 and Sections 3.4 to 3.8. \textcolor{red}{Read in the arXiv HTML by a subagent, not by me.}}
+\end{frame}
+
+\begin{frame}{The dictionary so far}
+{\centering\footnotesize
+\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccll}
+vertices & tetrahedra & \# spheres & Calabi--Yau threefolds & what is known\\ \hline
+\(5\) & \(5\) & \(1\) & quintics in \(\Pj^4\) & complete: one equation of degree \(5\)\\
+\(6\) & \(8,\ 9\) & \(2\) & \((2,4)\) and \((3,3)\) in \(\Pj^5\) & complete: both are complete intersections\\
+\(7\) & \(11\) to \(14\) & \(5\) & three families in \(\Pj^6\) & complete: four smooth, one does not\\ \hline
+\(8\) & \(14\) & \(3\) & row 1 & nothing proved\\
+\(8\) & \(15\) & \(5\) & row 2 & \textcolor{red}{no.\ 13: an unchecked argument}\\
+\(8\) & \(16\) & \(8\) & row 3 & \(16\)-cell proved; \textcolor{red}{seven others claimed in the draft}\\
+\(8\) & \(17\) & \(8\) & rows 4, 5, 6 & no sphere assigned to a row\\
+\(8\) & \(18\) & \(6\) & rows 7, 8 & no sphere assigned to a row\\
+\(8\) & \(19\) & \(4\) & rows 9, 10 & no sphere assigned to a row\\
+\(8\) & \(20\) & \(4\) & row 11 & \(\mathcal M\): the question of this talk
+\end{tabular}\par}\smallskip
+{\footnotesize\textbf{\# spheres.} How many different spheres have that many vertices and tetrahedra. \textbf{An entry is complete} when it is proved that the sphere's scheme smooths and into which family. For \(8\) vertices the lists are matched only by degree; only the \(16\)-cell has a proof.
+\par
+\textbf{It will not be one-to-one.} Several spheres can go to one family, and a sphere may smooth to nothing. Barnette's sphere is not counted: \(38\) of \(39\).\par}
+\src{Rows for \(5\) and \(6\) vertices checked by hand. Sphere counts for \(8\) vertices from Gołębiowski's draft, \textcolor{red}{not recomputed; three of its rows are wrong.} \(7\) vertices: previous slide.}
+\end{frame}
+
+\begin{frame}{Where a smoothing is established}
+{\centering\footnotesize
+\renewcommand{\arraystretch}{0.97}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccll}
+spheres & vertices & tetrahedra & smooths to & status\\ \hline
+\(5\)-cell & \(5\) & \(5\) & quintics & proved: one equation\\
+both & \(6\) & \(8,\ 9\) & \((2,4)\), \((3,3)\) & proved: complete intersections\\
+four of the five & \(7\) & \(12\) to \(14\) & three families & proved by Fausk, with computer checks\\
+the fifth & \(7\) & \(11\) & nothing & proved by Fausk: it does not smooth\\ \hline
+no.\ 34, the \(16\)-cell & \(8\) & \(16\) & row 3 & proved: four quadrics\\
+no.\ 13 & \(8\) & \(15\) & row 2 & \textcolor{red}{argument below, not checked}\\
+nos.\ 8, 9, 10, 14, 15, 16, 17 & \(8\) & \(16\) & row 3 & \textcolor{red}{claimed in the draft, no proof}\\
+\(\mathcal M\) & \(8\) & \(20\) & ? & proposed proof; family not identified\\
+\(25\) others & \(8\) & \(14\) to \(20\) & ? & nothing\\
+nos.\ 1, 7, 29 and Barnette's & \(8\) & & & no reliable data
+\end{tabular}\par}\smallskip
+{\footnotesize\textbf{The \(25\).} Nos.\ 2, 3 (degree \(14\)); 4, 5, 6 (\(15\)); 11, 12, 18--22, 26 (\(17\)); 23, 24, 25, 27, 28 (\(18\)); 30--33 (\(19\)); 35, 36, 37 (\(20\)).
+\par\smallskip
+\textbf{No.\ 13.} Its equations are \(x_1x_2x_3\) and five quadrics in \(x_4,\dots,x_8\), the equations of a pentagon: the sphere is a hollow triangle joined with a pentagon. The five quadrics are the Pfaffians of a \(5\times5\) skew matrix of linear forms. Moving the matrix and the cubic gives \(G(2,5)\,\cap\) cubic \(\cap\,\Pj^7\): row 2.\par}
+\src{Numbers of the spheres as in \cite{GS}; equations of no.\ 13 from Gołębiowski's draft.}
+\end{frame}
+
+\begin{frame}{Next steps for the dictionary}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\small
+\item \emph{Our own table.} Recompute tetrahedra, \(f\)-vectors and Betti numbers of all \(39\) spheres from the published list of \cite{GS}, with Barnette's sphere. This settles the three wrong rows and frees the slides from an unpublished draft.
+\item \emph{Betti numbers of the eleven families.} Take them from \cite{CGKK} and from Schenck--Stillman--Yuan. In a smoothing the Betti numbers can only go down, so a sphere with fewer equations than a family cannot be a limit of it.
+\item \emph{The model case.} Read Fausk's thesis myself: how she shows that \(P^7_1\) does not smooth, and how she identifies each family.
+\item \emph{Degree \(16\).} Prove, or find the proof, that the other seven spheres smooth to four quadrics.
+\item \emph{Sphere by sphere.} Compute \(T^1\) and \(T^2\) and decide smoothability, starting with \(\mathcal M\) and the three polytopes of degree \(20\) with the same Betti numbers.
+\item \emph{Completeness.} Look for the announced proof for degrees \(14\) to \(17\).
+\item \emph{Ask Grzegorz and Łukasz} what they already know, and whether the draft's table may be shown.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Provisional: definitions and the problem}
+\textbf{Input.} Nothing: this is the background.
+\par\bigskip
+\textbf{Output.} The scheme \(\SR(\mathcal M)\subset\Pj^7\) of Grünbaum's sphere \cite{GS}, given by sixteen cubics \(m_1,\dots,m_{16}\); its symmetry group \(G\simeq S_3\), computed from the cubics: all permutations of the eight vertices that preserve them; the question whether it smooths to a Calabi--Yau threefold \cite{AC}.
+\end{frame}
+
+\begin{frame}{Provisional: the \(G\)-invariance argument}
+\textbf{What we are doing.} We obtain a formal family by extending a \(G\)-equivariant first-order deformation to all orders.
+\par\bigskip
+\textbf{Input.} The ideal \(I=(m_1,\dots,m_{16})\), and a \(G\)-equivariant first-order deformation \(m_i+tH_i\) that was obtained computationally.
+\par\bigskip
+\textbf{Output.} A formal deformation: a flat \(G\)-equivariant family \(\mathcal X\to\operatorname{Spec}\C[[t]]\) with special fibre \(\SR(\mathcal M)\), with generators \[F_i=m_i+tH_i+t^2K_i+O(t^3).\]
+\par\bigskip
+\textbf{Note.} Recall that the base \(\operatorname{Spec}\C[[t]]\) is topologically two points: the closed point \((t)\) and the generic point \((0)\).
+\end{frame}
+
+\begin{frame}{Provisional: specialization}
+\textbf{What we are doing.} This is where the proof that the generic fibre is smooth starts. We argue by contradiction: assume there is a singular point \(P\) on the generic fibre, and specialize it to the special fibre.
+\par\bigskip
+\textbf{Input.} The family \(\mathcal X\to\operatorname{Spec}\C[[t]]\), and a \emph{hypothetical} singular point \(P\) of its generic fibre.
+\par\bigskip
+\textbf{Output.} If \(P\) existed: a singular point \(Q\) of the special fibre \(\SR(\mathcal M)\) with \(P\leadsto Q\). So \(Q\) lies on a triangle, an edge or a vertex of \(\mathcal M\).
+\par\bigskip
+\textbf{Reminder.} \(P\leadsto Q\) means \(Q\in\overline{\{P\}}\): the point \(Q\) is a specialization of \(P\).
+\src{Stacks Project, Definition 5.19.1, Tag 0061.}
+\end{frame}
+
+\begin{frame}{Provisional: the manoeuvre}
+\textbf{What we are doing.} We describe the same family near \(Q\) with fewer equations and fewer coordinates.
+\par\bigskip
+\textbf{Input.} The family near \(Q\): sixteen equations \(F_1,\dots,F_{16}\) in seven affine coordinates.
+\par\bigskip
+\textbf{Two operations.}
+\begin{enumerate}
+\setlength{\itemsep}{8pt}
+\item \emph{Discard.} If some of the sixteen cubics already generate the special fibre near \(Q\), then their deformed versions generate the family near \(Q\). This uses flatness and Nakayama.
+\item \emph{Solve.} Some of the remaining equations can be solved for some of the coordinates, by the implicit function theorem. Those coordinates disappear.
+\end{enumerate}
+\par\bigskip
+\textbf{Output.} A few equations in a few coordinates, near \(Q\).
+\end{frame}
+
+\begin{frame}{A particular case: \(Q\) on the triangle \(beh\)}
+\textbf{The ambient space.} \(\Pj^7\), with eight homogeneous coordinates
+\[
+[a:b:c:d:e:f:g:h].
+\]
+\textbf{The special fibre.} \(\SR(\mathcal M)\): the points where the sixteen monomials vanish.
+\par\medskip
+\textbf{The hypothesis.} \(P\) is a singular point of the generic fibre. We want a contradiction.
+\par\medskip
+\textbf{Its specialization.} \(P\leadsto Q\), and \(Q\) is a singular point of the special fibre. It can land on any triangle, edge or vertex of \(\mathcal M\).
+\par\medskip
+\textbf{Now consider the following particular case.} \(Q\) lands on the triangle \(beh\): the coordinates of \(Q\) in the slots \(b,e,h\) are nonzero, and the other five are zero:
+\[
+\boxed{Q=[\,0:b:0:0:e:0:0:h\,],\qquad b,e,h\ne0.}
+\]
+The nonzero slots \(\{b,e,h\}\) are a triangle of \(\mathcal M\). The other cases come later.
+\end{frame}
+
+
+\begin{frame}{The triangle \(beh\) in the link of \(b\)}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\fill[gray!35] (e)--(f)--(h)--cycle;
+\fill[gray!35] (d)--(e)--(h)--cycle;
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e);
+\draw[very thick] (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.5pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Remember the link of \(b\)} (slides 3 and 4): what we see from the vertex \(b\).
+\par\medskip
+\textbf{Where our triangle is.} The thick edge \(eh\) is the triangle \(beh\). The two grey triangles \(deh\) and \(efh\) are the two tetrahedra \(bdeh\) and \(befh\) that contain it.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The triangle \(beh\) inside \(\mathcal M\)}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\node[below] at (b) {\(b\)};
+\node[above] at (h) {\(h\)};
+\node[below right] at (e) {\(e\)};
+\node[left] at (d) {\(d\)};
+\node[right] at (f) {\(f\)};
+\node at (-1.9,-1.4) {\(bdeh\)};
+\node at (1.9,-1.4) {\(befh\)};
+\end{tikzpicture}
+\par\smallskip
+\(Q\) lands in \(beh\)\\[3pt]
+\(Q=[\,0:b:0:0:e:0:0:h\,]\)
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{In the sphere \(\mathcal M\).} The triangle \(beh\) (grey) is a face of exactly two tetrahedra: \(bdeh\) and \(befh\).
+\par\medskip
+\textbf{In \(\Pj^7\).}
+\begin{itemize}
+\setlength{\itemsep}{6pt}
+\item each tetrahedron is a \(\Pj^3\);
+\item the triangle is the \(\Pj^2\) where they meet.
+\end{itemize}
+\par\medskip
+\textbf{The rule.} A point is drawn in the interior of the face whose vertices are its nonzero slots.
+\par\medskip
+So a point is in the interior of the edge \(eh\) if \(e,h\ne0\) and all its other slots are zero.
+\end{column}
+\end{columns}
+\src{\textcolor{red}{The explanation of the rule is left for later.}}
+\end{frame}
+
+\begin{frame}{The open set \(b,e,h\ne0\)}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\textbf{Remember.} A point of \(\SR(\mathcal M)\) is in the interior of the edge \(eh\) if \(e,h\ne0\) and all its other coordinates are zero.
+\par\smallskip
+\textbf{Now let \(b\) be nonzero too.}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \(b,e,h\ne0\) and all other coordinates zero: the point is in the interior of the triangle \(beh\).
+\item \(b,e,h\ne0\) and something else nonzero: the point is in the interior of one of the two tetrahedra that have \(beh\) on their boundary: \(bdeh\) if \(d\ne0\), \(befh\) if \(f\ne0\).
+\end{itemize}
+\textbf{Nothing else of \(\SR(\mathcal M)\) is in this open set.} The nonzero coordinates of a point form a face, and the only faces containing \(b,e,h\) are \(beh\), \(bdeh\), \(befh\).
+\end{column}
+\begin{column}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=0.72,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!20] (d)--(b)--(e)--(h)--cycle;
+\fill[gray!20] (f)--(b)--(e)--(h)--cycle;
+\fill[gray!55] (b)--(e)--(h)--cycle;
+\draw[dashed] (d)--(b) (d)--(h) (d)--(e) (f)--(b) (f)--(h) (f)--(e) (b)--(e)--(h)--cycle;
+\foreach \p/\pos in {b/below,h/above,e/below right,d/left,f/right}
+  \draw[fill=white] (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\end{tikzpicture}
+\par\smallskip
+Every point inside the triangle is in the open set, not only \(Q\).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The equations on the open set}
+\textbf{We now work locally.} We replace \(\Pj^7\) by an open set that contains \(Q\): the points with \(b,e,h\ne0\). Being singular at \(Q\) is a local question.
+\par\medskip
+\textbf{Claim.} On this open set, the sixteen monomials have the same zeros as four equations:
+\[
+\boxed{a=0,\qquad c=0,\qquad g=0,\qquad df=0.}
+\]
+\textbf{Step 1: four monomials give the four equations.} Since \(b,e,h\ne0\), we can divide by them:
+\[
+abh=0\Rightarrow a=0,\qquad ceh=0\Rightarrow c=0,\qquad beg=0\Rightarrow g=0,\qquad bdf=0\Rightarrow df=0.
+\]
+\textbf{Step 2: the other twelve add nothing.} Each contains \(a\), or \(c\), or \(g\), or both \(d\) and \(f\), so it vanishes once \(a=c=g=0\) and \(df=0\):
+\begin{center}
+\begin{tabular}{ll@{\qquad}ll}
+contains \(a\):&\(abf,\ abg,\ acg,\ ach,\ adh\)&contains \(g\):&\(bdg,\ efg\)\\
+contains \(c\):&\(cde,\ ceg,\ cfh\)&contains \(d\) and \(f\):&\(def,\ dfh\)
+\end{tabular}
+\end{center}
+\src{\textcolor{red}{This slide needs verification (not complicated, just need to check).}}
+\end{frame}
+
+\begin{frame}{From sixteen equations to four}
+Each monomial \(m_i\) has its deformed equation \(F_i=m_i+tH_i+t^2K_i+\cdots\) We work on the open set \(b,e,h\ne0\).
+\begin{enumerate}
+\setlength{\itemsep}{9pt}
+\item \textbf{The monomials} (last slide). The sixteen monomials vanish on the same locus as four of them:
+\[
+m_3=abh,\qquad m_{12}=ceh,\qquad m_9=beg,\qquad m_7=bdf.
+\]
+\item \textbf{At \(t=0\).} There \(F_i=m_i\). So the sixteen \(F_i\) vanish on the same locus as \(F_3,\ F_{12},\ F_9,\ F_7\). This is obvious: it is step 1 again.
+\item \textbf{For \(t\) invertible.} Do the sixteen \(F_i\) still vanish on the same locus as \(F_3,\ F_{12},\ F_9,\ F_7\)?
+\par\smallskip
+This is not obvious: the new terms \(tH_i+\cdots\) of the other twelve need not be combinations of the four.
+\par\smallskip
+\textbf{The answer is yes}, because the family is flat (flatness and Nakayama's lemma).
+\end{enumerate}
+\src{v4, Section 3.2, proves step 3 in a formal neighbourhood of each point \(Q\) of the triangle. \textcolor{red}{I will confirm this slide later.}}
+\end{frame}
+
+\begin{frame}{From four equations to one}
+\textbf{Where we are.} Four equations, \(F_3,\ F_{12},\ F_9,\ F_7\), on the open set \(b,e,h\ne0\).
+\par\smallskip
+\textbf{Coordinates.} Since \(b\ne0\), we set \(b=1\). We write \(e=u\), \(h=v\), so \(u,v\ne0\). Seven coordinates remain:
+\[
+a,\ c,\ g,\ d,\ f,\ u,\ v.
+\]
+\textbf{At \(t=0\).} The four equations are the four monomials. In the old and in the new notation:
+\[
+\begin{array}{l@{\quad}l@{\qquad\qquad}l@{\quad}l}
+F_3:& abh=v\,a & F_9:& beg=u\,g\\[4pt]
+F_{12}:& ceh=uv\,c & F_7:& bdf=df
+\end{array}
+\]
+So the equations are
+\[
+v\,a=0,\qquad uv\,c=0,\qquad u\,g=0,\qquad df=0.
+\]
+Divide the first three by \(u\) and \(v\): they say \(a=0,\ c=0,\ g=0\).
+\par\medskip
+What is left is one equation, \(df=0\), in the coordinates \(d,f,u,v\).
+\end{frame}
+
+\begin{frame}{Solving for \(a,\ c,\ g\)}
+\textbf{Where we are.} Near \(Q\) the family is the zero locus of \(F_3,\ F_{12},\ F_9,\ F_7\), in the coordinates \(a,c,g,d,f,u,v\) and the parameter \(t\).
+\par
+\textbf{At \(t=0\)} (last slide). Three equations, \(F_3=v\,a=0\), \(F_{12}=uv\,c=0\), \(F_9=u\,g=0\), said
+\[
+a=0,\qquad c=0,\qquad g=0;
+\]
+one was left, \(F_7=df=0\).
+\par
+\textbf{Now with \(t\).} There will be \(A,\ C,\ G\) in \(d,f,u,v,t\) only, zero at \(t=0\), with
+\[
+\boxed{F_3=F_{12}=F_9=0\quad\Longleftrightarrow\quad a=A,\quad c=C,\quad g=G.}
+\]
+\textbf{These are two claims.}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item[\(\Rightarrow\)] If the three equations hold, then \(a,c,g\) must be \(A,C,G\).
+\item[\(\Leftarrow\)] If we set \(a=A,\ c=C,\ g=G\), then the three equations hold.
+\end{itemize}
+At \(t=0\) both are clear, since \(u,v\ne0\). With \(t\), both need a proof.
+\par
+\textbf{What this gives.} A point of the family depends only on \(d,f,u,v,t\).
+\end{frame}
+
+\begin{frame}{Next steps}
+\centering
+{\Large Prove the two implications, or move on and prove them later?}
+\par\vspace{1.2cm}
+\textbf{To resume.} Open a new Claude Code session in
+\par\smallskip
+\texttt{\textasciitilde/github/daniel-grunbaum/grunbaum}
+\par\medskip
+and type:
+\par\smallskip
+\fbox{\small\texttt{Hi, read the last section of archive/research-journal.md and follow it.}}
+\end{frame}
+
+\begin{frame}
+\centering
+{\Huge Archive}
+\end{frame}
+
+\begin{frame}{A toy example: what \(A\) looks like}
+A made-up equation of the same shape as \(F_3\) (it is not \(F_3\)), with \(v\ne0\):
+\[
+\boxed{v\,a+t\,(d+a^2)=0.}
+\]
+\textbf{At \(t=0\):} \(v\,a=0\), so \(a=0\).
+\par\smallskip
+\textbf{With \(t\):} try \(a=a_1t+a_2t^2+a_3t^3+\cdots\) and compare powers of \(t\):
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \(t^1\): \(\ v\,a_1+d=0\), so \(a_1=-d/v\).
+\item \(t^2\): \(\ v\,a_2=0\), so \(a_2=0\).
+\item \(t^3\): \(\ v\,a_3+a_1^2=0\), so \(a_3=-d^2/v^3\).
+\end{itemize}
+Each step divides by \(v\) and uses only the earlier steps. It never stops:
+\[
+a=A=-\frac dv\,t-\frac{d^2}{v^3}\,t^3-\cdots
+\]
+\textbf{This infinite sum is a power series in \(t\).} It is how we write \(A\) when there is no finite formula. It is allowed because our equations are already power series in \(t\): \(F_i=m_i+tH_i+\cdots\)
+\end{frame}
+
+\begin{frame}{Solving the three equations for \(a,\ c,\ g\)}
+\textbf{The real equations.}
+\[
+F_3=v\,a+t(\cdots),\qquad F_{12}=uv\,c+t(\cdots),\qquad F_9=u\,g+t(\cdots).
+\]
+\textbf{The same procedure as in the toy example.} Write \(a=a_1t+a_2t^2+\cdots\), and the same for \(c\) and \(g\). Compare powers of \(t\). At order \(t^n\) the three equations say
+\[
+v\,a_n+(\text{earlier})=0,\qquad uv\,c_n+(\text{earlier})=0,\qquad u\,g_n+(\text{earlier})=0,
+\]
+where ``earlier'' only involves \(a_k,c_k,g_k\) with \(k<n\). Divide by \(v,\ uv,\ u\).
+\par\smallskip
+\textbf{Why it works.} Every term other than \(v\,a,\ uv\,c,\ u\,g\) has a factor \(t\), and \(v,\ uv,\ u\) are nonzero.
+\par\smallskip
+\textbf{Result.} There is a solution (\(\Leftarrow\)) and only one (\(\Rightarrow\)); its coefficients are polynomials in \(d,f,u,v,\tfrac1u,\tfrac1v\):
+\[
+\boxed{a=A=t(\cdots),\qquad c=C=t(\cdots),\qquad g=G=t(\cdots).}
+\]
+\src{This is the implicit function theorem for power series; its hypothesis is that \(v,uv,u\) are nonzero. v4, Section 4.}
+\end{frame}
+
+\begin{frame}{Why only \(F_7\) is left}
+\textbf{A small example first.} Two equations in \(x,y\):
+\[
+y=x^2,\qquad x+y=3.
+\]
+The first tells us what \(y\) is; it puts no condition on \(x\). Put \(y=x^2\) in the second: \(x+x^2=3\), the only condition on \(x\).
+\par\medskip
+\textbf{Our four equations.} A point \((a,c,g,d,f,u,v,t)\) is in the family when
+\[
+F_3=0,\qquad F_{12}=0,\qquad F_9=0,\qquad F_7=0.
+\]
+\textbf{The first three.} By \(\Rightarrow\) (last slide) they tell us what \(a,c,g\) are: \(A,C,G\). By \(\Leftarrow\) they put no condition on \(d,f,u,v,t\): for any \(d,f,u,v,t\), setting \(a=A,\ c=C,\ g=G\) makes them zero.
+\par\medskip
+\textbf{The fourth.} Put \(a=A,\ c=C,\ g=G\) in \(F_7\). It becomes an equation in \(d,f,u,v,t\) only, and it is the only condition on them:
+\[
+\boxed{\text{the family near } Q=\{(d,f,u,v,t)\ :\ F_7(A,C,G,d,f,u,v,t)=0\}.}
+\]
+\end{frame}
+
+\begin{frame}{A dummy example: how the contradiction works}
+Take the family over \(\C[[t]]\) given by one equation:
+\[
+\boxed{f(x,y,t)=xy-t^2.}
+\]
+\textbf{Special fibre} (\(t=0\)): \(xy=0\), two lines, singular at the origin.
+\par\medskip
+\textbf{Generic fibre} (\(t\) invertible): suppose \(P\) is a singular point. On a fixed fibre \(t\) is a constant, so we differentiate only in \(x\) and \(y\):
+\[
+f_x=y=0,\qquad f_y=x=0.
+\]
+But \(P\) also satisfies \(f=0\). Substituting \(x=y=0\) gives
+\[
+\boxed{0=t^2,}
+\]
+which is impossible when \(t\) is invertible. So the generic fibre is smooth.
+\par\medskip
+\textbf{For the triangle:} the same three steps, with \(UV+t^2p(u,v)\) in place of \(xy-t^2\).
+\end{frame}
+
+%% Frames taken out for now (kept for later): question, plan, SR schemes,
+%% smoothings, twisted cubic, why spheres, Grünbaum's sphere, the result,
+%% strategy, step 2 (first-order deformation).
+\iffalse
+\begin{frame}{The question}
+Let \(\mathcal M\) be Grünbaum's triangulated \(3\)-sphere with \(8\) vertices.
+\par\bigskip
+\textbf{Does the Stanley--Reisner scheme of \(\mathcal M\) deform to a smooth Calabi--Yau threefold of degree \(20\) in \(\mathbb P^7\)?}
+\par\bigskip
+\textbf{Today.} A proposed proof that the answer is yes, and one local case of it carried out completely.
+\par\bigskip
+\textbf{Status.} The proof was assembled with AI help and checked only by an AI audit. No human referee has verified it.
+\end{frame}
+
+\begin{frame}{Plan}
+\begin{enumerate}
+\setlength{\itemsep}{12pt}
+\item Stanley--Reisner schemes and smoothings, by examples.
+\item Grünbaum's sphere.
+\item The result, and the strategy of the proof.
+\item One local case in full: the triangle \(beh\).
+\item What remains, and open questions.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Stanley--Reisner schemes}
+A \emph{simplicial complex} \(\mathcal K\) on \(\{0,\dots,n\}\) is a set of subsets (\emph{faces}) closed under taking subsets.
+\par\medskip
+Its ideal is generated by the monomials of the \emph{non-faces}:
+\begin{align*}
+I_{\mathcal K}&=\langle x_{i_1}\cdots x_{i_k}:\{i_1,\dots,i_k\}\notin\mathcal K\rangle\subset\C[x_0,\dots,x_n],\\
+\SR(\mathcal K)&=\Proj\,\C[x_0,\dots,x_n]/I_{\mathcal K}.
+\end{align*}
+\textbf{Example.} The path \(\bullet-\bullet-\bullet-\bullet\), with edges \(01,12,23\). The non-faces are \(02,03,13\), so
+\[
+\boxed{I=\langle x_0x_2,\ x_0x_3,\ x_1x_3\rangle.}
+\]
+\(\SR(\mathcal K)\) is a union of three lines in \(\Pj^3\), one for each edge. In general it is a union of coordinate subspaces, one for each maximal face.
+\end{frame}
+
+\begin{frame}{Smoothings}
+A \emph{deformation} of \(X\) is a flat family \(\mathcal X\to B\) with \(X\) as the fibre over a point \(0\in B\). A \emph{smoothing} is a deformation whose general fibre is smooth.
+\par\medskip
+\textbf{Basic example.} \(\mathcal X=\{xy=t^2\}\subset\mathbb A^2\times\mathbb A^1_t\).
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[->] (-2,0)--(2,0) node[right]{\(x\)};
+\draw[->] (0,-1.6)--(0,1.8) node[above]{\(y\)};
+\draw[domain=0.5:2,samples=40,smooth] plot (\x,{0.64/\x});
+\draw[domain=-2:-0.5,samples=40,smooth] plot (\x,{0.64/\x});
+\node[anchor=west] at (2.8,1.1) {\(t\ne 0\): smooth conic};
+\node[anchor=west] at (2.8,0.6) {\(t=0\): two lines, singular at \(0\)};
+\end{tikzpicture}
+\end{center}
+Every fibre with \(t\ne0\) is smooth: a singular point would have \(x=y=0\), which gives \(0=t^2\).
+\par\smallskip
+This is the mechanism behind the whole proof.
+\end{frame}
+
+\begin{frame}{The path smooths to the twisted cubic}
+The twisted cubic has ideal \(x_1^2-x_0x_2,\ x_1x_2-x_0x_3,\ x_2^2-x_1x_3\).
+\par\medskip
+Substitute \(x_i\rightsquigarrow t^{w_i}x_i\) with \(w=(1,2,2,0)\):
+\[
+t^4x_1^2-t^3x_0x_2,\qquad t^4x_1x_2-t\,x_0x_3,\qquad t^4x_2^2-t^2x_1x_3.
+\]
+Divide each generator by its lowest power of \(t\). At \(t=0\) only the second terms survive:
+\[
+\boxed{x_0x_2,\qquad x_0x_3,\qquad x_1x_3.}
+\]
+So the three lines are a flat limit of the twisted cubic: the twisted cubic smooths the path. Flatness is the theory of Gröbner degenerations.
+\end{frame}
+
+\begin{frame}{Why spheres}
+If \(\mathcal K\) triangulates a \(3\)-sphere, \(\SR(\mathcal K)\) is a union of \(\Pj^3\)'s glued along that sphere, of degree the number of facets.
+\par\medskip
+Altmann--Christophersen \cite{AC} relate the smoothings of such schemes to Calabi--Yau geometry.
+\par\medskip
+Today's theorem proves the Calabi--Yau properties directly, for one complex.
+\end{frame}
+
+\begin{frame}{Grünbaum's sphere}
+Grünbaum--Sreedharan \cite{GS}: there is a triangulation \(\mathcal M\) of the \(3\)-sphere with \(8\) vertices that is \emph{not} the boundary of a \(4\)-polytope.
+\par\medskip
+Vertices \(a,\dots,h\). The Stanley--Reisner ideal is generated by sixteen cubics:
+\[
+\boxed{\begin{aligned}
+&abf,\ abg,\ abh,\ acg,\ ach,\ adh,\ bdf,\ bdg,\\
+&beg,\ cde,\ ceg,\ ceh,\ cfh,\ def,\ dfh,\ efg.
+\end{aligned}}
+\]
+\(\SR(\mathcal M)\subset\Pj^7\) has dimension \(3\) and degree \(20\).
+\par\medskip
+\textbf{Symmetry.} \(G\simeq S_3\), generated by \((b\,h)(c\,g)(d\,f)\) and \((a\,c)(b\,e)(d\,f)\). Vertex orbits: \(\{a,c,g\}\), \(\{b,e,h\}\), \(\{d,f\}\).
+\src{Grünbaum--Sreedharan, Table 4, p.~461.}
+\end{frame}
+
+\begin{frame}{The result (proposed proof)}
+\begin{theorem}[proposed]
+\begin{enumerate}
+\item \(I_{\mathcal M}\) has an \(S_3\)-equivariant flat deformation over \(\C[[t]]\) whose generic fibre is smooth.
+\item It gives an algebraic smoothing of \(\SR(\mathcal M)\) over a curve.
+\item The smooth fibres \(Y\subset\Pj^7\) satisfy
+\[
+K_Y\simeq\cO_Y,\quad H^1(\cO_Y)=H^2(\cO_Y)=0,\quad H^3=20,\quad c_2\cdot H=56.
+\]
+\end{enumerate}
+\end{theorem}
+\textbf{Not claimed:} Hodge numbers, fundamental group, uniqueness, or that \(Y\) is the Gulliksen--Negård threefold.
+\end{frame}
+
+\begin{frame}{Strategy of the proof}
+\begin{enumerate}
+\setlength{\itemsep}{10pt}
+\item \textbf{Deformation theory.} The obstruction space has no \(S_3\)-invariants, so every equivariant first-order deformation extends to all orders.
+\item \textbf{A first-order deformation.} Ten monomial maps, summed over \(S_3\)-orbits.
+\item \textbf{The second-order terms are forced} by flatness.
+\item \textbf{No singular points.} A singular point of the generic fibre would specialize to a point of \(\SR(\mathcal M)\). Rule this out face by face: triangles, edges, vertices.
+\item \textbf{Curve selection} makes the formal family algebraic; Riemann--Roch gives the invariants.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Step 2: the first-order deformation}
+Replace each generator \(m_i\) by \(m_i+tH_i\). Each of the ten maps has the form
+\[
+\phi_{p,q,J}(m_i)=\frac{p\,m_i}{q}\quad(i\in J),\qquad 0\quad(i\notin J).
+\]
+\textbf{Example.} \(p=ce\), \(q=bf\), \(J=\{1\}\), \(m_1=abf\):
+\[
+\boxed{abf\ \longmapsto\ \frac{ce\cdot abf}{bf}=ace.}
+\]
+Flatness needs \(p\cdot\operatorname{lcm}(m_1,m_j)/q\in I\) for \(j\notin J\). Here it comes down to
+\[
+ace\cdot d\in(cde),\qquad ace\cdot g\in(ceg),\qquad ace\cdot h\in(ceh).
+\]
+\end{frame}
+\begin{frame}{The triangle \(beh\): local equations}
+Near the points with \(b,e,h\ne0\) and all other coordinates zero, put
+\[
+b=1,\quad e=u,\quad h=v\ \text{(units)},\qquad d=U,\quad f=V.
+\]
+The special fibre becomes \((a,c,g,\,UV)\): the cubics \(abh,\ ceh,\ beg,\ bdf\) become \(va,\ uvc,\ ug,\ UV\).
+\par\medskip
+The first three equations are solved for \(a,c,g\); their derivative matrix is \(\operatorname{diag}(v,uv,u)\), a unit. What remains is
+\[
+\boxed{f(U,V,u,v,t)=UV+t^2\,p(u,v)+\cdots}
+\]
+with \emph{no \(t\)-term}, and \(p(u,v)=-8u^2-20uv-8v^2-20u-20v-8\).
+\par\medskip
+Compare \(xy-t^2\): same shape.
+\end{frame}
+\begin{frame}{Triangle \(beh\): coordinates near \(Q\)}
+Homogeneous coordinates are defined up to scaling, and \(b\ne0\) at \(Q\). So we divide by \(b\):
+\[
+b=1.
+\]
+Seven affine coordinates remain: \(a,c,d,e,f,g,h\).
+\par\medskip
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Coordinates}&\textbf{At \(Q\)}&\textbf{New name}\\[3pt]
+\(e,\ h\)&nonzero&\(e=u,\ h=v\)\\[3pt]
+\(d,\ f\)&zero&\(d=U,\ f=V\)\\[3pt]
+\(a,\ c,\ g\)&zero&same names
+\end{tabular}
+\end{center}
+\par\medskip
+So \(u,v\) move \(Q\) along the triangle, and \(a,c,g,U,V\) measure how far a point is from the triangle.
+\par\medskip
+Near \(Q\) the functions \(u\) and \(v\) are invertible. We call them \emph{units}.
+\end{frame}
+
+\begin{frame}{Triangle \(beh\): discard}
+The sixteen monomials in the new coordinates (\(b=1\), \(e=u\), \(h=v\), \(d=U\), \(f=V\)):
+\[
+\begin{array}{llll}
+abf=aV&abg=ag&\boxed{abh=v\,a}&acg=acg\\[2pt]
+ach=v\,ac&adh=v\,aU&\boxed{bdf=UV}&bdg=Ug\\[2pt]
+\boxed{beg=u\,g}&cde=u\,cU&ceg=u\,cg&\boxed{ceh=uv\,c}\\[2pt]
+cfh=v\,cV&def=u\,UV&dfh=v\,UV&efg=u\,Vg
+\end{array}
+\]
+Since \(u,v\) are units, the four boxed ones give \(a,\ c,\ g,\ UV\). Each of the other twelve is a multiple of one of these four.
+\par\medskip
+So near \(Q\) the special fibre is given by four equations: \(a=c=g=0\), \(UV=0\).
+\par\medskip
+\textbf{For the family:} the four deformed equations \(F_3,\ F_{12},\ F_9,\ F_7\) give the family near \(Q\). The other twelve are discarded. (Flatness and Nakayama.)
+\end{frame}
+
+\begin{frame}{Triangle \(beh\): solve}
+Three of the four equations are
+\[
+F_3=v\,a+t(\cdots),\qquad F_{12}=uv\,c+t(\cdots),\qquad F_9=u\,g+t(\cdots).
+\]
+Their derivatives in \(a,c,g\) at \(t=0\) form the matrix
+\[
+\begin{pmatrix}v&0&0\\0&uv&0\\0&0&u\end{pmatrix},
+\]
+which is invertible because \(u,v\) are units.
+\par\medskip
+By the implicit function theorem, the three equations give \(a,c,g\) as functions of the rest:
+\[
+\boxed{a=t(\cdots),\qquad c=t(\cdots),\qquad g=t(\cdots).}
+\]
+At \(t=0\) this is \(a=c=g=0\), so each of them is divisible by \(t\).
+\par\medskip
+The coordinates \(a,c,g\) disappear. Four coordinates remain: \(U,V,u,v\).
+\end{frame}
+
+\begin{frame}{Triangle \(beh\): the one equation left}
+The fourth equation is
+\[
+F_7=bdf+t\,(10acd+10cfg)+t^2K_7+\cdots
+\]
+Substitute \(b=1\), \(d=U\), \(f=V\), and the solutions \(a,c,g\) from the last slide.
+\begin{itemize}
+\setlength{\itemsep}{8pt}
+\item \(bdf\) becomes \(UV\).
+\item Each term of \(10acd+10cfg\) contains two of \(a,c,g\). Each of those is divisible by \(t\). So \(t\,(10acd+10cfg)\) is divisible by \(t^3\): no \(t\)-term survives.
+\end{itemize}
+The result:
+\[
+\boxed{f(U,V,u,v,t)=UV+t^2p(u,v)+\cdots}
+\]
+Sixteen equations in seven coordinates became one equation in four coordinates.
+\end{frame}
+\begin{frame}{Triangle \(beh\): what the equation says}
+\textbf{The equation.} Near \(Q\), the family is the zero set of one function in the coordinates \(U,V,u,v\) and the parameter \(t\):
+\[
+\boxed{f(U,V,u,v,t)=UV+t^2p(u,v)+\cdots=0.}
+\]
+\textbf{At \(t=0\):} \(UV=0\). This is two pieces, \(U=0\) and \(V=0\): the two \(\Pj^3\)'s of the tetrahedra \(befh\) and \(bdeh\). They meet along \(U=V=0\), which is the triangle.
+\par\medskip
+\textbf{Where \(Q\) is.} \(Q\) is the point \(U=V=0\) with its own values of \(u,v\). It is not the only zero: every point of the triangle near \(Q\) is a zero, and is singular.
+\par\medskip
+\textbf{Where \(P\) is.} \(P\) is a zero of \(f\) with \(t\ne0\), and it is singular: all four derivatives vanish there,
+\[
+f=0,\qquad f_U=f_V=f_u=f_v=0.
+\]
+\end{frame}
+\begin{frame}{Intuition for \(\mathcal M\): the link of an edge}
+The link of an edge: what forms a face together with the edge. It is a sphere of two dimensions less.
+\par\medskip
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=0.95,line join=round]
+\coordinate (t) at (0,1.6); \coordinate (u) at (0,-1.6);
+\coordinate (w) at (-1.5,-0.1); \coordinate (x) at (-0.35,-0.5);
+\coordinate (y) at (1.5,0.1); \coordinate (z) at (0.35,0.5);
+\fill[gray!30] (t)--(w)--(x)--cycle;
+\fill[gray!30] (t)--(x)--(y)--cycle;
+\draw[dashed] (t)--(z)--(u) (w)--(z)--(y);
+\draw (w)--(x)--(y) (t)--(w)--(u) (x)--(u) (t)--(y)--(u);
+\draw[very thick] (t)--(x);
+\foreach \p in {t,u,x,z} \fill (\p) circle (1.6pt);
+\fill (w) circle (2.6pt) node[left]{\(r\)};
+\fill (y) circle (2.6pt) node[right]{\(s\)};
+\node[above] at (t) {\(p\)};
+\node[below left] at (x) {\(x\)};
+\draw[->] (2.1,0)--(2.6,0);
+\fill (3.1,0) circle (2.6pt) node[below]{\(r\)};
+\fill (4.1,0) circle (2.6pt) node[below]{\(s\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{Octahedron, edge \(px\).} Two triangles contain it (grey). The link is the two points \(r,s\): a \(0\)-sphere.
+\end{column}
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=1.05,line join=round]
+\foreach \n/\i in {a/0,c/1,f/2,h/3,d/4} \coordinate (\n) at ({90+72*\i}:1.3);
+\draw (0,0)--(a) (0,0)--(c) (0,0)--(f) (0,0)--(h) (0,0)--(d);
+\draw[very thick] (a)--(c)--(f)--(h)--(d)--cycle;
+\fill (0,0) circle (2.4pt) node[below right]{\(be\)};
+\foreach \n/\i in {a/0,c/1,f/2,h/3,d/4} \fill (\n) circle (1.6pt) node at ({90+72*\i}:1.55) {\(\n\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{\(\mathcal M\), edge \(be\).} Looking along the edge, it is the dot. Five tetrahedra contain it, seen as the five triangles. The link is the pentagon \(a,c,f,h,d\): a circle.
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}{The manoeuvre for the triangle \(beh\)}
+\textbf{Coordinates.} Put \(b=1\), \(e=u\), \(h=v\) (units), \(d=U\), \(f=V\).
+\par\medskip
+\textbf{Discard.} At \(t=0\), four of the sixteen cubics become
+\[
+abh=v\,a,\qquad ceh=uv\,c,\qquad beg=u\,g,\qquad bdf=UV.
+\]
+The other twelve lie in \((a,c,g,UV)\); for example \(def=u\cdot UV\). So four equations remain: \(F_3,\ F_{12},\ F_9,\ F_7\).
+\par\medskip
+\textbf{Solve.} \(F_3,F_{12},F_9\) start with \(va,\ uvc,\ ug\). Their derivative matrix in \(a,c,g\) is \(\operatorname{diag}(v,uv,u)\), invertible. So they give \(a,c,g\) as series in \(t,U,V\), each divisible by \(t\).
+\par\medskip
+\textbf{Substitute into \(F_7\).} \(F_7=bdf+t(10acd+10cfg)+t^2K_7+\cdots\). Each term of \(10acd+10cfg\) has two of \(a,c,g\), so no \(t\)-term survives:
+\[
+\boxed{f(U,V,u,v,t)=UV+t^2p(u,v)+\cdots}
+\]
+Sixteen equations in seven coordinates became one equation in four.
+\end{frame}
+\begin{frame}{The zeros near \(Q\)}
+On the open set \(b,e,h\ne0\), the special fibre is given by \(a=c=g=0\), \(df=0\).
+\par\medskip
+\textbf{The zeros.} \(df=0\) means \(d=0\) or \(f=0\). Two cases:
+\begin{center}
+\begin{tabular}{lll}
+\(d=0\):&\([\,0:b:0:0:e:f:0:h\,]\)&a \(\Pj^3\), free slots \(b,e,f,h\): the tetrahedron \(befh\)\\[3pt]
+\(f=0\):&\([\,0:b:0:d:e:0:0:h\,]\)&a \(\Pj^3\), free slots \(b,d,e,h\): the tetrahedron \(bdeh\)\\[3pt]
+both:&\([\,0:b:0:0:e:0:0:h\,]\)&a \(\Pj^2\), free slots \(b,e,h\): the triangle \(beh\)
+\end{tabular}
+\end{center}
+\textbf{Where \(Q\) is.} Near \(Q\) the special fibre is two \(\Pj^3\)'s glued along a \(\Pj^2\). \(Q\) is one point of that \(\Pj^2\). It is not the only zero, and every point of the \(\Pj^2\) is a singular point.
+\end{frame}
+\fi
+
+
+\begin{frame}{No singular point near the triangle}
+A singular point has critical value \(\Delta=t^2p(u,v)+\cdots\) and \(\Delta_u=\Delta_v=0\). Divide by \(t^2\) and set \(t=0\): a common zero of \(p,\,p_u,\,p_v\).
+\par\medskip
+But
+\[
+\boxed{p-\tfrac12\bigl(u+\tfrac59\bigr)p_u-\tfrac12\bigl(v+\tfrac59\bigr)p_v=\tfrac{28}{9}.}
+\]
+This is a unit in characteristic \(0\) and modulo \(101\). So \(p,p_u,p_v\) have no common zero, and there is no singular point near the triangle.
+\par\medskip
+\textbf{Check.} \(p_u=p_v=0\) forces \(u=v=-\tfrac59\), where \(p=\tfrac{28}{9}\ne0\).
+\end{frame}
+
+\begin{frame}{The other cases}
+The same scheme applies to every face of \(\mathcal M\).
+\begin{itemize}
+\setlength{\itemsep}{12pt}
+\item \textbf{Edges.} The edge \(be\) has two ranges of valuations and an exceptional cancellation: \(H_7=10acd+10cfg\).
+\item \textbf{Other triangles and edges.} Tables and short calculations.
+\item \textbf{Vertices.} Three orbits: \(a\), \(b\), \(d\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Open questions}
+\begin{itemize}
+\setlength{\itemsep}{12pt}
+\item Is the smoothing the Gulliksen--Negård threefold? A comparison with a del Pezzo construction suggested by Grzegorz is unresolved.
+\item Hodge numbers, fundamental group.
+\item Other non-polytopal spheres.
+\item Human verification of the proof.
+\end{itemize}
+\par\bigskip
+\textbf{Questions for you.}
+\begin{enumerate}
+\item Which step would you check first?
+\item Is there a conceptual reason why this complex smooths?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+\printbibliography[heading=none]
+\end{frame}
+\end{document}

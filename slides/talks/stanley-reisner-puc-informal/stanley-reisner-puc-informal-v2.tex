@@ -1,0 +1,3142 @@
+\input{preamble}
+\title{Deformations of Stanley--Reisner schemes}
+\subtitle{Smoothing the Grünbaum sphere}
+\date{Informal talk, PUC-Rio \quad 3 December 2026}
+% Divider for the seven parts: number, title, what the part does.
+\usepackage{array}
+\newcommand{\partslide}[3]{\begin{frame}[label=part#1]\centering
+{\large Part #1}\par\medskip{\huge #2\par}\par\vspace{6mm}
+\begin{minipage}{0.78\textwidth}\centering #3\end{minipage}\end{frame}}
+% A divider for backup slides: label, title, text. build-live.py reads it for the contents.
+\newcommand{\backupslide}[3]{\begin{frame}[label=#1]\centering
+{\large Backup}\par\medskip{\huge #2\par}\par\vspace{6mm}
+\begin{minipage}{0.78\textwidth}\centering #3\end{minipage}\end{frame}}
+% The link of b, drawn flat (the picture of Part 2), at a given scale.
+\newcommand{\linkofb}[1]{\begin{tikzpicture}[scale=#1,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.5pt) node[\pos]{\(\p\)};
+\end{tikzpicture}}
+\begin{document}
+\begin{frame}\titlepage
+\vfill\centering{\footnotesize\href{https://www.heap-project.org/talks/stanley-reisner-puc-informal/live.html}{\textcolor{blue}{Click here for the live version}} (slides with moving models)}
+\end{frame}
+
+\partslide{1}{What I will do}{The main theorem, and the main steps of its proof.}
+
+\begin{frame}{The main theorem}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\textbf{Deformation.} Let \(X\) be a scheme. A \emph{deformation} of \(X\) is a Cartesian diagram as on the right, where \(\pi\) is a flat surjective morphism of algebraic \(\C\)-schemes and \(B\) is connected.
+\par\medskip
+\textbf{Smoothing.} A deformation where the general fibre \(X_t\) of \(\pi\) is smooth.
+\end{column}
+\begin{column}{0.32\textwidth}\centering
+\begin{tikzpicture}[>=Stealth]
+\node (X) at (0,1.5) {\(X\)};
+\node (XX) at (2.4,1.5) {\(\mathcal X\)};
+\node (pt) at (0,0) {\(\operatorname{Spec}\C\)};
+\node (B) at (2.4,0) {\(B\)};
+\draw[->] (X)--(XX);
+\draw[->] (X)--(pt);
+\draw[->] (XX)--node[right]{\(\pi\)}(B);
+\draw[->] (pt)--(B);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\par\medskip
+\textbf{The sphere.} \(\mathcal M\): a triangulation of the \(3\)-sphere with \(8\) vertices and \(20\) tetrahedra \cite{GS}.
+\par\medskip
+\textbf{The scheme.} \(X=\SR(\mathcal M)\subset\Pj^7\): one \(\Pj^3\) for each tetrahedron, glued as the tetrahedra are glued.
+\par\medskip
+\fbox{\begin{minipage}{0.96\linewidth}
+\textbf{Theorem (proposed).} \(X\) has a smoothing over a curve, in which every fibre other than \(X\) is a smooth Calabi--Yau threefold of degree \(20\) in \(\Pj^7\).
+\end{minipage}}
+\src{\textbf{Status.} The proof was assembled with AI help and checked by an AI audit. I am verifying it by hand; this is not finished.}
+\end{frame}
+
+
+\begin{frame}{Motivation}
+\begin{enumerate}
+\setlength{\itemsep}{14pt}
+\item \textbf{Classification.} Classify the arithmetically Gorenstein Calabi--Yau threefolds in \(\Pj^7\). A smoothing of \(\SR(K)\), for \(K\) a simplicial \(3\)-sphere with \(8\) vertices, is one of them.
+\item \textbf{Degenerations.} Construct a degeneration of a generalized Kummer variety. Indeed, \(\mathcal M\) is the link of a vertex in the minimal triangulation of \(\C\Pj^2\), which has \(9\) vertices.
+\end{enumerate}
+% Removed 3 Dec 2026 at Daniel's request: \src{\textcolor{red}{Placeholder slide. Neither statement is checked against a source here.}}
+\end{frame}
+
+\begin{frame}{The proof in three steps}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,font=\small}]
+\node[box] (a) at (0,0) {\(\SR(\mathcal M)\)\\ sixteen cubics};
+\node[box] (b) at (3.6,0) {formal family\\ over \(\C[[t]]\)};
+\node[box] (c) at (7.2,0) {its generic fibre\\ is smooth};
+\node[box] (d) at (10.8,0) {family over\\ a curve \(C\)};
+\draw[->] (a)--node[above]{\small 1}(b);
+\draw[->] (b)--node[above]{\small 2}(c);
+\draw[->] (c)--node[above]{\small 3}(d);
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+\setlength{\itemsep}{4pt}
+\item \textbf{A formal family} (\hyperlink{part3}{Parts 3} and \hyperlink{part4}{4}). \(\mathcal M\) has a group of symmetries \(G\simeq S_3\). A \(G\)-equivariant first-order deformation extends to all orders in \(t\).
+\item \textbf{Its generic fibre is smooth} (\hyperlink{part5}{Part 5}). By contradiction. A singular point would come down to a point of \(\SR(\mathcal M)\), in some face of \(\mathcal M\). Shown for one face, the triangle \(beh\).
+\item \textbf{Algebraization} (\hyperlink{part6}{Part 6}). The power series in \(t\) are replaced by a family over a curve.
+\end{enumerate}
+\textbf{The smooth fibres are then Calabi--Yau}: this holds for every triangulated \(3\)-sphere \cite[Theorem 0.2.1]{Fausk}. Not proved here (\hyperlink{backupcy}{backup slides}).
+\end{frame}
+
+\partslide{2}{What is \(\mathcal M\)?}{Simplicial complexes, simplicial spheres and links. Pictures of \(\mathcal M\), to get used to it; they are not needed for the proof. Then its scheme \(\SR(\mathcal M)\).}
+
+\begin{frame}[label=simpcx]{Simplicial complexes and simplicial spheres}
+\textbf{Simplicial complex.} Let \([m]=\{1,2,\dots,m\}\). A \emph{simplicial complex} \(K\) on \([m]\) is a nonempty set of subsets of \([m]\) such that if \(I\in K\) and \(J\subseteq I\), then \(J\in K\).
+\par\smallskip
+\textbf{Faces.} The elements of \(K\) are its \emph{faces}, or \emph{simplices}. The one-element faces are its \emph{vertices}. Faces with \(2,3,4\) elements: edges, triangles, tetrahedra.
+\par\smallskip
+\textbf{Geometric realization \(|K|\).} A point for each vertex, a segment for each edge, a triangle for each triangle, and so on, glued as the faces are contained in one another \cite[Section 1.5]{Matousek}.
+\par\smallskip
+\textbf{Fact.} There are other geometric realizations of \(K\), but all give homeomorphic spaces: a finite simplicial complex ``defines a topological space uniquely up to homeomorphism'' \cite[after Proposition 1.5.4]{Matousek}. Not proved here.
+\par\smallskip
+\textbf{Simplicial sphere.} \(K\) is a \emph{simplicial \(d\)-sphere} if \(|K|\) is homeomorphic to the unit sphere \(S^d\subset\mathbb R^{d+1}\).
+\src{Simplicial complex, faces, simplicial sphere: first paragraph of \cite{FL}. \cite{Matousek} omits the proof of Proposition 1.5.4.}
+\end{frame}
+
+\begin{frame}{Examples of simplicial spheres}
+Simplicial spheres of dimension \(1\), \(2\) and \(3\).
+\par\medskip
+\begin{columns}[t]
+\begin{column}{0.3\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \i in {0,...,5} \coordinate (p\i) at ({90+60*\i}:1.3);
+\draw (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--cycle;
+\foreach \i in {0,...,5} \fill (p\i) circle (1.6pt);
+\end{tikzpicture}
+\par\medskip
+\textbf{A circle.}\\ 6 vertices, 6 edges.
+\end{column}
+\begin{column}{0.3\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95,line join=round]
+\coordinate (t) at (0,1.5); \coordinate (u) at (0,-1.5);
+\coordinate (w) at (-1.4,-0.1); \coordinate (x) at (-0.3,-0.45);
+\coordinate (y) at (1.4,0.1); \coordinate (z) at (0.3,0.45);
+\draw[dashed] (w)--(z)--(y) (t)--(z)--(u);
+\draw (w)--(x)--(y) (t)--(w)--(u) (t)--(x)--(u) (t)--(y)--(u);
+\foreach \p in {t,u,w,x,y,z} \fill (\p) circle (1.6pt);
+\end{tikzpicture}
+\par\medskip
+\textbf{A \(2\)-sphere.}\\ 6 vertices, 12 edges, 8 triangles.
+\end{column}
+\begin{column}{0.36\textwidth}
+\centering
+\vspace{8mm}
+{\Huge \(\mathcal M\)}
+\par\vspace{6mm}
+\textbf{A \(3\)-sphere.}\\ 8 vertices, 28 edges, 40 triangles, 20 tetrahedra.
+\end{column}
+\end{columns}
+\src{\textcolor{red}{I did not confirm the incidence relations in any picture of this talk.}}
+\end{frame}
+
+\begin{frame}[label=linkdef]{Links}
+\textbf{Definition.} Let \(K\) be a simplicial complex and \(I\) a face of \(K\). The \emph{link} of \(I\) in \(K\) is
+\[
+\operatorname{link}_KI=\{\,J\in K:\ J\cap I=\emptyset\ \text{ and }\ J\cup I\in K\,\}.
+\]
+It is again a simplicial complex.
+\par\medskip
+\textbf{For a vertex \(v\).} \(\operatorname{link}_Kv\) is the set of faces \(J\) that do not contain \(v\) and such that \(J\) together with \(v\) is a face.
+% Removed 3 Dec 2026 at Daniel's request (Example and Next slides):
+% \par\medskip
+% \textbf{Example.} \(K\) the triangle \(xyz\), not filled: its faces are \(\emptyset,\ x,\ y,\ z,\ xy,\ yz,\ xz\). The faces containing \(x\) are \(x,\ xy,\ xz\). So
+% \[
+% \operatorname{link}_Kx=\{\emptyset,\ y,\ z\}:\ \text{two points}.
+% \]
+% \textbf{Next slides.} The link of a vertex in the octahedron, in the \(16\)-cell and in \(\mathcal M\).
+\src{The notation \(\operatorname{link}_K\) is that of \cite{FL}, which uses it without stating the definition. This is the standard one; I did not copy it from a source.}
+\end{frame}
+
+\begin{frame}{The link of a vertex}
+The \hyperlink{linkdef}{link} of a vertex (its vertex figure) is what is at incidence distance \(1\) from it.
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=1.05,line join=round]
+\coordinate (t) at (0,1.6); \coordinate (u) at (0,-1.6);
+\coordinate (w) at (-1.5,-0.1); \coordinate (x) at (-0.35,-0.5);
+\coordinate (y) at (1.5,0.1); \coordinate (z) at (0.35,0.5);
+\draw[dashed] (t)--(z)--(u);
+\draw (t)--(w)--(u) (t)--(x)--(u) (t)--(y)--(u);
+\draw[very thick,dashed] (w)--(z)--(y);
+\draw[very thick] (w)--(x)--(y);
+\foreach \p in {u,w,x,y,z} \fill (\p) circle (1.6pt);
+\fill (t) circle (2.4pt) node[above]{\(p\)};
+\node[below] at (u) {\(q\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{The octahedron.} The link of \(p\) is the thick square. The vertex \(q\) is at distance \(2\): it is not in the link.
+\end{column}
+\begin{column}{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=1.05,line join=round]
+\foreach \a/\b/\n in {-1/-1/A,1/-1/B,1/1/C,-1/1/D} \coordinate (\n) at (\a,\b);
+\coordinate (q) at (0,0);
+\foreach \n/\a/\b in {A/-1/-1,B/1/-1,C/1/1,D/-1/1} \draw[dashed] (\n)--++(0.8*\a,0.8*\b);
+\draw (q)--(A) (q)--(B) (q)--(C) (q)--(D);
+\draw[very thick] (A)--(B)--(C)--(D)--cycle;
+\foreach \n in {A,B,C,D} \fill (\n) circle (1.6pt);
+\fill (q) circle (1.6pt) node[below right=-1pt]{\(q\)};
+\node at (2.05,1.95) {\(p\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{The same, seen from \(p\).} Inside the square: the \(4\) triangles that do not touch \(p\). Outside: the \(4\) triangles at \(p\); the dashed edges go to \(p\), which is at infinity.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\(\mathcal M\) seen from a vertex}
+\vspace{2mm}
+\begin{columns}[t]
+\begin{column}{0.46\textwidth}\centering
+\begin{tikzpicture}[scale=0.74,line join=round]
+\coordinate (t) at (0,1.6); \coordinate (u) at (0,-1.6);
+\coordinate (w) at (-1.5,-0.1); \coordinate (x) at (-0.35,-0.5);
+\coordinate (y) at (1.5,0.1); \coordinate (z) at (0.35,0.5);
+\draw[dashed] (t)--(z)--(u) (w)--(z)--(y);
+\draw (t)--(w)--(u) (t)--(x)--(u) (t)--(y)--(u) (w)--(x)--(y);
+\foreach \p in {t,u,w,x,y,z} \fill (\p) circle (1.6pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{The \(16\)-cell}: a regular \(3\)-sphere with \(8\) vertices and \(16\) tetrahedra.
+\par\smallskip
+The link of a vertex is an octahedron: \(6\) of the \(7\) other vertices. Inside it: the \(8\) tetrahedra that do not touch the vertex.
+\par\smallskip
+All \(8\) vertices look the same: \(384\) symmetries.
+\end{column}
+\begin{column}{0.52\textwidth}\centering
+\linkofb{0.4}
+\par\smallskip
+\textbf{\(\mathcal M\)}: \(8\) vertices and \(20\) tetrahedra.
+\par\smallskip
+The link of \(b\), drawn flat: all \(7\) other vertices, \(10\) triangles. Inside it: the \(10\) tetrahedra that do not touch \(b\).
+\par\smallskip
+The vertices do not all look the same: the links of \(d\) and \(f\) are different from the other six. Only \(6\) symmetries (\hyperlink{part3}{Part 3}).
+\end{column}
+\end{columns}
+\end{frame}
+
+
+
+
+
+\begin{frame}{\(\mathcal M\) is a non-polytopal sphere}
+\textbf{Definition.} A simplicial \(d\)-sphere is \emph{polytopal} if it is isomorphic to the boundary of a convex simplicial \((d+1)\)-polytope.
+\par\smallskip
+To prove non-polytopality, every possible convex realization must be ruled out. A nonconvex drawing proves nothing.
+\par\smallskip
+\textbf{Where it starts.} Every simplicial \(2\)-sphere is polytopal (Steinitz). Non-polytopal spheres start in dimension \(3\).
+\par\smallskip
+\textbf{Our sphere.} Grünbaum--Sreedharan \cite{GS}, Theorem 2: \(\mathcal M\), with \(8\) vertices and \(20\) tetrahedra, is not the boundary of any \(4\)-polytope.
+\par\medskip
+\textbf{Among \(8\)-vertex \(3\)-spheres.} There are \(39\) types; \(37\) are polytopal and two are not: \(\mathcal M\) and Barnette's sphere.
+\par\medskip
+\textbf{For this talk.} Non-polytopality is not, by itself, an obstruction to smoothing \(\SR(\mathcal M)\).
+\src{The \(37\) polytopal types: \cite{GS}, Theorem 1. The other two: \cite{Barnette}, Theorem 3. The total \(39=37+2\) is not written in either paper.}
+\end{frame}
+
+\iffalse % 2 Dec: almost empty after the triples moved; its content is now on the frame "The scheme SR(M)"
+\begin{frame}{Basic information about \(\mathcal M\)}
+\textbf{What it is.} A triangulation of the \(3\)-sphere with \(8\) vertices \(a,\dots,h\), which is not the boundary of a \(4\)-polytope \cite{GS}.
+\par\medskip
+\textbf{Counts.} \(8\) vertices, \(28\) edges, \(40\) triangles, \(20\) tetrahedra. Every two vertices are joined by an edge.
+\end{frame}
+\fi
+
+\begin{frame}{Stanley--Reisner schemes}
+\textbf{Stanley--Reisner ideal.} Let \(K\) be a \hyperlink{simpcx}{simplicial complex} on \([m]\). In \(\C[x_1,\dots,x_m]\), one variable per element of \([m]\), a subset \(S\subseteq[m]\) gives the monomial \(x_S=\prod_{i\in S}x_i\). The ideal \(I_K\) is generated by the \(x_S\) for the subsets \(S\) that are not faces of \(K\).
+\par\medskip
+\textbf{Stanley--Reisner scheme.}
+\[
+\SR(K)=\Proj\,\C[x_1,\dots,x_m]/I_K\ \subset\ \Pj^{m-1}.
+\]
+\textbf{Its points.} A monomial is zero at a point when one of its variables is. So a point of \(\Pj^{m-1}\) is in \(\SR(K)\) exactly when its nonzero coordinates form a face.
+\par\medskip
+\textbf{What it looks like.} One projective space for each face that is in no bigger face, of the dimension of the face, glued as these faces are glued.
+\end{frame}
+
+\begin{frame}{Two examples}
+\small
+\begin{columns}[t]
+\begin{column}{0.47\textwidth}
+\centering
+\textbf{The triangle \(xyz\), not filled}
+\par\medskip
+\begin{tikzpicture}[scale=0.8,line join=round]
+\useasboundingbox (-2.6,-1.25) rectangle (2.6,2.0);
+\coordinate (A) at (90:1.5); \coordinate (B) at (210:1.5); \coordinate (C) at (330:1.5);
+\foreach \a/\b in {A/B,B/C,C/A}
+  \draw[thick,shorten <=-0.45cm,shorten >=-0.45cm] (\a)--(\b);
+\foreach \p in {A,B,C} \fill (\p) circle (2pt);
+\node at ($(A)+(0.32,0.05)$) {\(x\)};
+\node at ($(B)+(-0.05,0.36)$) {\(y\)};
+\node at ($(C)+(0.05,0.36)$) {\(z\)};
+\end{tikzpicture}
+\par\smallskip
+\raggedright
+\textbf{Not a face:} \(xyz\).
+\par\smallskip
+\textbf{Ideal:} \(I_K=(xyz)\).
+\par\smallskip
+\textbf{Scheme:} \(xyz=0\) in \(\Pj^2\). Three lines, one for each edge.
+\par\smallskip
+\textbf{It deforms} to a smooth cubic curve: \(xyz+t\,f=0\), with \(f\) a general cubic.
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering
+\textbf{The path \(x - y - z - w\)}
+\par\medskip
+\begin{tikzpicture}[scale=0.8,line join=round]
+\useasboundingbox (-2.6,-1.25) rectangle (2.6,2.0);
+\coordinate (X) at (-1.8,-0.35); \coordinate (Y) at (-0.6,1.15); \coordinate (Z) at (0.6,-0.35); \coordinate (W) at (1.8,1.15);
+\foreach \a/\b in {X/Y,Y/Z,Z/W}
+  \draw[thick,shorten <=-0.45cm,shorten >=-0.45cm] (\a)--(\b);
+\foreach \p in {X,Y,Z,W} \fill (\p) circle (2pt);
+\node at ($(X)+(0.36,0)$) {\(x\)};
+\node at ($(Y)+(-0.36,0)$) {\(y\)};
+\node at ($(Z)+(0.36,0)$) {\(z\)};
+\node at ($(W)+(-0.36,0)$) {\(w\)};
+\end{tikzpicture}
+\par\smallskip
+\raggedright
+\textbf{Not faces:} \(xz,\ xw,\ yw\), and the sets containing one of them.
+\par\smallskip
+\textbf{Ideal:} \(I_K=(xz,\ xw,\ yw)\).
+\par\smallskip
+\textbf{Scheme:} a chain of three lines in \(\Pj^3\), one for each edge.
+\par\smallskip
+\textbf{It deforms} to a twisted cubic:\\
+\(xz-t\,y^2=xw-t^2yz=yw-t\,z^2=0\).
+\end{column}
+\end{columns}
+\src{For \(t\ne0\) these are the equations \(xz=y^2,\ xw=yz,\ yw=z^2\) of the twisted cubic after \(y\to ty\), \(z\to tz\). Checked by hand, not from a source.}
+\end{frame}
+
+\begin{frame}{The scheme \(\SR(\mathcal M)\)}
+\textbf{The sphere.} \(\mathcal M\) is a simplicial \(3\)-sphere with \(8\) vertices \(a,\dots,h\), \(28\) edges, \(40\) triangles and \(20\) tetrahedra. Every two vertices are joined by an edge.
+\par\medskip
+\textbf{The ideal.} \(I_{\mathcal M}\) is an ideal of \(\C[a,\dots,h]\). It is generated by sixteen cubics, the \(16\) triples that are not triangles of \(\mathcal M\):
+\[
+abf,\ abg,\ abh,\ acg,\ ach,\ adh,\ bdf,\ bdg,\ beg,\ cde,\ ceg,\ ceh,\ cfh,\ def,\ dfh,\ efg.
+\]
+\textbf{The scheme.} \(\SR(\mathcal M)=\Proj\,\C[a,\dots,h]/I_{\mathcal M}\subset\Pj^7\), the zero locus of the sixteen cubics.
+\par\medskip
+\textbf{What it looks like.} Twenty copies of \(\Pj^3\), one for each tetrahedron, glued as the tetrahedra are glued.
+\end{frame}
+
+\partslide{3}{A formal family, from symmetry}{Every \(G\)-equivariant first-order deformation of the sixteen cubics extends to all orders in \(t\): a group of symmetries \(G\simeq S_3\) removes the obstruction.}
+
+\begin{frame}{A first-order deformation}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\textbf{First-order deformation.} A deformation with \(B=\operatorname{Spec}\C[t]/(t^2)\). This \(B\) has only one point.
+\par
+\textbf{In equations.} \(X=\SR(\mathcal M)\) is given by the sixteen cubics \(m_1,\dots,m_{16}\). Choose sixteen cubics \(H_1,\dots,H_{16}\).
+\end{column}
+\begin{column}{0.36\textwidth}\centering
+\begin{tikzpicture}[>=Stealth]
+\node (X) at (0,1.4) {\(X\)};
+\node (XX) at (3.1,1.4) {\(\mathcal X\)};
+\node (pt) at (0,0) {\(\operatorname{Spec}\C\)};
+\node (B) at (3.1,0) {\(\operatorname{Spec}\C[t]/(t^2)\)};
+\draw[->] (X)--(XX);
+\draw[->] (X)--(pt);
+\draw[->] (XX)--node[right]{\(\pi\)}(B);
+\draw[->] (pt)--(B);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\par
+\textbf{The ring and the ideal.} \(S_B=\C[t]/(t^2)\,[a,\dots,h]\): polynomials in \(a,\dots,h\) whose coefficients may contain \(t\). The sixteen polynomials \(m_i+tH_i\) are in \(S_B\), and generate an ideal \(J\subset S_B\).
+\par
+\textbf{The scheme.} \(\mathcal X=\Proj\,(S_B/J)\subset\Pj^7\times B\). At \(t=0\) we get \(I_{\mathcal M}\) and \(X\) back.
+\end{frame}
+
+\begin{frame}{\(T^1\) and \(T^2\)}
+\textbf{Two black boxes.} \(T^1\) and \(T^2\) are finite-dimensional vector spaces made from the ring of \(\SR(\mathcal M)\). We do not construct them today.
+\par
+\textbf{\(T^1\): first-order deformations.} Its elements: the first-order deformations of \(\SR(\mathcal M)\), up to change of coordinates.
+\par
+\textbf{\(T^2\): obstructions.} A \emph{deformation of order \(n\)}, written \(D_n\): a deformation of \(\SR(\mathcal M)\) with \(B=\operatorname{Spec}\C[t]/(t^{n+1})\). It is given by equations
+\[
+F_i=m_i+tH_i+\cdots+t^nF_{i,n}\qquad(i=1,\dots,16).
+\]
+A \(D_{n+1}\) \emph{extends} it: the same equations, with one more term \(t^{n+1}F_{i,n+1}\) in each.
+\par
+\textbf{Theorem.} Each \(D_n\) has an \emph{obstruction}. It is an element of \(T^2\), written \(o(D_n)\), and
+\[
+\boxed{D_n\text{ extends to some }D_{n+1}\iff o(D_n)=0.}
+\]
+\textbf{For \(\mathcal M\):} \(\dim T^2=27\).
+\src{Heap Project, chapter Deformations: theorem ``Obstruction to a flat lift''.}
+\end{frame}
+
+\begin{frame}{The group of symmetries \(G\)}
+\textbf{Two symmetries of \(\mathcal M\).} These permutations of the eight vertices send tetrahedra to tetrahedra:
+\[
+\sigma=(b\ h)(c\ g)(d\ f),\qquad\tau=(a\ c)(b\ e)(d\ f).
+\]
+\textbf{The group.} \(\sigma^2=\tau^2=1\), and \(\sigma\tau=(a\ g\ c)(b\ e\ h)\) has order \(3\). So \(G=\langle\sigma,\tau\rangle\simeq S_3\): six elements.
+\par
+\textbf{The three elements of order \(2\):} \(\sigma\), \(\tau\) and \(\tau\sigma\tau=(a\ g)(d\ f)(e\ h)\).
+\par
+\textbf{Orbits of vertices.} \(\{a,c,g\}\), \(\{b,e,h\}\), \(\{d,f\}\).
+\par
+\textbf{On equations.} \(G\) permutes the variables \(a,\dots,h\), so it permutes the sixteen cubics. For example \(\sigma(abf)=ahd\): it sends \(m_1=abf\) to \(m_6=adh\).
+\par
+\end{frame}
+
+\begin{frame}{Figure for \(\sigma\tau\)}
+\begin{columns}[t]
+\begin{column}{0.42\textwidth}
+\textbf{No good picture for \(\sigma\) and \(\tau\).} Their order-two actions cannot be shown as rotations in a picture of \(\mathcal M\) of this kind.
+\par\medskip
+\textbf{The figure for \(\sigma\tau\).} This symmetry fixes \(d\) and is a true rotation by a third of a turn when \(\mathcal M\) is seen from \(d\).
+\par\medskip
+\(\sigma\tau=(a\ g\ c)(b\ e\ h)\).
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering
+\textbf{The figure for \(\sigma\tau\), seen from \(d\).}
+\par\vspace{1.6cm}
+This slide only makes sense in the live version: there it shows how \(\sigma\tau\) acts on the link of \(d\) in \(\mathcal M\).
+\end{column}
+\end{columns}
+% Removed 3 Dec 2026 at Daniel's request: \src{The impossibility claim for the three order-two symmetries is an unreviewed argument; the rotation for \(\sigma\tau\) is the model used here.}
+\end{frame}
+
+\iffalse
+\begin{frame}{\(\sigma\) carries the link of \(b\) to the link of \(h\)}
+\begin{columns}[t]
+\begin{column}{0.44\textwidth}
+\textbf{\(\sigma\) moves \(b\).} \(\sigma=(b\ h)(c\ g)(d\ f)\) sends \(b\) to \(h\). So \(\sigma\) does not act on the picture of \(\mathcal M\) seen from \(b\): it carries it to the picture seen from \(h\).
+\par
+\textbf{The link.} The seven vertices of the link of \(b\) go to the seven vertices of the link of \(h\):
+\[
+\begin{array}{c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c}
+a&c&d&e&f&g&h\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+a&g&f&e&d&c&b
+\end{array}
+\]
+\textbf{Keeping \(b\).} In \(G\), only one element besides the identity keeps \(b\): \(\tau\sigma\tau=(a\ g)(d\ f)(e\ h)\).
+\end{column}
+\begin{column}{0.52\textwidth}\centering
+\vspace{4mm}
+{\small The ten tetrahedra that do not touch \(b\) go to the ten that do not touch \(h\):}
+\par\medskip
+\begin{tabular}{l@{\qquad}l}
+\(acdf\mapsto adfg\) & \(acef\mapsto adeg\)\\
+\(adeg\mapsto acef\) & \(adfg\mapsto acdf\)\\
+\(aefh\mapsto abde\) & \(aegh\mapsto abce\)\\
+\(afgh\mapsto abcd\) & \(cdfg\mapsto cdfg\)\\
+\(cdgh\mapsto bcfg\) & \(degh\mapsto bcef\)\\
+\end{tabular}
+\end{column}
+\end{columns}
+\src{Computed for this slide from the list of twenty tetrahedra. In the live version each vertex moves to the place of its image; the motion in between is only a way to follow it, not a rotation.}
+\end{frame}
+
+\begin{frame}{\(\tau\) carries the link of \(b\) to the link of \(e\)}
+\begin{columns}[t]
+\begin{column}{0.44\textwidth}
+\textbf{\(\tau\) moves \(b\).} \(\tau=(a\ c)(b\ e)(d\ f)\) sends \(b\) to \(e\). So \(\tau\) does not act on the picture of \(\mathcal M\) seen from \(b\): it carries it to the picture seen from \(e\).
+\par
+\textbf{The link.} The seven vertices of the link of \(b\) go to the seven vertices of the link of \(e\):
+\[
+\begin{array}{c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c}
+a&c&d&e&f&g&h\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+c&a&f&b&d&g&h
+\end{array}
+\]
+\textbf{Keeping \(b\).} In \(G\), only one element besides the identity keeps \(b\): \(\tau\sigma\tau=(a\ g)(d\ f)(e\ h)\).
+\end{column}
+\begin{column}{0.52\textwidth}\centering
+\vspace{4mm}
+{\small The ten tetrahedra that do not touch \(b\) go to the ten that do not touch \(e\):}
+\par\medskip
+\begin{tabular}{l@{\qquad}l}
+\(acdf\mapsto acdf\) & \(acef\mapsto abcd\)\\
+\(adeg\mapsto bcfg\) & \(adfg\mapsto cdfg\)\\
+\(aefh\mapsto bcdh\) & \(aegh\mapsto bcgh\)\\
+\(afgh\mapsto cdgh\) & \(cdfg\mapsto adfg\)\\
+\(cdgh\mapsto afgh\) & \(degh\mapsto bfgh\)\\
+\end{tabular}
+\end{column}
+\end{columns}
+\src{Computed for this slide from the list of twenty tetrahedra. In the live version each vertex moves to the place of its image; the motion in between is only a way to follow it, not a rotation.}
+\end{frame}
+\fi
+
+\begin{frame}{Equivariance}
+\textbf{Equivariant map.} When \(G\) acts on two sets \(X\) and \(Y\), a map \(f\colon X\to Y\) is \emph{\(G\)-equivariant} if \(f(\gamma\cdot x)=\gamma\cdot f(x)\) for all \(\gamma\in G\), \(x\in X\).
+\par
+\textbf{Equivariant deformation.} \(G\) acts on \(\C[t]/(t^{n+1})[a,\dots,h]\): it permutes \(a,\dots,h\) and fixes \(t\). For a deformation \(D\) with ideal \(J\), write \(\gamma\cdot D\) for the deformation with ideal \(\gamma(J)\). \(D\) is \emph{\(G\)-equivariant} if \(\gamma\cdot D=D\) for every \(\gamma\in G\).
+\par
+\textbf{\(G\) acts on \(T^1\).} On first-order deformations this is a linear action of \(G\) on \(T^1\): \(m_i+tH_i\) goes to \(\gamma(m_i)+t\,\gamma(H_i)\). A \(G\)-equivariant \(D_1\) gives a vector of \(T^1\) fixed by \(G\).
+\par
+\textbf{\(G\) acts on \(T^2\).} \(T^2\) is made from the ring of \(\SR(\mathcal M)\), and \(G\) acts on this ring by permuting the variables. So each \(\gamma\) gives a linear map \(T^2\to T^2\).
+\end{frame}
+
+\begin{frame}{The obstruction is \(G\)-equivariant}
+\textbf{The statement.} The obstruction map \(D_n\mapsto o(D_n)\) is \(G\)-equivariant:
+\[
+\boxed{o(\gamma\cdot D_n)=\gamma\cdot o(D_n).}
+\]
+\textbf{Why.} \(o(D_n)\) is made from \(D_n\) by a recipe with no choices. If we apply \(\gamma\) to everything at the start, we get \(\gamma\) of the result.
+\par
+\textbf{Consequence.} Suppose \(D_n\) is \(G\)-equivariant: \(\gamma\cdot D_n=D_n\) for every \(\gamma\). Then
+\[
+\gamma\cdot o(D_n)=o(\gamma\cdot D_n)=o(D_n)\quad\text{for every }\gamma\in G.
+\]
+So \(o(D_n)\) is an invariant vector: \(o(D_n)\in(T^2)^G\).
+% Removed 3 Dec 2026 at Daniel's request: \src{\textcolor{red}{Not re-checked for this slide.}}
+\end{frame}
+
+\begin{frame}{The dimension of the space of invariant vectors}
+\textbf{Setting.} \(V\) a finite-dimensional complex vector space. Each \(\gamma\in G\) acts on \(V\) by a matrix \(\rho(\gamma)\). The invariant vectors: \(V^G=\{v\in V:\rho(\gamma)v=v\text{ for every }\gamma\in G\}\).
+\par
+\textbf{Proposition.}
+\[
+\boxed{\dim V^G=\frac16\sum_{\gamma\in G}\operatorname{tr}\rho(\gamma).}
+\]
+\textbf{Proof.}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item Let \(P=\frac16\sum_{\gamma\in G}\rho(\gamma)\). Then \(P\) is the projection of \(V\) onto \(V^G\):
+\begin{itemize}
+\item \(P(v)\in V^G\) for every \(v\): \(\rho(\delta)P=\frac16\sum_\gamma\rho(\delta\gamma)=P\), because \(\delta\gamma\) runs over \(G\) when \(\gamma\) does;
+\item \(P(v)=v\) for \(v\in V^G\): the six terms are all equal to \(v\).
+\end{itemize}
+\item So \(V=V^G\oplus\ker P\): write \(v=P(v)+(v-P(v))\).
+\item In a basis of \(V^G\) followed by a basis of \(\ker P\),
+\[
+P=\begin{pmatrix}\mathrm{Id}&0\\0&0\end{pmatrix},\qquad\text{so}\qquad\dim V^G=\operatorname{tr}P=\frac16\sum_{\gamma\in G}\operatorname{tr}\rho(\gamma).
+\]
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{\(T^2\) has no invariant vector}
+\small
+\textbf{Proposition.} \(\boxed{(T^2)^G=0}\).
+\par
+\textbf{Proof.} Conjugate elements have the same trace. So, by the last slide,
+\[
+\dim\,(T^2)^G=\tfrac16\bigl(\operatorname{tr}\rho(1)+3\operatorname{tr}\rho(\sigma)+2\operatorname{tr}\rho(\sigma\tau)\bigr).
+\]
+\textbf{Black box} (next slide). \(T^2=L_1\oplus\cdots\oplus L_{27}\), a sum of \(27\) lines, each with a label such as \(a^2/(cg)\). An element \(\gamma\) sends the line of a label onto the line of the renamed label.
+\par
+\textbf{The trace.} Take one basis vector on each line. A line gives a nonzero diagonal entry only if \(\gamma\) sends it to itself. So \(\operatorname{tr}\rho(\gamma)\) is the sum, over the lines that \(\gamma\) sends to itself, of the number by which \(\gamma\) acts there.
+\par
+\textbf{Which lines?} \(G\) moves the lines in \(9\) groups of \(3\). One group: \(\ a^2/(cg),\ \ c^2/(ag),\ \ g^2/(ac)\).
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \(\sigma\) swaps \(c,g\): the first line goes to itself, with \(\sigma\) acting by \(-1\); the other two are swapped.
+\item \(\sigma\tau\) sends \(a\to c\to g\to a\): the three lines move in a cycle; none goes to itself.
+\end{itemize}
+The other eight groups behave in the same way. So
+\[
+\operatorname{tr}\rho(1)=27,\quad\operatorname{tr}\rho(\sigma)=-9,\quad\operatorname{tr}\rho(\sigma\tau)=0,\qquad\boxed{\dim\,(T^2)^G=\tfrac16(27-27+0)=0.}
+\]
+% Removed 3 Dec 2026 at Daniel's request (checked against v4, prop-vanishing): \src{\textcolor{red}{The nine groups and the action by \(-1\): not re-checked.}}
+\end{frame}
+
+\begin{frame}{\textcolor{red}{Where the \(27\) lines come from}}
+\small
+\textbf{Labels.} \(T^2\) is a direct sum of pieces \(T^2_{\alpha-\beta}\), one for each fraction of monomials \(x^\alpha/x^\beta\) of degree \(0\) with no common letter, such as \(a^2/(cg)\). \(G\) permutes the pieces.
+\par
+\textbf{Theorem (Altmann--Christophersen).} Let \(P\) be the set of letters of the numerator. The piece is zero unless \(P\) is a face of \(\mathcal M\) and the denominator is a product of different vertices of \(K=\operatorname{lk}(P)\). Call \(Q\) this set of vertices. If \(Q\) has at least two vertices,
+\[
+\boxed{T^2_{\alpha-Q}\simeq H^1\bigl(\langle U_Q\rangle,\langle\widetilde U_Q\rangle;\C\bigr)}
+\]
+\[
+U_Q=\{F\in K: F\cup Q\notin K\},\qquad
+\widetilde U_Q=\{F\in K:(F\cup Q)\setminus\{q\}\notin K\text{ for some }q\in Q\},
+\]
+and \(\langle Y\rangle\) is the union of the open simplices of the faces in \(Y\).
+\par
+\textbf{How it is used.} (1) For \(\mathcal M\), \(\langle U_Q\rangle\) is connected with \(H^1=0\). So the piece is \(\C^{c}/\C(1,\dots,1)\), with \(c\) the number of connected components of \(\langle\widetilde U_Q\rangle\). (2) Go through all \(P\) and \(Q\): \(c=2\) for exactly \(27\) labels, and the other pieces are zero. (3) So \(T^2\) is \(27\) lines \(\C^2/\C(1,1)\). An element of \(G\) that fixes a label and swaps its two components acts on the line by \(-1\).
+\src{\cite{AC}, Proposition 11 and Theorem 13. \textcolor{red}{(1) to (3) not re-checked. A single vertex \(Q\) needs reduced cohomology.}}
+\end{frame}
+
+\begin{frame}{From \(D_n\) to a \(G\)-equivariant \(D_{n+1}\)}
+\textbf{Suppose} \(D_n\) is \(G\)-equivariant, with equations \(F_i\).
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item \(o(D_n)\in(T^2)^G\), and \((T^2)^G=0\). So \(o(D_n)=0\).
+\item So \(D_n\) extends to some \(D_{n+1}\): \(F_i+t^{n+1}A_i\). It need not be \(G\)-equivariant.
+\item \emph{Averaging.} Each \(\gamma\cdot D_{n+1}\) extends \(\gamma\cdot D_n=D_n\). The average of these six extensions is an extension of \(D_n\), and it is \(G\)-equivariant.
+\end{enumerate}
+\textbf{Repeat,} starting from any \(G\)-equivariant first-order deformation \(D_1\), with equations \(m_i+tH_i\).
+\par\medskip
+\textbf{Output.} A flat \(G\)-equivariant family over \(\operatorname{Spec}\C[[t]]\), with special fibre \(\SR(\mathcal M)\):
+\[
+\boxed{F_i=m_i+tH_i+t^2K_i+\cdots\qquad(i=1,\dots,16).}
+\]
+\textbf{Caveat: flatness.} Of the averaging, and of the resulting formal family.
+\end{frame}
+
+\partslide{4}{The \(G\)-equivariant first-order deformation of \(\mathcal M\)}{We construct the first-order deformation \(D_1\) that \hyperlink{part3}{Part 3} starts from, and check that it is flat and \(G\)-equivariant.}
+
+\begin{frame}{What is left: a \(G\)-equivariant first-order deformation}
+\textbf{Where we are.} \hyperlink{part3}{Part 3}: every \(G\)-equivariant first-order deformation of \(\SR(\mathcal M)\) extends to a formal family. We have not yet written one down.
+\par
+\textbf{What we must find.} Sixteen cubics \(H_1,\dots,H_{16}\) such that the equations
+\[
+\boxed{m_i+t\,H_i=0,\qquad i=1,\dots,16}
+\]
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item are \emph{flat}: every relation among the \(m_i\) lifts (next slide);
+\item are \emph{\(G\)-equivariant}: \(G\) permutes the sixteen equations.
+\end{itemize}
+\textbf{The plan.}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item \emph{A building block.} Multiply some of the cubics by one fraction of monomials. For example \(abf\) becomes \(abf+t\,ace\). We check that this is flat.
+\item \emph{Symmetrize.} Apply the six symmetries of \(G\) to the building block and add the results. The sum is flat and \(G\)-equivariant.
+\item \emph{Ours.} Do this for ten building blocks, and add them with coefficients \(1,\dots,10\).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{How to test flatness at first order}
+\textbf{Relations.} A relation (or syzygy) among the generators is a row \(r=(r_i)\) of polynomials with \(\sum_i r_im_i=0\). The relations are the kernel of \(d_1\) in the minimal free resolution
+\(\ \cdots\to F_2\xrightarrow{d_2}F_1\xrightarrow{d_1}S\to S/I\to0\).
+\par
+\textbf{Artin's Criterion.} The quotient \(S_B/J\) is flat over \(\mathbb C[t]/(t^2)\)
+if every such relation lifts, meaning that we can choose
+polynomials \(r'_i\) so that
+\[
+\sum_i(r_i+t r'_i)(m_i+tH_i)=0.
+\]
+\textbf{Pair relations.} Take two generators \(m_i,m_j\) and let \(\ell\) be their least common multiple. Then \(\ \frac{\ell}{m_i}\cdot m_i-\frac{\ell}{m_j}\cdot m_j=0\).
+For an ideal generated by monomials, the pair relations generate all relations. So it is enough to lift the pair relations.
+\src{G. Alecci and M. Graffeo, \emph{Computations in Algebraic Geometry} (Unicamp), Theorem~3.15 \cite{Graffeo-Alessi}.}
+\end{frame}
+
+\begin{frame}{Simple maps}
+\textbf{What we are looking for.} A choice of corrections \(H=(H_1,\dots,H_{16})\): sixteen cubics, one for each generator \(m_i\). The equations become \(m_i+t\,H_i\).
+\par\medskip
+\textbf{Definition.} Choose two monomials \(p\) and \(q\) of the same degree, with no common letter. The \emph{simple map} of the fraction \(p/q\) is the choice of corrections
+\[
+\boxed{H_i=\begin{cases}\dfrac{p}{q}\cdot m_i&\text{if }q\text{ divides }m_i,\\[6pt]0&\text{otherwise.}\end{cases}}
+\]
+In words: in every generator that contains \(q\), replace the factor \(q\) by \(p\).
+\par\medskip
+\textbf{A convention.} If a correction \(H_i\) lies in \(I\), we replace it by \(0\). This does not change the ideal generated by the \(m_i+t\,H_i\), because \(t\cdot H_i\) is then a combination of \(t\,m_1,\dots,t\,m_{16}\).
+\par\medskip
+\textbf{The question.} A simple map is only a choice of corrections. It is a first-order deformation when it is flat: when every relation lifts.
+\end{frame}
+
+\begin{frame}{An example: \(abf\) becomes \(abf+t\,ace\)}
+\textbf{The simple map of \(ce/bf\).} Two generators contain \(bf\): \(abf\) and \(bdf\).
+\[
+\frac{ce}{bf}\cdot abf=ace,\qquad\frac{ce}{bf}\cdot bdf=cde\in I.
+\]
+So \(H_1=ace\), and all the other corrections are \(0\): the cubic \(abf\) becomes \(abf+t\,ace\), and the other fifteen do not change.
+\par\medskip
+\textbf{Lifting one relation.} Take the pair relation of \(abf\) and \(abg\): \(\ g\cdot abf-f\cdot abg=0\). Here \(r=(g,-f,0)\) on the cubics \(abf,\ abg,\ acg\). With the same \(r\) we do not get \(0\):
+\[
+g\,({\color{green!55!black}abf}+t\,ace)-f\cdot{\color{green!55!black}abg}=t\,aceg=t\,e\cdot acg.
+\]
+\underline{The extra term is a multiple of the cubic \(acg\).} So take \(r'=(0,0,-e)\):
+\[
+\underbrace{g}_{r_1+t\,r_1'}(abf+t\,ace)\ +\ \underbrace{(-f)}_{r_2+t\,r_2'}\,abg\ +\ \underbrace{(0-t\,e)}_{r_3+t\,r_3'}\,acg\ =\ 0.
+\]
+\end{frame}
+
+\begin{frame}{This simple map is flat}
+We must lift every pair relation.
+\par\bigskip
+\textbf{Pairs without \(abf\).} Neither cubic changes, so there is nothing to do.
+\par\bigskip
+\textbf{Pairs with \(abf\).} In the example of the last slide, the remainder is \(t\,aceg\). It contains the cubic \(acg\), which did not change when we applied the simple map. So we could cancel it. The same happens for every other pair with \(abf\): the remainder contains a cubic that did not change, namely \(acg\), \(ach\) or \(cde\). So it can be cancelled.
+\par\bigskip
+\textbf{Conclusion.} Every pair relation lifts, and the pair relations generate all relations. By Artin's criterion,
+\[
+\boxed{abf+t\,ace,\ \text{the other fifteen unchanged: a flat first-order deformation.}}
+\]
+\end{frame}
+
+\begin{frame}{From a simple map to a \(G\)-equivariant deformation}
+\textbf{Six simple maps.} Apply each \(\gamma\in G\) to the letters of ``\(abf\) becomes \(abf+t\,ace\)'':
+\[
+\begin{array}{c|cccccc}
+\gamma&1&\sigma&\tau&\sigma\tau&\tau\sigma&\sigma\tau\sigma\\\hline
+\text{cubic}&abf&adh&cde&efg&cfh&bdg\\
+\text{correction}&ace&aeg&abc&agh&bcg&cgh
+\end{array}
+\]
+Each column is a simple map: sixteen corrections, only one of them not zero.
+\par
+\textbf{The \(G\)-equivariant deformation is their sum.} Blend all the simple maps in the orbit of the first one into one first-order deformation. The sixteen cubics become
+\[
+\boxed{\begin{array}{c}
+abf+t\,ace,\quad adh+t\,aeg,\quad cde+t\,abc,\quad efg+t\,agh,\quad cfh+t\,bcg,\quad bdg+t\,cgh,\\[3pt]
+\text{and the other ten unchanged: }abg,\ abh,\ acg,\ ach,\ bdf,\ beg,\ ceg,\ ceh,\ def,\ dfh.
+\end{array}}
+\]
+\textbf{It is flat.} Each column is flat: it is the example with the letters renamed. And a sum of flat choices of \(H\) is flat.
+\par
+\textbf{It is \(G\)-equivariant.} An element of \(G\) sends each column to another column: it permutes the six deformed cubics. It also moves the other ten cubics among themselves, for example \(\sigma(abg)=ach\). So it sends the list of sixteen to itself.
+\end{frame}
+
+\begin{frame}{Our first-order deformation: ten simple maps}
+\begin{center}
+\small\renewcommand{\arraystretch}{0.85}
+\begin{tabular}{ccll}
+times&fraction&what it does&images under \(G\)\\\hline
+\(1\)&\(ce/bf\)&\(abf\mapsto ace\)&\(6\)\\
+\(2\)&\(ce/af\)&\(abf\mapsto bce\)&\(6\)\\
+\(3\)&\(c^2e/abf\)&\(abf\mapsto c^2e\)&\(6\)\\
+\(4\)&\(ce^2/abf\)&\(abf\mapsto ce^2\)&\(6\)\\
+\(5\)&\(ce/ab\)&\(abf\mapsto cef\)&\(6\)\\
+\(6\)&\(df/cg\)&\(acg\mapsto adf\)&\(3\)\\
+\(7\)&\(d^2f/acg\)&\(acg\mapsto d^2f\)&\(2\)\\
+\(8\)&\(fh/ab\)&\(abf\mapsto f^2h,\quad abg\mapsto fgh,\quad abh\mapsto fh^2\)&\(6\)\\
+\(9\)&\(ef/ab\)&\(abf\mapsto ef^2,\quad abh\mapsto efh\)&\(6\)\\
+\(10\)&\(ac/bf\)&\(abf\mapsto a^2c,\quad bdf\mapsto acd\)&\(6\)
+\end{tabular}
+\end{center}
+Blend each row as on the last slide. Then blend the ten blends into a big one, with the following coefficients (which will be explained later): row 1 once, row 2 twice, \dots, row 10 ten times.
+\par
+For example \(H_1=ace+2\,bce+3\,c^2e+4\,ce^2+5\,cef+8\,f^2h+9\,ef^2+10\,a^2c\).
+\par
+This is our \(G\)-equivariant first-order deformation.
+\src{\textbf{Catch:} the ten rows come from a computer enumeration of the \(6636\) fractions of degree at most \(3\): up to \(G\) and changes of coordinates, no other is flat. But 10 rows \emph{are} human-checkable.}
+\end{frame}
+
+\partslide{5}{The generic fibre is smooth}{By contradiction. A singular point of the generic fibre would specialize to a point of \(\SR(\mathcal M)\). We rule this out on one face: the triangle \(beh\).}
+
+\begin{frame}{From \hyperlink{part3}{Parts 3} and \hyperlink{part4}{4} we have a formal deformation}
+\small
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\jot}{0pt}
+\begin{enumerate}
+\item \hyperlink{part4}{Part 4} gives a \(G\)-equivariant first-order deformation:
+\(m_i+tH_i\) modulo \(t^2\). For \(m_1=abf\),
+\[
+H_1=ace+2bce+3c^2e+4ce^2+5cef+8f^2h+9ef^2+10a^2c.
+\]
+\item \hyperlink{part3}{Part 3} lets us choose sixteen cubics \(K_i\) so that
+\(m_i+tH_i+t^2K_i\) lift these equations modulo \(t^3\).
+In one stored lift,
+\[
+K_1=\tfrac53 a^2b+5ab^2+\tfrac{35}3 abc-50ac^2+\text{(29 more cubic terms)}.
+\]
+\item Repeat. At each order we add one cubic to each equation:
+\(F_i=m_i+tH_i+t^2K_i+t^3L_i+\cdots\).
+\item Each \(F_i\) is a power series in \(t\) whose coefficients are homogeneous cubics in \(\C[a,\ldots,h]\).
+Set \(B=\C[[t]][a,\ldots,h]\). Our family is
+\[
+J=(F_1,\ldots,F_{16})\subset B,\qquad
+\mathcal X=\operatorname{Proj}(B/J)\longrightarrow\operatorname{Spec}\C[[t]].
+\]
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Why does \(\operatorname{Spec}\C[[t]]\) have only two points?}
+\small
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\textbf{The two points.} A point is a prime ideal of \(R=\C[[t]]\).
+\((0)\) is prime since \(R\) is a domain, and \((t)\) is prime since \(R/(t)=\C\). Their names: \((t)\) is the \emph{closed point}, \((0)\) is the \emph{generic point}.
+\par\smallskip
+\textbf{There is no other.} Take \(0\ne f\) in a nonzero prime ideal \(\mathfrak p\).
+Factor out the lowest power of \(t\): \(f=t^nu\), where \(u\) has nonzero constant term.
+We may divide by \(u\), so \(t^n=u^{-1}f\in\mathfrak p\).
+Here \(n\ge1\), since \(1\notin\mathfrak p\). As \(\mathfrak p\) is prime, \(t\in\mathfrak p\), so \((t)\subset\mathfrak p\).
+But \((t)\) is maximal, since \(R/(t)=\C\) is a field. So \(\mathfrak p=(t)\).
+\par\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.71\textwidth}
+\textbf{The geometric series lets us divide.}
+A power series \(u=a_0+a_1t+a_2t^2+\cdots\) is invertible if and only if \(a_0\ne0\).
+\par\smallskip
+If \(a_0\ne0\), write \(u=a_0(1+w)\), with \(w\) a multiple of \(t\). Then
+\[
+\boxed{\frac1u=\frac1{a_0}\cdot\frac1{1+w}=\frac1{a_0}\,\bigl(1-w+w^2-w^3+\cdots\bigr).}
+\]
+Well defined: the coefficient of each \(t^k\) is a finite sum, not a series.
+Indeed, \(w^n\) has \(t^n\) as a factor, so it has no \(t^k\) when \(n>k\).
+\par\smallskip
+If \(a_0=0\), every multiple of \(u\) has constant term \(0\), so none is \(1\).
+\end{column}
+\begin{column}{0.27\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+% base
+\draw[thick] (-2.6,-2.2)--(2.6,-2.2);
+\fill (-1.5,-2.2) circle (2.2pt) node[below=3pt]{\((t)\)};
+\draw[fill=gray!40] (1.5,-2.2) circle (4.5pt) node[below=5pt]{\((0)\)};
+% special fibre: two lines
+\draw[thick] (-2.3,-0.9)--(-0.7,0.9) (-2.3,0.9)--(-0.7,-0.9);
+\fill (-1.5,0) circle (1.6pt);
+\node at (-1.5,1.35) {\scriptsize special fibre};
+% generic fibre: hyperbola
+\draw[thick,domain=0.2:1,samples=40,smooth] plot ({1.5+\x},{0.2/\x});
+\draw[thick,domain=-1:-0.2,samples=40,smooth] plot ({1.5+\x},{0.2/\x});
+\node at (1.5,1.35) {\scriptsize generic fibre};
+\draw[->] (-1.5,-1.1)--(-1.5,-1.9);
+\draw[->] (1.5,-1.1)--(1.5,-1.9);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{How the proof goes}
+We want: the generic fibre of \(\mathcal X\to\operatorname{Spec}\C[[t]]\) is smooth. By contradiction, in four steps.
+\begin{enumerate}
+\setlength{\itemsep}{9pt}
+\item \textbf{Suppose} \(P\) is a singular point of the generic fibre.
+\item \textbf{Specialize} (next slide). \(P\) specializes to a point \(Q\) of the special fibre \(\SR(\mathcal M)\), and \(Q\) is singular too. So \(Q\) lands on a triangle, an edge or a vertex of \(\mathcal M\). We do one case: \(Q\) on the triangle \(beh\).
+\item \textbf{Perform the manoeuvre.} Near \(Q\), the sixteen equations in seven coordinates become one equation in four coordinates:
+\[
+df+t^2B(d,f,u,v)+\cdots=0.
+\]
+\item \textbf{Contradiction.} From this one equation: a singular point \(P\) would give a singular point of the curve \(B(0,0,u,v)=0\), and this curve has none.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{A dummy example: how the contradiction works}
+Take the family over \(\C[[t]]\) given by one equation:
+\[
+\boxed{f(x,y,t)=xy-t^2.}
+\]
+\textbf{Special fibre} (\(t=0\)): \(xy=0\), two lines, singular at the origin.
+\par\medskip
+\textbf{Generic fibre} (\(t\) invertible): suppose \(P\) is a singular point. On a fixed fibre \(t\) is a constant, so we differentiate only in \(x\) and \(y\):
+\[
+f_x=y=0,\qquad f_y=x=0.
+\]
+But \(P\) also satisfies \(f=0\). Substituting \(x=y=0\) gives
+\[
+\boxed{0=t^2,}
+\]
+which is impossible when \(t\) is invertible. So the generic fibre is smooth.
+\par\medskip
+\textbf{For the triangle:} the same three steps, with \(df+t^2p(u,v)+\cdots\) in place of \(xy-t^2\).
+\end{frame}
+
+\begin{frame}{What is specialization?}
+\textbf{Definition.} Let \(P,Q\) be points of a topological space \(X\). We say that \(Q\) is a \emph{specialization} of \(P\) if \(Q\in\overline{\{P\}}\). We write \(P\leadsto Q\).
+\par\bigskip
+\textbf{In an affine scheme.} The points of \(\operatorname{Spec}A\) are the prime ideals of \(A\). For two of them, \(P=\mathfrak p\) and \(Q=\mathfrak q\):
+\begin{center}
+\fbox{\(P\leadsto Q\) means: every equation that holds at \(P\) also holds at \(Q\), that is, \(\mathfrak p\subseteq\mathfrak q\).}
+\end{center}
+\par\medskip
+\textbf{Example.} In \(\C[[t]]\): at \((0)\) only the equation \(0=0\) holds; at \((t)\) also \(t=0\) holds. So \((0)\leadsto(t)\), and not the other way.
+\src{Stacks Project, Definition 5.19.1, Tag 0061. Heap Project, Algebraic Geometry, Section ``Fibres and specialization''.}
+\end{frame}
+
+\begin{frame}{Why: the closure of a point of \(\operatorname{Spec}A\)}
+\begin{enumerate}
+\setlength{\itemsep}{10pt}
+\item A point of \(\operatorname{Spec}A\) is a prime ideal \(\mathfrak p\). Think of \(\mathfrak p\) as the list of all functions that vanish at that point. So ``the equation \(a=0\) holds at \(\mathfrak p\)'' means \(a\in\mathfrak p\).
+\item A closed set is the set of points where some chosen equations hold.
+\item The closure of \(\{\mathfrak p\}\) is the smallest closed set containing \(\mathfrak p\). To keep \(\mathfrak p\) inside, we may only choose equations that hold at \(\mathfrak p\). To make the set smallest, we choose all of them. So the closure is the set of points where all the equations of \(\mathfrak p\) hold.
+\item \(\mathfrak q\) is such a point exactly when every element of \(\mathfrak p\) is in \(\mathfrak q\), that is, \(\mathfrak p\subseteq\mathfrak q\).
+\end{enumerate}
+\par\medskip
+\textbf{Conclusion.} In an affine scheme, specialization is containment of prime ideals:
+\[
+\boxed{\mathfrak p\leadsto\mathfrak q\quad\Longleftrightarrow\quad\mathfrak p\subseteq\mathfrak q.}
+\]
+\end{frame}
+
+\begin{frame}{Example: one point on each fibre of \(xy=t\)}
+\small
+\textbf{The family.} Take the space \(\C^3\) with coordinates \((x,y,t)\). In it, take the surface \(S=\{xy=t\}\). The family is \(S\) together with the map \(S\to\C\), \((x,y,t)\mapsto t\).
+\begin{enumerate}
+\setlength{\itemsep}{7pt}
+\item \textbf{A fibre.} Fix a complex number \(t\). The fibre over \(t\) is the set of points of \(S\) with this value of \(t\): the curve \(xy=t\) in the plane with coordinates \((x,y)\). It is a hyperbola if \(t\ne0\), and the two lines \(xy=0\) if \(t=0\).
+\par\smallskip
+A point of a fibre has coordinates that are numbers: \((x,y,t)=(a,b,c)\). Such a point is called a \emph{closed point}.
+\par\smallskip
+Why this name: by definition, a set is closed if it is the set of points where some equations hold. The three equations \(x=a\), \(y=b\), \(t=c\) hold at the point \((a,b,c)\) and nowhere else. So the set with only this point, \(\{(a,b,c)\}\), is closed.
+\item \textbf{One closed point on each fibre.} On the fibre over \(t\), take \((x,y)=(t,1)\). It is on the fibre, since \(t\cdot1=t\). For example, on the hyperbola \(xy=2\) it is the point \((2,1)\). All together, these closed points \((c,1,c)\) form a curve in \(S\), given by two equations: \(x=t\) and \(y=1\). Call it \(C\). It is given by equations, so it is a closed set.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Example: the curve is one point}
+\small
+\begin{enumerate}
+\setcounter{enumi}{2}
+\setlength{\itemsep}{5pt}
+\item \textbf{A new kind of point.} Until now, point meant closed point. In a scheme, a \emph{point} is a prime ideal of the ring of functions, here \(A=\C[t][x,y]/(xy-t)\).
+\begin{itemize}
+\item The closed point \((a,b,c)\) is the ideal of its equations: \((x-a,\ y-b,\ t-c)\).
+\item The curve \(C\) also has an ideal of equations: \(\mathfrak p=(x-t,\ y-1)\). It is prime too.
+\end{itemize}
+\underline{So the whole curve \(C\) counts as one more point of \(\operatorname{Spec}A\)}. Call it \(P\).
+\item \textbf{\(P\) specializes to every point \(Q\) on \(C\).} By definition, \(P\leadsto Q\) means that \(Q\) is in the closure of \(P\), and the closure of \(P\) is \(C\).
+\par\smallskip
+In ideals: the equations of \(P\) are among the equations of \(Q\). For \(Q=(c,1,c)\),
+\[
+(x-t,\ y-1)\ \subseteq\ (x-c,\ y-1,\ t-c),\qquad\text{since}\quad x-t=(x-c)-(t-c).
+\]
+In particular \(P\leadsto(0,1,0)\), a point of the fibre \(xy=0\) over \(t=0\).
+\end{enumerate}
+\textbf{In our proof} the base is \(\C[[t]]\), not \(\C[t]\): only the fibre \(t=0\) and the generic fibre are left. Then \(P\) has just one closed point to specialize to, the one at \(t=0\).
+\end{frame}
+
+\iffalse % removed 30 Nov: the example now ends on the previous slide
+\begin{frame}{Example: this point specializes}
+\begin{enumerate}
+\setcounter{enumi}{4}
+\setlength{\itemsep}{8pt}
+\item \textbf{The specializations of \(P\).} By definition, \(P\leadsto Q\) means that \(Q\) is in the smallest closed set containing \(P\). By step 4 this set is \(C\). So \(P\) specializes to every closed point \((c,1,c)\) of \(C\).
+\item \textbf{The same with ideals.} Specialization is containment of prime ideals. Indeed
+\[
+(x-t,\ y-1)\ \subseteq\ (x-c,\ y-1,\ t-c),\qquad\text{since}\quad x-t=(x-c)-(t-c).
+\]
+\item \textbf{The one at \(t=0\).} Take \(c=0\): the closed point \(Q=(0,1,0)\). It is on the fibre \(xy=0\), and
+\[
+\boxed{P\leadsto Q.}
+\]
+\end{enumerate}
+\textbf{In our proof} the base is \(\C[[t]]\), not \(\C[t]\): only the fibre \(t=0\) and the generic fibre are left. Then \(P\) has just one closed point to specialize to, \(Q\).
+\src{Closed and generic points: Hartshorne, \emph{Algebraic Geometry}, Chapter II, Section 2. The example: Heap Project, Algebraic Geometry, Section ``Fibres and specialization'' (an exercise there, over \(\C[[t]]\)).}
+\end{frame}
+\fi
+
+% Both families have the same specialization square. Only the base ring changes.
+\newcommand{\specializationoverbase}[1]{%
+  \begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+    \node (P) at (-1.52,0) {\(P\)};
+    \node (Q) at (1.52,0) {\(Q\)};
+    \node at (0,0) {\(\leadsto\)};
+    \node (generic) at (-1.52,-0.92) {\(\eta=(0)\)};
+    \node (closed) at (1.52,-0.92) {\(s=(t)\)};
+    \draw[->] (P) -- node[left] {\(\pi\)} (generic);
+    \draw[->] (Q) -- node[right] {\(\pi\)} (closed);
+    \node at (0,-0.92) {\(\leadsto\)};
+    \node[below=0pt] at (generic.south) {generic point};
+    \node[below=0pt] at (closed.south) {origin \(t=0\)};
+    \node at (0,-1.91) {Base \(\operatorname{Spec}#1\)};
+  \end{tikzpicture}%
+}
+
+\definecolor{genericfibre}{RGB}{47,78,145}
+\tikzset{specialization generic fibre/.style={genericfibre,line width=1.25pt,solid}}
+% Experimental figure for the specialization example.
+\begin{frame}[t]{The generic point \(P\) of \(C\) specializes to the closed point \(Q\)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\centering
+\begin{minipage}[c][3.65cm][c]{\linewidth}
+\centering
+\begin{tikzpicture}[
+  x={(2.9cm,0cm)}, y={(1.4cm,-1.16cm)}, z={(0cm,0.76cm)},
+  scale=0.49,line join=round,line cap=round,font=\small]
+\definecolor{surfaceblue}{RGB}{89,151,178}
+\definecolor{fibreteal}{RGB}{0,96,95}
+\definecolor{curveorange}{RGB}{163,56,16}
+% In the figure coordinates u=(x+y)/2, v=(y-x)/2, the saddle is t=u^2-v^2.
+% Paint strips from the back (small v) to the front.
+\foreach \j in {-3,...,2}{
+  \pgfmathsetmacro{\vBack}{1.25*\j/3}
+  \pgfmathsetmacro{\vFront}{1.25*(\j+1)/3}
+  \foreach \i in {4,3,...,-5}{
+    \pgfmathsetmacro{\uLeft}{1.6*\i/5}
+    \pgfmathsetmacro{\uRight}{1.6*(\i+1)/5}
+    \pgfmathsetmacro{\tint}{28-5*\uLeft+6*\vBack}
+    \filldraw[fill=surfaceblue!\tint,draw=surfaceblue!48,line width=0.27pt]
+      (\uLeft,\vBack,{(\uLeft)^2-(\vBack)^2}) --
+      (\uRight,\vBack,{(\uRight)^2-(\vBack)^2}) --
+      (\uRight,\vFront,{(\uRight)^2-(\vFront)^2}) --
+      (\uLeft,\vFront,{(\uLeft)^2-(\vFront)^2}) -- cycle;
+  }
+  % At t=0 we have u=v or u=-v. Draw both rulings a strip at a time
+  % so the front of the saddle hides the far parts of the special fibre.
+  \draw[fibreteal,line width=1.1pt]
+    (\vBack,\vBack,0) -- (\vFront,\vFront,0)
+    ({-\vBack},\vBack,0) -- ({-\vFront},\vFront,0);
+  % At t=1 the two branches have u=+/-sqrt(1+v^2), clipped to |u|<=1.6.
+  \pgfmathsetmacro{\startV}{max(\vBack,-sqrt(1.6^2-1))}
+  \pgfmathsetmacro{\endV}{min(\vFront,sqrt(1.6^2-1))}
+  \foreach \branch in {-1,1}{
+    \draw[specialization generic fibre] plot[domain=\startV:\endV,samples=8,variable=\v]
+      ({\branch*sqrt(1+\v*\v)},\v,1);
+  }
+}
+% The line (t,1,t) has u=(t+1)/2, v=(1-t)/2.
+% The nonzero slice stands schematically for the generic fibre here.
+\coordinate (p) at (1,0,1);
+\coordinate (q) at (0.5,0.5,0);
+\coordinate (cEnd) at (1.6,-0.6,2.2);
+\draw[curveorange,line width=2.1pt] (-0.25,1.25,-1.5) -- (cEnd);
+\begin{scope}[x=1cm,y=1cm,>=Stealth]
+  \node[above] at (0,2.95) {\(S:\ t=xy\)};
+  \node[above right,text=curveorange,inner sep=1.5pt] at (cEnd) {\(C=\overline{\{P\}}\)};
+  \filldraw[fill=black,draw=white,line width=0.65pt] (p) circle (2.5pt);
+  \node[anchor=west,xshift=6pt,yshift=2pt,inner sep=1pt] at (p) {\(P\)};
+  \filldraw[fill=black,draw=white,line width=0.65pt] (q) circle (2.5pt);
+  \node[above left,inner sep=1.6pt] at (q) {\(Q\)};
+\end{scope}
+\end{tikzpicture}
+\end{minipage}\par\smallskip
+\specializationoverbase{\mathbb C[t]}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\textbf{Over the generic point \(\eta=(0)\).} The solid blue hyperbola represents the smooth generic fibre \(xy=t\) over \(\mathbb C(t)\) schematically. The orange line \(C\) meets it at \(P=(t,1)\).
+\par\bigskip
+\textbf{Over the origin \(s=(t)\).} The singular fibre \(xy=0\) is the teal cross. It meets \(C\) at \(Q=(0,1,0)\).
+\par\bigskip
+\(\boxed{P\leadsto Q}\)\quad since \(Q\in C=\overline{\{P\}}\).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{A point of the generic fibre specializes to the special fibre}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\centering
+\begin{minipage}[c][3.65cm][c]{\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,line join=round,
+  declare function={
+    figx(\u,\v)=2.23*\u+0.65*\v;
+    figy(\u,\v)=0.90*\u*\u+0.72*\v-0.40*\v*\v+0.18*\u;
+    traceu(\v)=0.12-0.85*\v;
+  }]
+\definecolor{surfaceblue}{RGB}{89,151,178}
+\definecolor{fibreteal}{RGB}{0,96,95}
+\definecolor{closureorange}{RGB}{163,56,16}
+% Schematic total space. The drawing coordinates carry no equations for the family.
+\foreach \j in {4,3,...,0}{
+  \pgfmathsetmacro{\vb}{-1+2*\j/5}
+  \pgfmathsetmacro{\vt}{\vb+0.4}
+  \foreach \i in {0,...,7}{
+    \pgfmathsetmacro{\ul}{-1+\i/4}
+    \pgfmathsetmacro{\ur}{\ul+0.25}
+    \pgfmathsetmacro{\tint}{26-5*\ul-6*\vb}
+    \filldraw[fill=surfaceblue!\tint,draw=surfaceblue!45,line width=0.27pt]
+      ({figx(\ul,\vb)},{figy(\ul,\vb)}) -- ({figx(\ur,\vb)},{figy(\ur,\vb)}) --
+      ({figx(\ur,\vt)},{figy(\ur,\vt)}) -- ({figx(\ul,\vt)},{figy(\ul,\vt)}) -- cycle;
+  }
+}
+\node at (0,1.82) {Total space \(\mathcal X\) (schematic)};
+\draw[fibreteal,line width=1.1pt]
+  plot[domain=-1:1,samples=35] ({figx(\x,-0.60)},{figy(\x,-0.60)});
+\draw[specialization generic fibre]
+  plot[domain=-1:1,samples=35] ({figx(\x,0.60)},{figy(\x,0.60)});
+\draw[closureorange,line width=2.1pt]
+  plot[domain=-1:1,samples=35] ({figx(traceu(\x),\x)},{figy(traceu(\x),\x)});
+\node[above right,text=closureorange,inner sep=2pt,yshift=4pt]
+  at ({figx(traceu(1),1)},{figy(traceu(1),1)}) {\(Z=\overline{\{P\}}\)};
+\coordinate (p) at ({figx(traceu(0.60),0.60)},{figy(traceu(0.60),0.60)});
+\coordinate (q) at ({figx(traceu(-0.60),-0.60)},{figy(traceu(-0.60),-0.60)});
+\foreach \point in {p,q}
+  \filldraw[fill=black,draw=white,line width=0.65pt] (\point) circle (2.5pt);
+\node[anchor=south west,xshift=5pt,yshift=2pt,inner sep=1pt] at (p) {\(P\)};
+\node[above right,inner sep=2pt] at (q) {\(Q\)};
+\end{tikzpicture}
+\end{minipage}\par\smallskip
+\specializationoverbase{\mathbb C[[t]]}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\textbf{Over the generic point \(\eta=(0)\).} The solid blue fibre \(\mathcal X_\eta\) is defined over \(\mathbb C((t))\). Suppose it has a singular point \(P\). We want a contradiction. Unlike in the example, we cannot write \(P\) down.
+\par\medskip
+\textbf{Over the origin \(s=(t)\).} Setting \(t=0\) gives the teal fibre \(\mathcal X_s=\SR(\mathcal M)\). The orange closure \(Z=\overline{\{P\}}\) meets it. Indeed, projectivity makes \(\pi(Z)\) closed. It contains \(\eta\), hence also \(s\). Choose \(Q\in Z\) over \(s\).
+\par\medskip
+\(\boxed{P\leadsto Q}\)\quad since \(Q\in Z=\overline{\{P\}}\).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The point \(Q\) is singular}
+\small
+\textbf{Proposition.} Let \(f:X\to S\) be flat and locally of finite presentation. Call \(f_{\mathrm{sing}}\) the set of points \(x\) of \(X\) such that the fibre through \(x\) is not smooth at \(x\). Then \(f_{\mathrm{sing}}\) is closed in \(X\).
+\par\smallskip
+\textbf{Why (not proved here).} In a flat family, \(x\) is a smooth point of its fibre exactly when the map \(f\) is smooth at \(x\), and the points where \(f\) is smooth form an open set (Stacks Project, Tags 01V9 and 01V4). So the complement \(f_{\mathrm{sing}}\) is closed.
+\par\medskip
+\textbf{Why this makes \(Q\) singular.} \(P\) is in \(\pi_{\mathrm{sing}}\), because \(P\) is assumed to be singular. \(\pi_{\mathrm{sing}}\) is closed by the proposition (\(\pi\) is flat). So
+\[
+Q\in\overline{\{P\}}\subseteq\overline{\pi_{\mathrm{sing}}}=\pi_{\mathrm{sing}}.
+\]
+The fibre through \(Q\) is the special fibre, so \(Q\) is a singular point of \(\SR(\mathcal M)\).
+\par\medskip
+\textbf{Where \(Q\) is.} \(\SR(\mathcal M)\) is a union of copies of \(\Pj^3\), one for each tetrahedron. It is singular exactly where two or more of them meet. So the nonzero coordinates of \(Q\) form a triangle, an edge or a vertex of \(\mathcal M\).
+\end{frame}
+
+
+\iffalse % replaced 1 Dec by the frame above
+\begin{frame}{A singular point specializes to the special fibre}
+\textbf{What we are doing.} This is where the proof that the generic fibre is smooth starts. We argue by contradiction: assume there is a singular point \(P\) on the generic fibre, and specialize it to the special fibre.
+\par\bigskip
+\textbf{Input.} The family \(\mathcal X\to\operatorname{Spec}\C[[t]]\), and a \emph{hypothetical} singular point \(P\) of its generic fibre.
+\par\bigskip
+\textbf{Output.} If \(P\) existed: a singular point \(Q\) of the special fibre \(\SR(\mathcal M)\) with \(P\leadsto Q\). So \(Q\) lies on a triangle, an edge or a vertex of \(\mathcal M\).
+\par\bigskip
+\textbf{Reminder.} \(P\leadsto Q\) means \(Q\in\overline{\{P\}}\): the point \(Q\) is a specialization of \(P\).
+\src{Stacks Project, Definition 5.19.1, Tag 0061.}
+\end{frame}
+\fi
+
+\begin{frame}{The case when \(Q\) lands in the triangle \(beh\)}
+\small
+\begin{columns}[c]
+\begin{column}{0.37\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\node[below] at (b) {\(b\)};
+\node[above] at (h) {\(h\)};
+\node[below right] at (e) {\(e\)};
+\node[left] at (d) {\(d\)};
+\node[right] at (f) {\(f\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.62\textwidth}
+\textbf{What does that mean?}
+\par\medskip
+\(\SR(\mathcal M)\) is where the sixteen cubics vanish. A monomial vanishes at a point exactly when at least one of its letters is zero there. So for each of the sixteen cubics, each point of \(\SR(\mathcal M)\) has a zero among its three coordinates.
+\par\medskip
+Now look at the nonzero coordinates of a point of \(\SR(\mathcal M)\). No three of them can be the three letters of one of the sixteen cubics: in this case the point would be off \(\SR(\mathcal M)\).
+\par\medskip
+Take three nonzero coordinates. This gives a triple that does not correspond to any of the \(16\) cubics. The \(16\) cubics are the triples of vertices that are not triangles of \(\mathcal M\). So three nonzero coordinates give a triangle of \(\mathcal M\).
+\par\medskip
+\textbf{For \(Q\)}, landing in the triangle \(beh\) means: \(b,e,h\) are its nonzero coordinates. The next slide lists the points of \(\SR(\mathcal M)\) with \(b,e,h\ne0\), to see what the other five coordinates can be.
+\end{column}
+\end{columns}
+\end{frame}
+
+\iffalse % replaced 1 Dec by the frame above
+\begin{frame}{A particular case: \(Q\) on the triangle \(beh\)}
+\small
+\begin{columns}[c]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.72,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\fill[gray!35] (e)--(f)--(h)--cycle;
+\fill[gray!35] (d)--(e)--(h)--cycle;
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e);
+\draw[very thick] (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.5pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\par\smallskip
+{\footnotesize The link of \(b\): what we see from \(b\). The thick edge \(eh\) is the triangle \(beh\). The grey triangles \(deh\), \(efh\) are the tetrahedra \(bdeh\), \(befh\).}
+\end{column}
+\begin{column}{0.54\textwidth}
+By the last slide, the nonzero coordinates of \(Q\) form a triangle, an edge or a vertex of \(\mathcal M\). Each of them is one case of the proof.
+\par\bigskip
+\textbf{We do one case:} the triangle \(beh\). So
+\[
+Q=[\,0:b:0:0:e:0:0:h\,],\qquad b,e,h\ne0.
+\]
+The other cases come later.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A particular case: \(Q\) on the triangle \(beh\)}
+\textbf{The ambient space.} \(\Pj^7\), with eight homogeneous coordinates
+\[
+[a:b:c:d:e:f:g:h].
+\]
+\textbf{The special fibre.} \(\SR(\mathcal M)\): the points where the sixteen monomials vanish.
+\par\medskip
+\textbf{The hypothesis.} \(P\) is a singular point of the generic fibre. We want a contradiction.
+\par\medskip
+\textbf{Its specialization.} \(P\leadsto Q\), and \(Q\) is a singular point of the special fibre. It can land on any triangle, edge or vertex of \(\mathcal M\).
+\par\medskip
+\textbf{Now consider the following particular case.} \(Q\) lands on the triangle \(beh\): the coordinates of \(Q\) in the slots \(b,e,h\) are nonzero, and the other five are zero:
+\[
+\boxed{Q=[\,0:b:0:0:e:0:0:h\,],\qquad b,e,h\ne0.}
+\]
+The nonzero slots \(\{b,e,h\}\) are a triangle of \(\mathcal M\). The other cases come later.
+\end{frame}
+% (end of an earlier hidden block)
+
+\begin{frame}{The triangle \(beh\) lies in two tetrahedra}
+\small
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.0,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\node[below] at (b) {\(b\)};
+\node[above] at (h) {\(h\)};
+\node[below right] at (e) {\(e\)};
+\node[left] at (d) {\(d\)};
+\node[right] at (f) {\(f\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.53\textwidth}
+\textbf{In \(\mathcal M\).} The triangle \(beh\) is a face of exactly two of the twenty tetrahedra: \(bdeh\) and \(befh\).
+\par\medskip
+\textbf{In \(\Pj^7\).} The tetrahedron \(bdeh\) is a \(\Pj^3\): the points whose coordinates other than \(b,d,e,h\) are zero. The tetrahedron \(befh\) is another \(\Pj^3\), with coordinates \(b,e,f,h\). They meet along a \(\Pj^2\), with coordinates \(b,e,h\): the triangle.
+\par\medskip
+\textbf{How to read the picture.} A point of \(\SR(\mathcal M)\) is drawn inside the face whose vertices are its nonzero coordinates. So \(Q=[\,0:b:0:0:e:0:0:h\,]\) is inside the triangle.
+\end{column}
+\end{columns}
+\end{frame}
+\fi
+
+\begin{frame}{What landing in the triangle \(beh\) means}
+\small
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\node[below] at (b) {\(b\)};
+\node[above] at (h) {\(h\)};
+\node[below right] at (e) {\(e\)};
+\node[left] at (d) {\(d\)};
+\node[right] at (f) {\(f\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.62\textwidth}
+Take a point of \(\SR(\mathcal M)\) with \(b,e,h\ne0\). The four cubics \(abh\), \(ceh\), \(beg\), \(bdf\) vanish there, and we can divide by \(b\), \(e\), \(h\). So
+\[
+\boxed{a=0,\qquad c=0,\qquad g=0,\qquad df=0.}
+\]
+So there are three possibilities:
+\par\smallskip
+\begin{tabular}{@{\quad}lll}
+&\emph{nonzero}&\emph{the point lies}\\
+\(d=f=0\)&\(b,e,h\)&in the triangle \(beh\)\\
+\(d\ne0,\ f=0\)&\(b,d,e,h\)&inside the tetrahedron \(bdeh\)\\
+\(d=0,\ f\ne0\)&\(b,e,f,h\)&inside the tetrahedron \(befh\)
+\end{tabular}
+\par\medskip
+\textbf{Our case is the first row:}
+\[
+Q=[\,0:b:0:0:e:0:0:h\,].
+\]
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The manoeuvre: restrict to \(U\) and work with one equation}
+\textbf{Goal.} \(P\) cannot exist: the generic fibre has no singular point in an open set \(U\) that contains \(Q\) and \(P\).
+\par\bigskip
+\textbf{What we will do.}
+\begin{enumerate}
+\setlength{\itemsep}{8pt}
+\item \emph{Restrict.} Take \(U=\{b,e,h\ne0\}\). It contains \(Q\) and \(P\) (next slide).
+\item \emph{Write the family in \(U\).} Sixteen equations \(F_1,\dots,F_{16}\) in seven coordinates and \(t\).
+\item \emph{Discard.} Four of the sixteen equations are enough.
+\item \emph{Solve.} Three of these four can be solved for \(a\), \(c\), \(g\). Those coordinates disappear.
+\item \emph{Check.} One equation is left, in \(d,f,e,h\) and \(t\). We check by hand that it has no singular point with \(t\ne0\).
+\end{enumerate}
+\end{frame}
+
+\iffalse % replaced 1 Dec by the two frames above
+\begin{frame}{The triangle \(beh\) in the link of \(b\)}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\fill[gray!35] (e)--(f)--(h)--cycle;
+\fill[gray!35] (d)--(e)--(h)--cycle;
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e);
+\draw[very thick] (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.5pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Remember the link of \(b\)} (\hyperlink{part2}{Part 2}): what we see from the vertex \(b\).
+\par\medskip
+\textbf{Where our triangle is.} The thick edge \(eh\) is the triangle \(beh\). The two grey triangles \(deh\) and \(efh\) are the two tetrahedra \(bdeh\) and \(befh\) that contain it.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The triangle \(beh\) inside \(\mathcal M\)}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\node[below] at (b) {\(b\)};
+\node[above] at (h) {\(h\)};
+\node[below right] at (e) {\(e\)};
+\node[left] at (d) {\(d\)};
+\node[right] at (f) {\(f\)};
+\node at (-1.9,-1.4) {\(bdeh\)};
+\node at (1.9,-1.4) {\(befh\)};
+\end{tikzpicture}
+\par\smallskip
+\(Q\) lands in \(beh\)\\[3pt]
+\(Q=[\,0:b:0:0:e:0:0:h\,]\)
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{In the sphere \(\mathcal M\).} The triangle \(beh\) (grey) is a face of exactly two tetrahedra: \(bdeh\) and \(befh\).
+\par\medskip
+\textbf{In \(\Pj^7\).}
+\begin{itemize}
+\setlength{\itemsep}{6pt}
+\item each tetrahedron is a \(\Pj^3\);
+\item the triangle is the \(\Pj^2\) where they meet.
+\end{itemize}
+\par\medskip
+\textbf{The rule.} A point is drawn in the interior of the face whose vertices are its nonzero slots.
+\par\medskip
+So a point is in the interior of the edge \(eh\) if \(e,h\ne0\) and all its other slots are zero.
+\end{column}
+\end{columns}
+\src{\textcolor{red}{The explanation of the rule is left for later.}}
+\end{frame}
+
+\begin{frame}{The open set \(b,e,h\ne0\)}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\textbf{Remember.} A point of \(\SR(\mathcal M)\) is in the interior of the edge \(eh\) if \(e,h\ne0\) and all its other coordinates are zero.
+\par\smallskip
+\textbf{Now let \(b\) be nonzero too.}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \(b,e,h\ne0\) and all other coordinates zero: the point is in the interior of the triangle \(beh\).
+\item \(b,e,h\ne0\) and something else nonzero: the point is in the interior of one of the two tetrahedra that have \(beh\) on their boundary: \(bdeh\) if \(d\ne0\), \(befh\) if \(f\ne0\).
+\end{itemize}
+\textbf{Nothing else of \(\SR(\mathcal M)\) is in this open set.} The nonzero coordinates of a point form a face, and the only faces containing \(b,e,h\) are \(beh\), \(bdeh\), \(befh\).
+\end{column}
+\begin{column}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=0.72,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!20] (d)--(b)--(e)--(h)--cycle;
+\fill[gray!20] (f)--(b)--(e)--(h)--cycle;
+\fill[gray!55] (b)--(e)--(h)--cycle;
+\draw[dashed] (d)--(b) (d)--(h) (d)--(e) (f)--(b) (f)--(h) (f)--(e) (b)--(e)--(h)--cycle;
+\foreach \p/\pos in {b/below,h/above,e/below right,d/left,f/right}
+  \draw[fill=white] (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\end{tikzpicture}
+\par\smallskip
+Every point inside the triangle is in the open set, not only \(Q\).
+\end{column}
+\end{columns}
+\end{frame}
+\fi
+
+\begin{frame}{The open set \(U\)}
+\small
+\begin{columns}[c]
+\begin{column}{0.31\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.74,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.6,0.1);
+\coordinate (f) at (2.8,-0.1);
+\fill[gray!20] (d)--(b)--(e)--(h)--cycle;
+\fill[gray!20] (f)--(b)--(e)--(h)--cycle;
+\fill[gray!55] (b)--(e)--(h)--cycle;
+\draw[dashed] (d)--(b) (d)--(h) (d)--(e) (f)--(b) (f)--(h) (f)--(e) (b)--(e)--(h)--cycle;
+\foreach \p/\pos in {b/below,h/above,e/below right,d/left,f/right}
+  \draw[fill=white] (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\fill (-0.05,-0.55) circle (1.6pt) node[right]{\(Q\)};
+\end{tikzpicture}
+\par\vspace{7mm}
+{\footnotesize \(U\) in the fibre \(t=0\).}
+\end{column}
+\begin{column}{0.67\textwidth}
+The family, with both fibres, is
+\[
+\mathcal X=\operatorname{Proj}\,\C[[t]][a,\dots,h]/(F_1,\dots,F_{16})\ \subset\ \Pj^7\times\operatorname{Spec}\C[[t]].
+\]
+From now on we work in the open set
+\[
+U=\{\,b\ne0,\ e\ne0,\ h\ne0\,\}\ \subset\ \Pj^7\times\operatorname{Spec}\C[[t]].
+\]
+\(Q\) is in it.
+\par\medskip
+\textbf{On the fibre \(t=0\).} We saw that the points of \(\SR(\mathcal M)\) that are in \(U\) are: the inside of the triangle \(beh\), and the inside of the two tetrahedra \(bdeh\) and \(befh\).
+\par\medskip
+\textbf{\(P\) is in \(U\) too,} on the generic fibre. If not, \(P\) would be in the complement of \(U\), a closed set. Then the closure of \(P\) would be in the complement, and \(Q\) with it. But \(Q\) is in \(U\).
+\par\smallskip
+So it is enough to show: the generic fibre has no singular point in \(U\).
+\end{column}
+\end{columns}
+\end{frame}
+
+\iffalse % replaced 1 Dec by the frame above
+\begin{frame}{The manoeuvre (old)}
+\textbf{What we are doing.} We describe the same family near \(Q\) with fewer equations and fewer coordinates.
+\par\bigskip
+\textbf{Input.} The family near \(Q\): sixteen equations \(F_1,\dots,F_{16}\) in seven affine coordinates.
+\par\bigskip
+\textbf{Two operations.}
+\begin{enumerate}
+\setlength{\itemsep}{8pt}
+\item \emph{Discard.} If some of the sixteen cubics already generate the special fibre near \(Q\), then their deformed versions generate the family near \(Q\). This uses flatness and Nakayama.
+\item \emph{Solve.} Some of the remaining equations can be solved for some of the coordinates, by the implicit function theorem. Those coordinates disappear.
+\end{enumerate}
+\par\bigskip
+\textbf{Output.} A few equations in a few coordinates, near \(Q\).
+\end{frame}
+\fi
+
+\begin{frame}{\(U\) at \(t=0\)}
+\textbf{Coordinates.} In \(U\) we have \(b\ne0\), and coordinates are up to scaling. So we set \(b=1\). Seven coordinates are left: \(a,c,d,e,f,g,h\), with \(e,h\ne0\).
+\par\medskip
+\textbf{Equations.} Each cubic \(m_i\) has its deformed equation
+\[
+F_i=m_i+tH_i+t^2K_i+\cdots,\qquad i=1,\dots,16.
+\]
+\textbf{At \(t=0\)} they are the sixteen cubics. We saw that four of them, \(abh\), \(ceh\), \(beg\), \(bdf\), give \(a=0\), \(c=0\), \(g=0\), \(df=0\) in \(U\). The other twelve add nothing, because each contains \(a\), or \(c\), or \(g\), or both \(d\) and \(f\). So
+\[
+\boxed{\SR(\mathcal M)\cap U=\{\,a=0,\ c=0,\ g=0,\ df=0\,\}.}
+\]
+So at \(t=0\), four equations are enough. Next: the same for \(t\ne0\).
+\end{frame}
+
+\iffalse % replaced 1 Dec by the frame above
+\begin{frame}{The equations on the open set}
+\textbf{We now work locally.} We replace \(\Pj^7\) by an open set that contains \(Q\): the points with \(b,e,h\ne0\). Being singular at \(Q\) is a local question.
+\par\medskip
+\textbf{Claim.} On this open set, the sixteen monomials have the same zeros as four equations:
+\[
+\boxed{a=0,\qquad c=0,\qquad g=0,\qquad df=0.}
+\]
+\textbf{Step 1: four monomials give the four equations.} Since \(b,e,h\ne0\), we can divide by them:
+\[
+abh=0\Rightarrow a=0,\qquad ceh=0\Rightarrow c=0,\qquad beg=0\Rightarrow g=0,\qquad bdf=0\Rightarrow df=0.
+\]
+\textbf{Step 2: the other twelve add nothing.} Each contains \(a\), or \(c\), or \(g\), or both \(d\) and \(f\), so it vanishes once \(a=c=g=0\) and \(df=0\):
+\begin{center}
+\begin{tabular}{ll@{\qquad}ll}
+contains \(a\):&\(abf,\ abg,\ acg,\ ach,\ adh\)&contains \(g\):&\(bdg,\ efg\)\\
+contains \(c\):&\(cde,\ ceg,\ cfh\)&contains \(d\) and \(f\):&\(def,\ dfh\)
+\end{tabular}
+\end{center}
+\src{\textcolor{red}{This slide needs verification (not complicated, just need to check).}}
+\end{frame}
+\fi
+
+\begin{frame}{\(U\) at \(t\ne0\)}
+\small
+At \(t=0\) we found that in \(U\) the family is given by \(a=0\), \(c=0\), \(g=0\), \(df=0\).
+\par\medskip
+Now we care about \(t\ne0\): the generic fibre, where \(P\) is. Each of the three things we did at \(t=0\) has a version with \(t\). This is what we will prove:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}}
+\textbf{At \(t=0\)}&\textbf{With \(t\)}\\\hline
+Four of the sixteen cubics are enough: \(abh,\ ceh,\ beg,\ bdf\).&Four of the sixteen equations are enough: their deformations \(F_3,\ F_{12},\ F_9,\ F_7\).\\
+Three of them say \(a=0,\ c=0,\ g=0\).&Three of them say \(a=A,\ c=C,\ g=G\), where \(A,C,G\) are series in \(t\), zero at \(t=0\), in the other variables \(b,d,e,f,h\). So \(a,c,g\) are no longer zero, but we solve for them.\\
+The fourth says \(df=0\).&The fourth says \(df+t^2B+\cdots=0\).
+\end{tabular}
+\end{center}
+We prove the first row on the next four slides, and the second and third rows after them.
+\end{frame}
+
+\begin{frame}{Why four equations are enough for \(t\ne0\)}
+\textbf{Notation.} In \(U\): \(I\) is the ideal generated by the sixteen \(F_i\) (the equations of the family), and \(J\) the ideal generated by the four, \(F_3,F_{12},F_9,F_7\).
+\par\smallskip
+\textbf{Claim.} There is an open set \(U'\subseteq U\) containing \(Q\) and \(P\) on which \(I=J\), that is,
+\[
+\boxed{\mathcal X\cap U'=\{\,F_3=F_{12}=F_9=F_7=0\,\}.}
+\]
+\textbf{First step: each \(F_i\) is in \(J+tI\).} Example: \(F_1\), which deforms \(abf\).
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item In \(U\) we can divide by \(h\), so \(abf=\tfrac fh\,abh\).
+\item \(F_3\) is the equation that deforms \(abh\). So \(F_1-\tfrac fh F_3\) is zero at \(t=0\): it equals \(t\,G\) for some \(G\).
+\item \(t\,G\) is in \(I\). Then \(G\) is in \(I\), because the family is flat (next slide).
+\item So \(F_1=\tfrac fh F_3+t\,G\) is in \(J+tI\).
+\end{itemize}
+\textcolor{red}{The same works for the others}: each of the twelve cubics is a multiple of one of the four in \(U\).
+\end{frame}
+
+\begin{frame}{Flatness: if \(t\,G\) is in \(I\), then \(G\) is in \(I\)}
+\small
+\textbf{Flatness implies torsion-freeness over a domain.} Let \(A\) be a domain, \(M\) a flat \(A\)-module and \(0\ne a\in A\). Then \(am=0\) implies \(m=0\).
+\par\smallskip
+\emph{Proof.} Multiplication by \(a\) gives an injective map \(A\xrightarrow{\ \cdot a\ }A\). Since \(M\) is flat, tensoring with \(M\) preserves injections, so we get an injective map \(A\otimes_AM\to A\otimes_AM\). Using the identification \(A\otimes_AM\cong M\), \(x\otimes m\mapsto xm\), this map is exactly \(M\xrightarrow{\ \cdot a\ }M\). Therefore \(am=0\) implies \(m=0\).
+\par\medskip
+\textbf{Applying it.}
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item \(A=\C[[t]]\), a domain, and \(a=t\).
+\item \(M\) is the ring of functions on the family in \(U\): the functions on \(U\) modulo \(I\). It is flat over \(\C[[t]]\), because the family is flat.
+\item \(m\) is the class of \(G\) modulo \(I\). Then \(t\,m=0\) says that \(t\,G\) is in \(I\), and \(m=0\) says that \(G\) is in \(I\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why four equations are enough: Nakayama's lemma}
+\textbf{Where we are.} \(I=J+tI\): each of the sixteen equations is a combination of the four, plus \(t\) times a combination of the sixteen.
+\par\bigskip
+\textbf{Nakayama's lemma.} If \(M\) is a finitely generated module and \(tM=M\), then there is an \(r\), with \(r-1\) divisible by \(t\), such that \(rM=0\).
+\par\medskip
+We apply it to \(M=I/J\): the elements of \(I\), two of them counted as equal when their difference is in \(J\).
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \(M\) is finitely generated: by the sixteen \(F_i\).
+\item \(tM=M\): this is \(I=J+tI\).
+\item So there is \(r\), equal to \(1\) at \(t=0\), with \(rM=0\). That is: \(r\,F\) is zero in \(I/J\) for every \(F\) in \(I\), which means that \(r\,F\) is in \(J\). In particular \(r\,F_i\) is in \(J\) for all sixteen.
+\end{itemize}
+\src{Nakayama's lemma: Stacks Project, Tag 00DV, part (1), with the ideal \((t)\).}
+\end{frame}
+
+\begin{frame}{Why four equations are enough: the open set \(U'\)}
+\textbf{Where we are.} There is a function \(r\), equal to \(1\) at \(t=0\), with \(r\,F_i\) in \(J\) for all sixteen.
+\par\medskip
+\textbf{The open set.} Let \(U'\) be the part of \(U\) where \(r\ne0\).
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item There we can divide by \(r\): every \(F_i\) is in \(J\). So \(I=J\) on \(U'\).
+\item \(U'\) contains every point of \(U\) with \(t=0\), because \(r=1\) there. So it contains \(Q\).
+\item \(U'\) contains \(P\): its complement is closed (as before).
+\end{itemize}
+\par\medskip
+\textbf{What we gained.} At \(t=0\), the sixteen monomials gave us four equations. Now, with \(t\), we also have four equations:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ll}
+at \(t=0\), in \(U\):&\(a=0,\quad c=0,\quad g=0,\quad df=0\)\\
+with \(t\), in \(U'\):&\(F_3=0,\quad F_{12}=0,\quad F_9=0,\quad F_7=0\)
+\end{tabular}
+\end{center}
+\(U'\) contains \(Q\) and \(P\), so this is where we look for singular points.
+\end{frame}
+
+
+\iffalse % replaced 1 Dec by the bridge frame above; its steps 1 and 2 are now on "The family in U"
+\begin{frame}{From sixteen equations to four}
+Each monomial \(m_i\) has its deformed equation \(F_i=m_i+tH_i+t^2K_i+\cdots\) We work on the open set \(b,e,h\ne0\).
+\begin{enumerate}
+\setlength{\itemsep}{9pt}
+\item \textbf{The monomials} (last slide). The sixteen monomials vanish on the same locus as four of them:
+\[
+m_3=abh,\qquad m_{12}=ceh,\qquad m_9=beg,\qquad m_7=bdf.
+\]
+\item \textbf{At \(t=0\).} There \(F_i=m_i\). So the sixteen \(F_i\) vanish on the same locus as \(F_3,\ F_{12},\ F_9,\ F_7\). This is obvious: it is step 1 again.
+\item \textbf{For \(t\) invertible.} Do the sixteen \(F_i\) still vanish on the same locus as \(F_3,\ F_{12},\ F_9,\ F_7\)?
+\par\smallskip
+This is not obvious: the new terms \(tH_i+\cdots\) of the other twelve need not be combinations of the four.
+\par\smallskip
+\textbf{The answer is yes}, because the family is flat (flatness and Nakayama's lemma).
+\end{enumerate}
+\src{Step 3 is proved in a formal neighbourhood of each point \(Q\) of the triangle. \textcolor{red}{I will confirm this slide later.}}
+\end{frame}
+\fi
+
+\iffalse % Claude's longer version of 1 Dec (modulo t, flatness, Nakayama), set aside: Daniel keeps his own slide
+\begin{frame}{Four equations are enough for \(t\ne0\) too}
+\small
+Call \(F_3,\ F_{12},\ F_9,\ F_7\) the four equations that deform \(abh,\ ceh,\ beg,\ bdf\). For \(t\ne0\) it is not obvious that they are enough: the new terms \(tH_i+\cdots\) of the other twelve need not be combinations of the four.
+\begin{enumerate}
+\setlength{\itemsep}{6pt}
+\item \textbf{Modulo \(t\).} Take one of the other twelve, \(F_i\). At \(t=0\) it is a combination of the four cubics (last slide). So, in \(U\),
+\[
+F_i=r_1F_3+r_2F_{12}+r_3F_9+r_4F_7+t\,G\qquad\text{for some }G.
+\]
+\item \textbf{Flatness.} \(tG\) is a combination of the sixteen equations: it vanishes on the family. The family is flat, which says exactly that then \(G\) vanishes on the family too: \(G\) is a combination of the sixteen.
+\item \textbf{Nakayama's lemma.} So each of the sixteen is a combination of the four, plus \(t\) times a combination of the sixteen. Nakayama's lemma turns this into: there is a function \(1+t\,x\) such that the sixteen are combinations of the four wherever \(1+t\,x\ne0\).
+\end{enumerate}
+\par\smallskip
+\textbf{Where that is.} The set \(1+t\,x\ne0\) is open and contains every point with \(t=0\). So it contains \(Q\), and then \(P\), as before. There, the family is given by four equations.
+\src{\textcolor{red}{This argument is written from memory of the paper and has not been checked line by line.}}
+\end{frame}
+\fi
+
+\begin{frame}{From four equations to one}
+At \(t=0\) we went from four equations to one: three of them said \(a=0\), \(c=0\), \(g=0\), so we can forget those variables and work with a single equation, \(df=0\), in the remaining variables \(d,f,e,h\). We now do the same with \(t\).
+\par\medskip
+\textbf{Coordinates.} We have \(b=1\). We write \(e=u\), \(h=v\), so \(u,v\ne0\). The seven coordinates are \(a,\ c,\ g,\ d,\ f,\ u,\ v\).
+\par\medskip
+\textbf{The four equations} in these coordinates:
+\[
+\begin{array}{l@{\qquad\qquad}l}
+F_3=v\,a+t(\cdots) & F_9=u\,g+t(\cdots)\\[4pt]
+F_{12}=uv\,c+t(\cdots) & F_7=df+t(\cdots)
+\end{array}
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{0.2\textwidth}p{0.7\textwidth}}
+\textbf{At \(t=0\)}&Divide \(F_3,F_{12},F_9\) by \(v\), \(uv\), \(u\): they say \(a=0\), \(c=0\), \(g=0\). One equation is left, \(df=0\), in \(d,f,u,v\).\\
+\textbf{With \(t\)}&\(F_3,F_{12},F_9\) can still be solved for \(a,c,g\) (next slide). One equation is left, \(F_7=0\), in \(d,f,u,v\) and \(t\).
+\end{tabular}
+\end{center}
+\end{frame}
+
+\iffalse % replaced 1 Dec by the frame above
+\begin{frame}{From four equations to one (old)}
+\textbf{Where we are.} Four equations, \(F_3,\ F_{12},\ F_9,\ F_7\), on the open set \(b,e,h\ne0\).
+\par\smallskip
+\textbf{Coordinates.} Since \(b\ne0\), we set \(b=1\). We write \(e=u\), \(h=v\), so \(u,v\ne0\). Seven coordinates remain:
+\[
+a,\ c,\ g,\ d,\ f,\ u,\ v.
+\]
+\textbf{At \(t=0\).} The four equations are the four monomials. In the old and in the new notation:
+\[
+\begin{array}{l@{\quad}l@{\qquad\qquad}l@{\quad}l}
+F_3:& abh=v\,a & F_9:& beg=u\,g\\[4pt]
+F_{12}:& ceh=uv\,c & F_7:& bdf=df
+\end{array}
+\]
+So the equations are
+\[
+v\,a=0,\qquad uv\,c=0,\qquad u\,g=0,\qquad df=0.
+\]
+Divide the first three by \(u\) and \(v\): they say \(a=0,\ c=0,\ g=0\).
+\par\medskip
+What is left is one equation, \(df=0\), in the coordinates \(d,f,u,v\).
+\end{frame}
+\fi
+
+\begin{frame}[label=elim]{Elimination lemma}
+\textbf{Where we are.} In \(U'\) the family is the zero locus of \(F_3,\ F_{12},\ F_9,\ F_7\), in the coordinates \(a,c,g,d,f,u,v\) and the parameter \(t\).
+\par
+\textbf{Elimination Lemma.} There are power series in \(t\), \(A,\ C,\ G\), with coefficients polynomials in \(d,f,u,v,\tfrac1u,\tfrac1v\) and zero at \(t=0\), such that, in power series in \(t\),
+\[
+\boxed{F_3=F_{12}=F_9=0\quad\Longleftrightarrow\quad a=A,\quad c=C,\quad g=G.}
+\]
+\textbf{Proof in three steps.}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item Construct \(A,C,G\) (next slide).
+\item \(\Leftarrow\): if we set \(a=A,\ c=C,\ g=G\), then the three equations hold. This is immediate from how we define them in step 1.
+\item \(\Rightarrow\): if the three equations hold, then \(a,c,g\) must be \(A,C,G\) (the slide after).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Step 1: constructing \(A,C,G\)}
+\small
+We look for functions of \(d,f,u,v\) and \(t\)
+\[
+A=A_1t+A_2t^2+\cdots,\qquad C=C_1t+C_2t^2+\cdots,\qquad G=G_1t+G_2t^2+\cdots,
+\]
+with each \(A_n,C_n,G_n\) a polynomial in \(d,f,u,v,\tfrac1u,\tfrac1v\), such that substituting \(a=A\), \(c=C\), \(g=G\) makes \(F_3,F_{12},F_9\) zero. The unknowns are the coefficients \(A_n,C_n,G_n\).
+\par\medskip
+\textbf{The key fact.} \(F_3\) deforms \(abh\), which is \(v\,a\) since \(b=1\), \(h=v\). So in \(F_3=v\,a+t(\cdots)+t^2(\cdots)+\cdots\) the only term without \(t\) is \(v\,a\); with \(a=A\) it is \(v\,A_1t+v\,A_2t^2+\cdots\). Any other term \(t^j(\cdots)\), with \(j\ge1\), reaches \(t^n\) only through \(A_k,C_k,G_k\) with \(k\le n-j<n\). So the coefficient of \(t^n\) is
+\[
+v\,A_n+\bigl(\text{a polynomial in }A_k,C_k,G_k\text{ with }k<n,\text{ and }d,f,u,v\bigr).
+\]
+The same for \(F_{12}\) with \(uv\,C_n\), and for \(F_9\) with \(u\,G_n\).
+\par\medskip
+\textbf{Order by order.} Since \(u,v\ne0\), setting the coefficient of \(t^n\) to zero gives exactly one choice
+\[
+A_n=-\tfrac1v(\cdots),\qquad C_n=-\tfrac1{uv}(\cdots),\qquad G_n=-\tfrac1u(\cdots),
+\]
+in terms of the earlier coefficients. So we construct \(A,C,G\) by induction on \(n\).
+\end{frame}
+
+\begin{frame}[label=matM]{Step 3 (\(\Rightarrow\)): \(A,C,G\) are the only solution}
+\small
+\textbf{Factor out \(a-A\), \(c-C\), \(g-G\).} Each \(F_i\) is a polynomial in \(a,c,g\) (with coefficients series in \(t\)), and it is zero at \((A,C,G)\), the series constructed on the last slide. So it can be written as
+\[
+\begin{pmatrix}F_3\\F_{12}\\F_9\end{pmatrix}=M\begin{pmatrix}a-A\\c-C\\g-G\end{pmatrix},
+\]
+with \(M\) a \(3\times3\) matrix of polynomials in \(a,c,g\), with coefficients series in \(t\).
+\par\smallskip
+\textbf{\(M\) is invertible.} At \(t=0\) the three equations are \(v\,a\), \(uv\,c\), \(u\,g\), and \(A=C=G=0\). So
+\[
+M=\begin{pmatrix}v&0&0\\0&uv&0\\0&0&u\end{pmatrix}+t(\cdots),\qquad \det M=u^2v^2+t(\cdots).
+\]
+Since \(u,v\ne0\), \(\det M\) can be inverted as a series in \(t\), by the geometric series. \textbf{Conclusion.} Multiplying by \(M^{-1}\): the three equations vanish exactly when \(a=A\), \(c=C\), \(g=G\).
+\par\smallskip
+This proves the \hyperlink{elim}{Elimination Lemma}, but we're not done yet!
+\end{frame}
+
+\begin{frame}{Why \(A,C,G\) are not functions on \(U'\)}
+\small
+\textbf{Where \(A,C,G\) live.} \(A=\sum_n A_nt^n\), with each \(A_n\) a polynomial in \(d,f,u,v,\tfrac1u,\tfrac1v\). Infinitely many powers of \(t\), so \(A\in\C[d,f,u^{\pm1},v^{\pm1}][[t]]\).
+\par\smallskip
+\textbf{Where the functions on \(U'\) live.} In \(\C[[t]][d,f,u,v,\dots]\): series in \(t\), but polynomials in \(d,f,u,v\). These rings are different:
+\[
+\textstyle\sum_n d^nt^n\in\C[d][[t]],\qquad \sum_n d^nt^n\notin\C[[t]][d].
+\]
+So \(A,C,G\) are not functions on \(U'\), and the \hyperlink{elim}{Elimination Lemma} says nothing yet about the points of \(U'\). 
+\par\smallskip
+\textbf{For instance,} take the series \(\sum_n d^nt^n\) and a point where \(d=1/t\). There \(d^nt^n=1\) for every \(n\), so the series becomes \(1+1+1+\cdots\), which has no value. In the same way, \(A\) may have no value at some points of \(U'\). At such a point ``\(a=A\)'' means nothing, so we cannot use the \hyperlink{elim}{Elimination Lemma} there.
+\par\medskip
+What's the solution to that problem? We do not need \(A\) to be a function on all of \(U'\). All we want is to evaluate \(A\) at the one point \(P\), and that its value there is \(a(P)\), the \(a\)-coordinate of \(P\). Then \(a(P)\) is given by the values of \(d,f,u,v\) at \(P\) and by \(t\) only. The same for \(C\) and \(G\).
+\end{frame}
+
+\begin{frame}{How to evaluate \(A,C,G\) at \(P\)}
+\small
+These steps show that in fact \(A(P)\), \(C(P)\) and \(G(P)\) are well defined.
+\begin{enumerate}
+\setlength{\itemsep}{6pt}
+\item \textbf{Recall.} For a scheme \(X\) and a local ring \(R\), morphisms \(\operatorname{Spec}R\to X\) are the same as a point \(x\in X\) together with a local map \(\mathcal O_{X,x}\to R\) (Stacks Project, Lemma 26.13.1, Tag 01J6).
+\item \textbf{Apply it.}
+\begin{itemize}
+\item[2.1] \(U'\) is affine: \(U'=\operatorname{Spec}B\), with \(B=\C[[t]][a,c,d,f,g,u,v][\tfrac1u,\tfrac1v,\tfrac1r]/(F_1,\dots,F_{16})\).
+\item[2.2] Take \(x=P\), \(R=L=\kappa(P)=\mathcal O_{U',P}/\mathfrak m\), and the local map \(\mathcal O_{U',P}\to L\) the quotient map.
+\item[2.3] We get \(\operatorname{Spec}L\to U'\), and in turn the ring map \(B\to L\).
+\end{itemize}
+\item The images of \(a,c,d,f,g,u,v\) under \(B\to L\) lie in \(V=\C[[s]]\subset L\), where \(s^e=t\). This is because \(P\) specializes to \(Q\). So the map is really \(B\to V\) \textcolor{red}{(next slide)}.
+\item Let \(\varphi\) be the map \(B\to V\), used only on the letters \(d,f,u,v,t\): it sends them to their images in \(V\). So \(\varphi\) is a ring map \(\C[d,f,u,v,\tfrac1u,\tfrac1v][t]\to V\). Since \(V\) is complete, \(\varphi\) extends to series in \(t\), \(\hat\varphi\colon\C[d,f,u,v,\tfrac1u,\tfrac1v][[t]]\to V\), and \(A(P):=\hat\varphi(A)\) (the two slides after).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[label=inV]{\textcolor{red}{The images of \(a,\dots,v\) lie in \(\C[[s]]\)}}
+\small
+\textbf{The field.} We take \(P\) closed in the generic fibre (we may: the singular points form a closed set, and a nonempty closed set has a closed point). Then \(L=\kappa(P)\) is a finite extension of \(\C((t))\), so \(L=\C((s))\) with \(s^e=t\) (Newton--Puiseux). Let \(V=\C[[s]]\).
+\par\smallskip
+\textbf{A point over \(V\).} In \(\Pj^7\), \(P=[x_a:\dots:x_h]\) with \(x_i\in L\). Multiply all \(x_i\) by one power of \(s\): now they are in \(V\), and not all divisible by \(s\). Setting \(s=0\) gives a point \(Q'\) of the special fibre.
+\par\smallskip
+\textbf{\(Q'=Q\).} The map \(\operatorname{Spec}V\to\mathcal X\) sends the generic point to \(P\) and the closed point to \(Q'\). Its image \(\{P,Q'\}\) is closed, because \(V\) is finite over \(\C[[t]]\). So the closure of \(P\) is \(\{P,Q'\}\), and \(Q\), which is in it and in the special fibre, is \(Q'\).
+\par\smallskip
+\textbf{Back to \(U'\).} At \(Q\), \(b,u,v,r\ne0\). So \(x_b\) is a unit of \(V\); dividing by it, the images of \(a,\dots,v\) lie in \(V\), and \(u,v,r\) are units of \(V\). So the map \(B\to L\) is really \(B\to V\).
+\src{Not proved here: Newton--Puiseux, and that a finite map has closed image.}
+\end{frame}
+
+\begin{frame}{\(\C[[s]]\) is complete}
+\small
+For \(c\ne0\) in \(V=\C[[s]]\), let \(\nu(c)\) be the order of \(c\): the smallest \(n\) with a nonzero coefficient of \(s^n\). This makes \(V\) a discrete valuation ring, with the metric \(d(x,y)=2^{-\nu(x-y)}\). \textbf{\(V\) is complete:} every Cauchy sequence converges.
+\begin{enumerate}
+\setlength{\itemsep}{5pt}
+\item \textbf{Close means agreeing at the start.} The distance is small, \(d(x,y)<2^{-n}\), when \(\nu(x-y)\) is large, \(\nu(x-y)>n\). Then \(x-y\) has no terms below \(s^{n+1}\). So \(x\) equals \(y\) up to \(s^n\): they have the same coefficients of \(1,s,\dots,s^n\).
+\item \textbf{Cauchy means agreeing on more and more.} A sequence \(a_1,a_2,\dots\) is Cauchy if for every \(\varepsilon>0\) there is \(N\) such that \(d(a_i,a_j)<\varepsilon\) for all \(i,j>N\). Take \(\varepsilon=2^{-n}\): by 1, all the \(a_i\) with \(i>N\) have the same coefficient of \(s^n\). Call it \(\alpha_n\).
+\item \textbf{The limit.} Put \(a=\alpha_0+\alpha_1s+\alpha_2s^2+\cdots\). It is a power series, so it is in \(V\). For \(i>N\) (the \(N\) of \(\varepsilon=2^{-n}\)), \(a_i\) agrees with \(a\) up to \(s^n\), so \(\nu(a_i-a)>n\), that is, \(d(a_i,a)<2^{-n}\). So for every \(n\) there is \(N\) with \(d(a_i,a)<2^{-n}\) for all \(i>N\). This is the definition of \(a_i\to a\).
+\end{enumerate}
+\textbf{Consequence.} In \(V\), \(\sum_nc_n\) converges as soon as \(\nu(c_n)\to\infty\): since \(\nu(x+y)\ge\min(\nu(x),\nu(y))\), the partial sums form a Cauchy sequence.
+\end{frame}
+
+\begin{frame}{What \(A(P)\) means}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{Evaluating series at \(P\).} Let \(\varphi\) be the map \(B\to V\), used only on the letters \(d,f,u,v,t\): it sends them to their images in \(V\). So \(\varphi\) is a ring map \(\C[d,f,u,v,\tfrac1u,\tfrac1v][t]\to V\). Extend it to series in \(t\):
+\[
+\hat\varphi\Bigl(\sum_nc_nt^n\Bigr)=\sum_n\varphi(c_n)\,s^{en}.
+\]
+This converges:\par\vspace{-6pt}
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \(\varphi(c_n)\) is in \(V\), so \(\nu(\varphi(c_n))\ge0\).
+\item Valuations add under products, so \(\nu(\varphi(c_n)\,s^{en})=\nu(\varphi(c_n))+en\ge en\).
+\item So the distance from the \(n\)-th term to \(0\), which is \(d(x,y)=2^{-\nu(x-y)}\), is at most \(2^{-en}\): the terms tend to zero.
+\item Let \(x_n\) be the \(n\)-th term and \(S_k=x_0+\cdots+x_k\). For \(k<m\), \(S_m-S_k=x_{k+1}+\cdots+x_m\), and every term has \(\nu\ge e(k+1)\). Since \(\nu(x+y)\ge\min(\nu(x),\nu(y))\), also \(\nu(S_m-S_k)\ge e(k+1)\). So the partial sums form a Cauchy sequence.
+\item \(V\) is complete, so the partial sums converge.
+\end{enumerate}
+\vspace{-7pt}
+It is a ring map \(\C[d,f,u,v,\tfrac1u,\tfrac1v][[t]]\to V\), and
+\[
+\boxed{A(P):=\hat\varphi(A)\ \in\ V=\C[[s]]\subset\C((s))=\kappa(P).}
+\]
+\end{frame}
+
+\iffalse % 2 Dec: too long, Daniel; the recall is now steps 1-2 of the frame above
+\begin{frame}{A point is a ring map to a field}
+\small
+\textbf{The lemma.} Let \(X\) be a scheme and \(R\) a local ring. Morphisms \(\operatorname{Spec}R\to X\) are the same as pairs \((x,\varphi)\): a point \(x\in X\) (the image of the closed point) and a local homomorphism \(\varphi\colon\mathcal O_{X,x}\to R\).
+\par\medskip
+\textbf{Take \(R=K\), a field.} Its maximal ideal is \(0\). So a local homomorphism \(\mathcal O_{X,x}\to K\) kills the maximal ideal \(\mathfrak m_x\), and is the same as a map \(\kappa(x)=\mathcal O_{X,x}/\mathfrak m_x\to K\). A ring map out of a field is injective: it is an embedding \(\kappa(x)\hookrightarrow K\).
+\par\medskip
+\textbf{Take \(X=\operatorname{Spec}B\) affine.} Morphisms \(\operatorname{Spec}K\to\operatorname{Spec}B\) are ring maps \(B\to K\). So
+\[
+\boxed{\text{ring maps }B\to K\ =\ \text{points }x\in\operatorname{Spec}B\text{ with }\kappa(x)\hookrightarrow K.}
+\]
+Directly: the kernel of \(B\to K\) is a prime \(\mathfrak p\), since \(K\) has no zero divisors. Then \(B/\mathfrak p\hookrightarrow K\), and it extends to the fraction field \(\kappa(\mathfrak p)\hookrightarrow K\).
+\par\medskip
+\textbf{For \(P\).} Take \(K=\kappa(P)=L\) and the identity embedding: \(P\) is the ring map \(B\to L\), and the coordinates of \(P\) are the images of \(a,c,d,f,g,u,v\).
+\src{Stacks Project, Lemma 26.13.1, Tag 01J6; Lemma 26.6.4, Tag 01I1 (maps into affines).}
+\end{frame}
+\fi
+
+\iffalse % replaced 2 Dec by the short list above
+\begin{frame}{The coordinates of \(P\) lie in \(\C[[s]]\)}
+\small
+\textbf{We take \(P\) closed} in the generic fibre. We may: the singular points of the generic fibre form a closed set, and a nonempty closed set contains a closed point.
+\par\smallskip
+\textbf{The field of \(P\).} Then the coordinates of \(P=[x_a:\dots:x_h]\) lie in a finite extension \(L\) of \(\C((t))\) (Nullstellensatz). By the Newton--Puiseux theorem, \(L=\C((s))\) with \(s^e=t\) for some \(e\ge1\). Let \(V=\C[[s]]\). In \(V\), a sum \(\sum_nc_n\) converges when \(c_n\) is divisible by higher and higher powers of \(s\).
+\par\smallskip
+\textbf{Scale.} Multiply all the \(x_i\) by one power of \(s\). Now they are all in \(V\), and at least one is not divisible by \(s\).
+\par\smallskip
+\textbf{Set \(s=0\).} The \(F_i\) vanish at \(P\). Setting \(s=0\) (so \(t=0\)), the cubics \(m_i\) vanish at \([x_a(0):\dots:x_h(0)]\), and not all of these are zero. This is a point \(Q'\) of the special fibre.
+\par\smallskip
+\textbf{\(Q'=Q\).} The map \(\operatorname{Spec}V\to\mathcal X\) sends the generic point to \(P\) and the closed point to \(Q'\). Its image \(\{P,Q'\}\) is closed, because \(V\) is finite over \(\C[[t]]\). So the closure of \(P\) is \(\{P,Q'\}\). The point \(Q\) is in it and in the special fibre, so \(Q=Q'\).
+\end{frame}
+\fi
+
+\iffalse % replaced 2 Dec (second version): its first three paragraphs repeated the three frames before
+\begin{frame}{The Elimination Lemma holds at \(P\)}
+\small
+\textbf{Back to \(b=1\).} At \(Q\), \(b\ne0\). So \(x_b\) is not divisible by \(s\): it is a unit of \(V\). Dividing by it gives \(b=1\), and all coordinates of \(P\) stay in \(V\).
+\par\smallskip
+\textbf{\(u,v\) are units.} At \(P\), \(u=e\) and \(v=h\) become, at \(s=0\), the coordinates \(e,h\) of \(Q\), which are nonzero. So \(u(P),v(P)\) are units of \(V\), and \(\tfrac1u,\tfrac1v\) are in \(V\).
+\par\smallskip
+\textbf{Evaluate at \(P\).} Send a series \(\sum_nc_nt^n\), with each \(c_n\) a polynomial in \(d,f,u,v,\tfrac1u,\tfrac1v\), to \(\sum_nc_n(P)\,s^{en}\). Each \(c_n(P)\) is in \(V\), and the \(n\)-th term is divisible by \(s^{en}\), so the sum converges in \(V\). This respects sums and products.
+\par\smallskip
+\textbf{Apply it to step 3.} The identity \((F_3,F_{12},F_9)=M\,(a-A,\ c-C,\ g-G)\) becomes an identity in \(V\). The left side is zero at \(P\), and \(\det M(P)=u^2v^2+t(\cdots)\) is a unit of \(V\). So
+\[
+a(P)=A(P),\qquad c(P)=C(P),\qquad g(P)=G(P).
+\]
+\end{frame}
+\fi
+
+\begin{frame}[label=elimP]{The \hyperlink{elim}{Elimination Lemma} holds at \(P\)}
+\small\abovedisplayskip=2pt\belowdisplayskip=2pt
+\textbf{Nothing new.} Evaluation at \(P\) is a ring map, so the proof of the \hyperlink{elim}{Elimination Lemma} works word for word in \(V\). Where that proof used \(u,v\ne0\), we now use that \(u(P)\) and \(v(P)\) are units of \(V\).
+\par\smallskip
+\textbf{Notation.} For a letter \(x\) among \(a,c,g,d,f,u,v\), \(x(P)\) is its image under \(B\to V\). For a series, \(A(P)=\hat\varphi(A)\).
+\par\smallskip
+\textbf{Claim.} In \(V\): \quad\(\boxed{a(P)=A(P),\quad c(P)=C(P),\quad g(P)=G(P).}\)\quad \textbf{Proof:}
+\par\vspace{-2pt}
+\begin{enumerate}
+\setlength{\itemsep}{0pt}\footnotesize
+\item The identity \((F_3,F_{12},F_9)=M\,(a-A,\ c-C,\ g-G)\) of that proof is an identity of polynomials in \(a,c,g\) whose coefficients are series in \(t\).
+\item Extend \(\hat\varphi\) to such polynomials: send \(a,c,g\) to \(a(P),c(P),g(P)\). It is still a ring map, so the identity becomes an identity in \(V\):
+\[
+(F_3(P),\ F_{12}(P),\ F_9(P))=M(P)\,(a(P)-A(P),\ c(P)-C(P),\ g(P)-G(P)).
+\]
+\item The left side is zero: \(F_3,F_{12},F_9\) are equations of the family, and \(P\) is a point of it.
+\item \(\det M=u^2v^2+t(\cdots)\), so \(\det M(P)=u(P)^2v(P)^2+s^e(\cdots)\). Since \(u(P),v(P)\) are units of \(V\), the constant term of \(\det M(P)\) is nonzero: \(\det M(P)\) is a unit of \(V\), and \(M(P)\) is invertible.
+\item Multiply by \(M(P)^{-1}\): the three differences are zero.
+\end{enumerate}
+\end{frame}
+
+\iffalse % replaced 3 Dec: the table t=0 / with t; Daniel asked for a complete rewrite
+\begin{frame}{Where we are}
+\small
+\textbf{A reminder.} \(P\) is a singular point of the generic fibre, and it specializes to \(Q\). We are in the case when \(Q\) lands in the triangle \(beh\). The manoeuvre: restrict to \(U\) and work with one equation.
+% Removed 3 Dec 2026 at Daniel's request: In \(U\) we compared \(t=0\) with \(t\ne0\):
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}}
+\textbf{At \(t=0\)}&\textbf{With \(t\)}\\\hline
+Four of the sixteen cubics are enough: \(abh,\ ceh,\ beg,\ bdf\).&Four of the sixteen equations are enough: their deformations \(F_3,\ F_{12},\ F_9,\ F_7\).\\
+Three of them say \(a=0,\ c=0,\ g=0\).&Three of them say \(a=A,\ c=C,\ g=G\), where \(A,C,G\) are series in \(t\), zero at \(t=0\), in the other variables \(d,f,u,v\). So \(a,c,g\) are no longer zero, but we solve for them.\\
+The fourth says \(df=0\).&The fourth says \(df+t^2B+\cdots=0\).
+\end{tabular}
+\end{center}
+\textbf{Done:} the first two rows. \textbf{Next:} the third row. Once \(a=A,\ c=C,\ g=G\), only \(F_7\) is left: one equation in \(d,f,u,v\) and \(t\).
+\end{frame}
+\fi
+
+\begin{frame}{Where we are}
+\small
+\textbf{A reminder.} \(P\) is a singular point of the generic fibre, and it specializes to \(Q\). We are in the case when \(Q\) lands in the triangle \(beh\).
+\par\medskip
+\textbf{What we have shown.}
+\begin{enumerate}
+\setlength{\itemsep}{6pt}
+\item In \(U'\), four of the sixteen equations are enough: there the family is
+\[
+\{F_3=F_{12}=F_9=F_7=0\},\qquad\text{in the seven coordinates } a,c,g,d,f,u,v.
+\]
+\item Three of them can be solved for \(a,c,g\): the equations \(F_3=F_{12}=F_9=0\) say
+\[
+a=A,\qquad c=C,\qquad g=G,
+\]
+where \(A,C,G\) depend only on \(d,f,u,v\) and \(t\) (\hyperlink{elim}{Elimination Lemma}). So these three equations are used up to get rid of the three variables \(a,c,g\).
+\par\smallskip
+This holds \hyperlink{elimP}{at \(P\)}, not at every point of \(U'\): \(A,C,G\) are series, and they only have values at points like \(P\).
+\end{enumerate}
+\par\medskip
+\textbf{Now we deal with the remaining one, \(F_7\).}
+% Removed 3 Dec 2026 at Daniel's request: Put \(a=A\), \(c=C\), \(g=G\) into \(F_7\). At \(P\), seven coordinates and four equations become four coordinates, \(d,f,u,v\), and one equation.
+\end{frame}
+
+\iffalse % replaced 3 Dec by the two frames below (rewritten to follow the slides up to "Where we are")
+\begin{frame}{The one equation left}
+\textbf{The fourth equation.}
+\[
+F_7=bdf+t\,(10\,acd+10\,cfg)+t^2K_7+\cdots
+\]
+\textbf{Substitute} \(b=1\) and the solutions \(a=A\), \(c=C\), \(g=G\) of the last slide.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \(bdf\) becomes \(df\).
+\item Each term of \(10\,acd+10\,cfg\) contains two of \(a,c,g\). Each of \(A,C,G\) is zero at \(t=0\), so it is divisible by \(t\). So \(t\,(10\,acd+10\,cfg)\) becomes divisible by \(t^3\): no \(t\) term is left.
+\end{itemize}
+\textbf{The result.} Near \(Q\) the family is given by one equation in \(d,f,u,v\) and \(t\):
+\[
+\boxed{\Phi(d,f,u,v,t)=df+t^2B(d,f,u,v)+t^3(\cdots)=0,}
+\]
+and at \(d=f=0\) the coefficient \(B\) is \(\ B(0,0,u,v)=p(u,v)=-8u^2-20uv-8v^2-20u-20v-8\).
+\par
+Compare the dummy example \(xy-t^2\): the same shape.
+\src{\textcolor{red}{\(H_7\) and \(p\) are copied, not re-derived.}}
+\end{frame}
+\fi
+
+\begin{frame}[label=onleft]{The one equation left}
+\textbf{The remaining equation}, in the coordinates of \(U'\) (so \(b=1\), \(e=u\), \(h=v\)):
+\[
+F_7=df+t\,(10\,acd+10\,cfg)+t^2K_7+t^3(\cdots).
+\]
+\(K_7\) is the coefficient of \(t^2\): a polynomial in \(a,c,g,d,f,u,v\), which we do not write.
+\par\bigskip
+\textbf{Definition.} Put \(a=A\), \(c=C\), \(g=G\) into \(F_7\), and call the result \(\Phi\).
+\par\medskip
+It depends only on \(d,f,u,v\) and \(t\). Like \(A,C,G\), it is a series in \(t\), and it only has values at points like \(P\).
+\src{The \(t\) term of \(F_7\) is taken from the paper, section ``The triangle \(beh\)''. Not re-derived here.}
+\end{frame}
+
+\begin{frame}[label=PhiP]{\(\Phi\) is zero at \(P\)}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{Nothing new.} \(P\) satisfies \(F_7=0\), and at \(P\) the letters \(a,c,g\) are \(A,C,G\). So \(P\) satisfies \(\Phi=0\). As before, this works because evaluation at \(P\) is a ring map.
+\par\smallskip
+\textbf{Notation.} \(\Phi(P):=\hat\varphi(\Phi)\), an element of \(V=\C[[s]]\), in the same way as \(A(P)=\hat\varphi(A)\).
+\par\smallskip
+\textbf{Claim.} In \(V\): \quad\(\boxed{\Phi(P)=0.}\)\quad \textbf{Proof:}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item \(F_7\) is one of the equations of the family, and \(P\) is a point of it. So \(F_7(P)=0\). Here \(F_7(P)\) is \(F_7\) with each letter \(x\) replaced by \(x(P)\) and \(t\) by \(s^e\).
+\item The \hyperlink{elimP}{Elimination Lemma holds at \(P\)}: \(a(P)=A(P)\), \(c(P)=C(P)\), \(g(P)=G(P)\). So
+\[
+F_7(P)=F_7\bigl(A(P),\,C(P),\,G(P),\,d(P),\,f(P),\,u(P),\,v(P),\,s^e\bigr).
+\]
+\item \(\Phi\) is \(F_7(A,C,G,d,f,u,v,t)\), and \(F_7\) is a polynomial in its letters. Since \(\hat\varphi\) is a ring map, applying it to \(\Phi\) is the same as applying it to each entry:
+\[
+\hat\varphi(\Phi)=F_7\bigl(A(P),\,C(P),\,G(P),\,d(P),\,f(P),\,u(P),\,v(P),\,s^e\bigr).
+\]
+\item By 2 and 3, \(\Phi(P)=F_7(P)\), which is zero by 1.
+\end{enumerate}
+\par\smallskip
+\textbf{Now} \(P\) satisfies one equation, \(\Phi=0\), in \(d,f,u,v\) and \(t\) only. \textbf{Next:} use that \(P\) is singular.
+\end{frame}
+
+\iffalse % replaced 3 Dec by the two frames below (the derivatives and every step are now in V)
+\begin{frame}{What a singular point near the triangle would satisfy}
+\textbf{The hypothesis.} \(P\) is a singular point of the generic fibre, and \(P\leadsto Q\) in the triangle. As in the dummy example, at \(P\):
+\[
+\Phi=0,\qquad \Phi_d=\Phi_f=\Phi_u=\Phi_v=0 .
+\]
+\textbf{Step 1: \(d\) and \(f\) are small.} Since \(\Phi=df+t^2B+\cdots\),
+\[
+\Phi_d=f+t^2(\cdots)=0,\qquad \Phi_f=d+t^2(\cdots)=0 .
+\]
+So at \(P\) both \(d\) and \(f\) are divisible by \(t^2\).
+\par
+\textbf{Step 2: substitute.} Then \(df\) is divisible by \(t^4\), and \(B(d,f,u,v)=p(u,v)+t^2(\cdots)\). The equations \(\Phi=0\), \(\Phi_u=0\), \(\Phi_v=0\) become
+\[
+t^2p+t^3(\cdots)=0,\qquad t^2p_u+t^3(\cdots)=0,\qquad t^2p_v+t^3(\cdots)=0 .
+\]
+\textbf{Step 3: divide by \(t^2\) and specialize \(P\leadsto Q\).} The coordinates \((u,v)\) of \(Q\) satisfy
+\[
+\boxed{p(u,v)=0,\qquad p_u(u,v)=0,\qquad p_v(u,v)=0.}
+\]
+\src{The full proof makes these steps over a discrete valuation ring; here they are only sketched.}
+\end{frame}
+\fi
+
+\iffalse % replaced 3 Dec (second version): four numbered steps with the blocks N, W, r, w; Daniel asked for the spoken version
+\begin{frame}{What ``singular'' means for \(\Phi\)}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{Derivatives.} \(\Phi_d,\Phi_f,\Phi_u,\Phi_v\): derive each coefficient of the series \(\Phi\). They are again series in \(t\), so they have values at \(P\), for instance \(\Phi_d(P):=\hat\varphi(\Phi_d)\).
+\par\smallskip
+\textbf{Claim.} \(P\) is singular, so \quad\(\boxed{\Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0.}\)\quad \textbf{Proof:}
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \textbf{Jacobian criterion} (not proved here). Near \(P\) the generic fibre has dimension \(3\), with seven coordinates and four equations \(F_3,F_{12},F_9,F_7\). So \(P\) is singular exactly when the \(4\times7\) matrix \(J\) of their partial derivatives has rank less than \(4\) at \(P\).
+\item \textbf{Blocks.} Columns \(a,c,g\) and \(d,f,u,v\); rows \(F_3,F_{12},F_9\) and \(F_7\):
+\[
+J=\begin{pmatrix}N&W\\ r&w\end{pmatrix},\qquad N=\operatorname{diag}(v,\,uv,\,u)+t(\cdots).
+\]
+\(N(P)\) is invertible, because \(u(P),v(P)\) are units of \(V\). Subtracting from the last row a combination of the first three: \(\operatorname{rank}J(P)=3+\operatorname{rank}\) of the row \(w-rN^{-1}W\) at \(P\).
+\item \textbf{Chain rule.} \(\Phi=F_7(A,C,G,d,f,u,v,t)\) and \(F_i(A,C,G,d,f,u,v,t)=0\) for \(i=3,12,9\). Deriving both: \((\Phi_d,\Phi_f,\Phi_u,\Phi_v)=w-rN^{-1}W\), with \(a=A\), \(c=C\), \(g=G\).
+\item At \(P\) the letters \(a,c,g\) are \(A,C,G\). So \(\operatorname{rank}J(P)<4\) exactly when this row is zero at \(P\).
+\end{enumerate}
+\src{Jacobian criterion: Stacks Project, Tag 01V9, part (4). Dimension \(3\): not proved here.}
+\end{frame}
+\fi
+
+\iffalse % replaced 3 Dec (third version): one frame; Daniel asked for the Jacobian criterion on its own slide
+\begin{frame}{What ``singular'' means for \(\Phi\)}
+\small\abovedisplayskip=2pt\belowdisplayskip=2pt
+\textbf{Singular means the Jacobian drops rank.} Near \(P\) the generic fibre has dimension \(3\), with seven coordinates \(a,c,g,d,f,u,v\) and four equations \(F_3,F_{12},F_9,F_7\). So \(P\) is singular exactly when the \(4\times7\) matrix \(J\) of their partial derivatives has rank less than \(4\) at \(P\).
+\par\smallskip
+\textbf{Three equations and three variables cancel each other.} Take the rows \(F_3,F_{12},F_9\) and the columns \(a,c,g\) of \(J\). This \(3\times3\) block is
+\[
+N=\operatorname{diag}(v,\,uv,\,u)+t(\cdots),
+\]
+because \(F_3=v\,a+t(\cdots)\), \(F_{12}=uv\,c+t(\cdots)\), \(F_9=u\,g+t(\cdots)\). It is invertible at \(P\). So the rank of \(J\) at \(P\) is \(3\) plus the rank of what remains of the row of \(F_7\), after subtracting from it a combination of the other three rows.
+\par\smallskip
+\textbf{What remains: the derivatives of \(\Phi\).} \(\Phi\) is \(F_7\) with \(a,c,g\) replaced by \(A,C,G\). By the chain rule, what remains of the row of \(F_7\) is \((\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)\). So, since \(P\) is singular,
+\[
+\boxed{\Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0.}
+\]
+\textbf{As before, all of this can be evaluated in \(\C[[s]]\).} The derivatives of \(\Phi\) are series in \(t\), like \(\Phi\), so \(\Phi_d(P):=\hat\varphi(\Phi_d)\). And \(N(P)\) is invertible: its determinant is \(u(P)^2v(P)^2+s^e(\cdots)\), and \(u(P),v(P)\) are units of \(V\).
+\src{Jacobian criterion: Stacks Project, Tag 01V9, part (4). Not proved here; nor that the dimension is \(3\).}
+\end{frame}
+\fi
+
+\begin{frame}[label=jac]{The Jacobian criterion at \(P\)}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{The criterion.} Let \(X\) be given by equations \(f_1,\dots,f_m\) in \(n\) coordinates \(x_1,\dots,x_n\), over a field of characteristic \(0\), and let \(X\) have dimension \(d\) at a point \(P\). The Jacobian matrix is \(J=(\partial f_i/\partial x_j)\), with \(m\) rows and \(n\) columns. The number \(n-d\) is the codimension. Then
+\[
+\operatorname{rank}J(P)\le n-d\ \text{ always,}\qquad\text{and}\qquad P\text{ is singular}\iff\operatorname{rank}J(P)<n-d.
+\]
+So: singular means that the rank of the Jacobian is \emph{less} than the codimension.
+\par\smallskip
+\textbf{In our case.} \(X\) is the generic fibre, inside \(U'\). There are \(n=7\) coordinates \(a,c,g,d,f,u,v\), the dimension is \(d=3\), so the codimension is \(4\). The equations are \(F_3,F_{12},F_9,F_7\), so \(J\) has \(4\) rows and \(7\) columns.
+\[
+\boxed{P\text{ is singular}\iff\operatorname{rank}J(P)<4.}
+\]
+\textbf{A submatrix of rank \(3\).} Take the rows \(F_3,F_{12},F_9\) and the columns \(a,c,g\). Since \(F_3=v\,a+t(\cdots)\), \(F_{12}=uv\,c+t(\cdots)\), \(F_9=u\,g+t(\cdots)\), this \(3\times3\) block is
+\[
+N=\operatorname{diag}(v,\,uv,\,u)+t(\cdots).
+\]
+At \(P\) its determinant is \(u(P)^2v(P)^2+s^e(\cdots)\), and \(u(P),v(P)\) are units of \(V\): so \(N(P)\) is invertible, and \(\operatorname{rank}J(P)\ge3\). So \(P\) singular means: the rank is exactly \(3\).
+\src{Jacobian criterion: Stacks Project, Tag 01V9, part (4). Not proved here; nor that the dimension is \(3\).}
+\end{frame}
+
+\iffalse % replaced 3 Dec (fourth version): Daniel asked for the row reduction and the chain rule in full
+\begin{frame}{What ``singular'' means for \(\Phi\)}
+\textbf{Where we are.} \(P\) is singular, so \(\operatorname{rank}J(P)<4\). The block \(N(P)\) has rank \(3\), so \(\operatorname{rank}J(P)\ge3\). Together: \(\operatorname{rank}J(P)=3\).
+\par\medskip
+\textbf{Three equations and three variables cancel each other.} \(N(P)\) is invertible. So we can subtract from the row of \(F_7\) a combination of the rows of \(F_3,F_{12},F_9\), so that its entries in the columns \(a,c,g\) become zero. Four entries remain, in the columns \(d,f,u,v\). The rank of \(J(P)\) is \(3\) if they are all zero, and \(4\) if not.
+\par\medskip
+\textbf{What remains: the derivatives of \(\Phi\).} \(\Phi\) is \(F_7\) with \(a,c,g\) replaced by \(A,C,G\). By the chain rule, the four entries that remain are \(\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v\) at \(P\). So
+\[
+\boxed{\Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0.}
+\]
+\textbf{As before, all of this can be evaluated in \(\C[[s]]\).} The derivatives of \(\Phi\) are series in \(t\), like \(\Phi\), so they have values at \(P\): \(\Phi_d(P):=\hat\varphi(\Phi_d)\).
+\end{frame}
+\fi
+
+\begin{frame}[label=clear]{Use invertibility of \(N\) to clear the row of \(F_7\)}
+\small
+\textbf{The Jacobian at \(P\), in blocks.} Columns \(a,c,g\) first, then \(d,f,u,v\). Rows \(F_3,F_{12},F_9\) first, then \(F_7\):
+\[
+J(P)=\left(\begin{array}{c|c}N&W\\\hline z&w\end{array}\right),\qquad N\text{ is }3\times3,\quad W\text{ is }3\times4,\quad z\text{ has }3\text{ entries},\quad w\text{ has }4.
+\]
+All entries are in the field \(\kappa(P)=\C((s))\), and \(N\) is invertible (\hyperlink{jac}{last slide}).
+\begin{enumerate}
+\setlength{\itemsep}{6pt}
+\item \textbf{Find the combination.} We want \(\lambda=(\lambda_1,\lambda_2,\lambda_3)\) such that
+\[
+(\text{row }F_7)-\lambda_1(\text{row }F_3)-\lambda_2(\text{row }F_{12})-\lambda_3(\text{row }F_9)
+\]
+is zero in the columns \(a,c,g\). This says \(z=\lambda N\). Since \(N\) is invertible, there is exactly one solution: \(\lambda=zN^{-1}\).
+\item \textbf{Subtract.} The row of \(F_7\) becomes \((0\ \,0\ \,0\mid w')\), with \(w'=w-zN^{-1}W\): four entries, in the columns \(d,f,u,v\).
+\item \textbf{The rank does not change} when we subtract from a row a combination of other rows:
+\[
+\operatorname{rank}J(P)=\operatorname{rank}\left(\begin{array}{c|c}N&W\\\hline 0&w'\end{array}\right).
+\]
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Reading off the rank}
+\small\abovedisplayskip=4pt\belowdisplayskip=4pt
+We have
+\[
+\operatorname{rank}J(P)=\operatorname{rank}\left(\begin{array}{c|c}N&W\\\hline 0&w'\end{array}\right),\qquad w'=w-zN^{-1}W.
+\]
+\begin{itemize}
+\setlength{\itemsep}{6pt}
+\item The first three rows are independent, because \(N\) is invertible. So the rank is at least \(3\).
+\item Suppose the rank is \(3\). Then the last row is a combination of the first three, with coefficients \(\mu=(\mu_1,\mu_2,\mu_3)\). Look only at the columns \(a,c,g\). There the last row is \((0\ \,0\ \,0)\), and the first three rows are the rows of \(N\). So \((0\ \,0\ \,0)=\mu N\). Multiply by \(N^{-1}\) on the right: \(\mu=(0\ \,0\ \,0)\). So the last row is zero times the first three rows: it is zero, that is, \(w'=0\).
+\end{itemize}
+\[
+\boxed{\operatorname{rank}J(P)=3\ \text{ if }\ w'=0,\qquad \operatorname{rank}J(P)=4\ \text{ if }\ w'\ne0.}
+\]
+\textbf{Where we are.} \(P\) is singular, so \(\operatorname{rank}J(P)<4\) (\hyperlink{jac}{Jacobian criterion}). So
+\[
+\boxed{w'=w-zN^{-1}W=0\quad\text{at }P.}
+\]
+\textbf{Next slide:} \(w'\) is the row of the derivatives of \(\Phi\).
+\end{frame}
+
+\iffalse % replaced 3 Dec (fifth version): Daniel found the frame with the matrix D confusing
+\begin{frame}{What ``singular'' means for \(\Phi\)}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{Claim.} \quad\((\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)=w-zN^{-1}W\) \ at \(P\).
+\par\smallskip
+\textbf{Proof: the chain rule, twice.} Write \(\partial_x\) for the derivative in the letter \(x\). Let \(D\) be the \(3\times4\) matrix of the derivatives of \(A,C,G\) in \(d,f,u,v\).
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \(\Phi=F_7(A,C,G,d,f,u,v,t)\). Deriving in \(d\): \ \(\Phi_d=\partial_dF_7+\partial_aF_7\cdot A_d+\partial_cF_7\cdot C_d+\partial_gF_7\cdot G_d\). The same in \(f,u,v\). All four together: \ \((\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)=w+zD\).
+\item \(F_i(A,C,G,d,f,u,v,t)=0\) for \(i=3,12,9\): this is how \(A,C,G\) were constructed. Deriving these three identities in the same way: \ \(W+ND=0\), so \(D=-N^{-1}W\).
+\item Together: \((\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)=w-zN^{-1}W\). Here \(a,c,g\) are replaced by \(A,C,G\) in \(N,W,z,w\). At \(P\) this changes nothing, because \(a(P)=A(P)\), \(c(P)=C(P)\), \(g(P)=G(P)\).
+\end{enumerate}
+\textbf{Conclusion.} By the last slide this row is zero at \(P\):
+\[
+\boxed{\Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0.}
+\]
+\textbf{As before, all of this can be evaluated in \(\C[[s]]\).} The derivatives of \(\Phi\) are series in \(t\), like \(\Phi\), so they have values at \(P\): \(\Phi_d(P):=\hat\varphi(\Phi_d)\).
+\end{frame}
+\fi
+
+\begin{frame}[label=singPhi]{What ``singular'' means for \(\Phi\)}
+\textbf{Where we are.} \(P\) is singular, so \(w'=w-zN^{-1}W\) is zero at \(P\).
+\par\smallskip
+\textbf{Two things happened to \(F_7\).}
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \textbf{Its gradient.} The last row \((z\mid w)\) of \(J\) is the gradient of \(F_7\) in the seven coordinates. The Gaussian row reduction turned it into \((0\ \,0\ \,0\mid w')\).
+\item \textbf{The equation itself.} Replacing \(a,c,g\) by \(A,C,G\) turned \(F_7\) into \(\Phi\), which has only the four coordinates \(d,f,u,v\).
+\end{itemize}
+\textbf{They match.} \(w'\) is the gradient of \(\Phi\). This gradient is only formal: \(\Phi\) is a series in \(t\), and we derive each of its coefficients. The proof is the chain rule (next three slides):
+\[
+w'=(\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)\qquad\text{at }P.
+\]
+\textbf{So}, since \(w'=0\) at \(P\):
+\[
+\boxed{\Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0.}
+\]
+\textbf{As before, all of this can be evaluated in \(\C[[s]]\).} The formal derivatives of \(\Phi\) are again series in \(t\), so they have values at \(P\): \(\Phi_d(P):=\hat\varphi(\Phi_d)\).
+\end{frame}
+
+\iffalse % replaced 3 Dec (sixth version) by the three frames below, written from the explanation Daniel asked for
+\begin{frame}{Why the entry of \(d\) in \(w'\) is \(\Phi_d\)}
+\small\abovedisplayskip=4pt\belowdisplayskip=4pt
+\textbf{The blocks, in the column of \(d\).} Write \(\partial_x\) for the derivative in the letter \(x\).
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \(w_d=\partial_dF_7\): the entry of \(d\) in \(w\). \qquad \(z=(\partial_aF_7,\ \partial_cF_7,\ \partial_gF_7)\).
+\item \(W_d\): the column of \(d\) in \(W\), with entries \(\partial_dF_3,\ \partial_dF_{12},\ \partial_dF_9\). \quad \(N\): the derivatives of \(F_3,F_{12},F_9\) in \(a,c,g\).
+\end{itemize}
+The entry of \(d\) in \(w'=w-zN^{-1}W\) is \ \(w_d-zN^{-1}W_d\). Let \(\delta\) be the column \((A_d,C_d,G_d)\).
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item \textbf{Derive \(\Phi\) in \(d\).} \(\Phi=F_7(A,C,G,d,f,u,v,t)\), and \(d\) appears in two ways: directly, and inside \(A,C,G\). By the chain rule
+\[
+\Phi_d=\partial_dF_7+\partial_aF_7\cdot A_d+\partial_cF_7\cdot C_d+\partial_gF_7\cdot G_d\;=\;w_d+z\,\delta.
+\]
+\item \textbf{Find \(\delta\).} \(A,C,G\) were constructed so that \(F_i(A,C,G,d,f,u,v,t)=0\) for \(i=3,12,9\). Derive these three identities in \(d\), in the same way:
+\[
+W_d+N\delta=0,\qquad\text{so}\qquad\delta=-N^{-1}W_d.
+\]
+\item \textbf{Together.} \(\Phi_d=w_d-zN^{-1}W_d\): the entry of \(d\) in \(w'\).
+\end{enumerate}
+In 1 and 2, \(a,c,g\) are replaced by \(A,C,G\); at \(P\) this changes nothing, since \(a(P)=A(P)\), etc. The same for \(f,u,v\).
+\end{frame}
+\fi
+
+\begin{frame}{Deriving \(\Phi\) in \(d\)}
+\small
+\textbf{Start.} \(\Phi(d,f,u,v)=F_7(A,C,G,d,f,u,v)\), where \(A,C,G\) are themselves functions of \(d,f,u,v\). (\(t\) is there too, but it is a constant for these derivatives.)
+\par\medskip
+\textbf{The seven slots of \(F_7\):} \(a,c,g,d,f,u,v\). Its seven partial derivatives are the last row of \(J\):
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item in the slots \(a,c,g\): \quad \((\partial_aF_7,\ \partial_cF_7,\ \partial_gF_7)=z\);
+\item in the slots \(d,f,u,v\): \quad \((\partial_dF_7,\ \partial_fF_7,\ \partial_uF_7,\ \partial_vF_7)=w\).
+\end{itemize}
+\par\medskip
+\textbf{Derive \(\Phi\) in \(d\).} Write \(\Phi\) with everything shown:
+\[
+\Phi=F_7\bigl(A(\underline d,f,u,v),\ C(\underline d,f,u,v),\ G(\underline d,f,u,v),\ \underline d,\ f,\ u,\ v\bigr).
+\]
+The letter \(d\) appears four times: inside \(A\), inside \(C\), inside \(G\), and once by itself. The chain rule gives one term for each appearance:
+\[
+\boxed{\Phi_d=\underbrace{\partial_aF_7\cdot A_d}_{d\text{ inside }A}+\underbrace{\partial_cF_7\cdot C_d}_{d\text{ inside }C}+\underbrace{\partial_gF_7\cdot G_d}_{d\text{ inside }G}+\underbrace{\partial_dF_7}_{d\text{ by itself}}.}
+\]
+The first three terms are \(z\) times the column \((A_d,\,C_d,\,G_d)\). The last is the entry of \(d\) in \(w\).
+\end{frame}
+
+\begin{frame}{The gradient of \(\Phi\) is \(w+zD\)}
+\small
+\textbf{The same for \(f,u,v\).} The letter \(f\) also appears four times: inside \(A\), inside \(C\), inside \(G\), and once by itself. So
+\[
+\Phi_f=\underbrace{\partial_aF_7\cdot A_f+\partial_cF_7\cdot C_f+\partial_gF_7\cdot G_f}_{z\text{ times the column }(A_f,\,C_f,\,G_f)}+\underbrace{\partial_fF_7}_{\text{entry of }f\text{ in }w}.
+\]
+In the same way for \(u\) and \(v\). Each of the four derivatives of \(\Phi\) is
+\[
+z\text{ times a column}\quad+\quad\text{an entry of }w.
+\]
+\textbf{The matrix \(D\).} Put the four columns side by side, in a \(3\times4\) matrix:
+\[
+D=\begin{pmatrix}A_d&A_f&A_u&A_v\\C_d&C_f&C_u&C_v\\G_d&G_f&G_u&G_v\end{pmatrix}.
+\]
+\textbf{All four formulas together:}
+\[
+\boxed{\nabla\Phi=(\Phi_d,\ \Phi_f,\ \Phi_u,\ \Phi_v)=zD+w=w+zD.}
+\]
+\textbf{Next slide:} what \(D\) is.
+\end{frame}
+
+\begin{frame}{Finding \(D\): the gradient of \(\Phi\) is \(w'\)}
+\small
+\textbf{How \(A,C,G\) were built.} So that, for all \(d,f,u,v\),
+\[
+F_3\bigl(A(\underline d,f,u,v),\ C(\underline d,f,u,v),\ G(\underline d,f,u,v),\ \underline d,\ f,\ u,\ v\bigr)=0.
+\]
+Again \(d\) appears four times. Derive in \(d\), one term for each appearance:
+\[
+\underbrace{\partial_aF_3\cdot A_d+\partial_cF_3\cdot C_d+\partial_gF_3\cdot G_d}_{(\text{row of }F_3\text{ in }N)\text{ times the column }(A_d,\,C_d,\,G_d)}+\underbrace{\partial_dF_3}_{\text{entry of }F_3\text{ and }d\text{ in }W}=0.
+\]
+The same with \(F_{12}\) and \(F_9\). The three equations together:
+\[
+N\cdot(A_d,\,C_d,\,G_d)+(\text{column of }d\text{ in }W)=0.
+\]
+\textbf{The same for \(f,u,v\).} The four columns side by side: \(ND+W=0\). Since \(N\) is invertible,
+\[
+\boxed{D=-N^{-1}W.}
+\]
+\textbf{Put it in.}
+\[
+\boxed{\nabla\Phi=w+zD=w-zN^{-1}W=w'.}
+\]
+% Removed 3 Dec 2026 at Daniel's request:
+% So the correction \(-zN^{-1}W\) says: \(F_7\) also changes through \(a,c,g\), and \(a,c,g\) change in the way that keeps \(F_3=F_{12}=F_9=0\).
+% \par\smallskip
+% Here \(a,c,g\) are replaced by \(A,C,G\) everywhere. At \(P\) this changes nothing: \(a(P)=A(P)\), \(c(P)=C(P)\), \(g(P)=G(P)\).
+\end{frame}
+
+\begin{frame}[label=shape]{The first terms of \(\Phi\)}
+\(\Phi\) is \(\ F_7=df+t\,(10\,acd+10\,cfg)+t^2K_7+t^3(\cdots)\ \) with \(a=A\), \(c=C\), \(g=G\).
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item By construction \(A=A_1t+A_2t^2+\cdots\) has no term without \(t\), so \(A=t\,(A_1+A_2t+\cdots)\). The same for \(C,G\).
+\item \(df\) stays as it is.
+\item Each term of \(10\,acd+10\,cfg\) contains two of \(a,c,g\). So \(t\,(10\,ACd+10\,CfG)\) is divisible by \(t^3\).
+\item In \(K_7\), each monomial with \(a\), \(c\) or \(g\) gets a factor \(t\). The others stay: call their sum \(B(d,f,u,v)\). So \(t^2K_7\) becomes \(t^2B+t^3(\cdots)\).
+\end{itemize}
+\[
+\boxed{\Phi=df+t^2B(d,f,u,v)+t^3(\cdots).}
+\]
+There is no \(t\) term. Compare the dummy example \(xy-t^2\): the same shape.
+\par\medskip
+\textbf{The only value of \(B\) we will use.} \(B(0,0,u,v)=p(u,v)=-8u^2-20uv-8v^2-20u-20v-8\).
+\src{The polynomial \(p\) is taken from the paper, section ``The triangle \(beh\)''. Not re-derived here.}
+\end{frame}
+
+\begin{frame}{What a singular point near the triangle would satisfy}
+\small\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{Now we know} two things about \(P\), both in \(V=\C[[s]]\), where \(t=s^e\):
+\[
+\underbrace{\Phi(P)=0}_{\hyperlink{PhiP}{P\text{ is on the family}}}\qquad\text{and}\qquad\underbrace{\nabla\Phi(P)=0,\ \text{ that is, }\ \Phi_d(P)=\Phi_f(P)=\Phi_u(P)=\Phi_v(P)=0}_{\hyperlink{singPhi}{P\text{ is singular}}}.
+\]
+\textbf{And we know the shape of \(\Phi\)} (last slide)\textbf{:} \ \(\Phi=df+t^2B+t^3(\cdots)\). Below, every \((\cdots)\) is a series evaluated at \(P\): an element of \(V\).
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \textbf{\(d(P)\) and \(f(P)\) are divisible by \(t^2\).} \(\Phi_d=f+t^2(\cdots)\) and \(\Phi_f=d+t^2(\cdots)\). They are zero at \(P\), so \(f(P)=-t^2(\cdots)\) and \(d(P)=-t^2(\cdots)\).
+\item \textbf{\(B\) at \(P\).} \(B=p(u,v)+d\,(\cdots)+f\,(\cdots)\). By 1, \(B(P)=p\bigl(u(P),v(P)\bigr)+t^2(\cdots)\). In the same way \(B_u(P)=p_u\bigl(u(P),v(P)\bigr)+t^2(\cdots)\), and the same for \(B_v\).
+\item \textbf{Divide by \(t^2\).} In \(\Phi(P)=0\) the term \(d(P)f(P)\) is divisible by \(t^4\), so \(t^2B(P)=t^3(\cdots)\). Also \(\Phi_u=t^2B_u+t^3(\cdots)\), and the same for \(v\). Dividing by \(t^2\), and using 2:
+\[
+p\bigl(u(P),v(P)\bigr)=t\,(\cdots),\qquad p_u\bigl(u(P),v(P)\bigr)=t\,(\cdots),\qquad p_v\bigl(u(P),v(P)\bigr)=t\,(\cdots).
+\]
+\item \textbf{Set \(s=0\).} Then \(t=s^e\) becomes \(0\), and \(u(P),v(P)\) become the coordinates \(u,v\) of \(Q\) (\hyperlink{inV}{\(Q\) is \(P\) at \(s=0\)}). So the coordinates of \(Q\) satisfy
+\[
+\boxed{p(u,v)=0,\qquad p_u(u,v)=0,\qquad p_v(u,v)=0.}
+\]
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{No singular point near the triangle}
+\textbf{Where we are.} A singular point \(P\leadsto Q\) would give a common zero \((u,v)\) of \(p,\ p_u,\ p_v\), where
+\[
+p=-8u^2-20uv-8v^2-20u-20v-8 .
+\]
+\textbf{There is none.} The derivatives are
+\[
+p_u=-16u-20v-20,\qquad p_v=-20u-16v-20 .
+\]
+\(p_u=p_v=0\) forces \(u=v=-\tfrac59\). There
+\[
+p\bigl(-\tfrac59,-\tfrac59\bigr)=\tfrac{28}9\ne0 .
+\]
+\textbf{The same in one line.}
+\[
+\boxed{p-\tfrac12\bigl(u+\tfrac59\bigr)p_u-\tfrac12\bigl(v+\tfrac59\bigr)p_v=\tfrac{28}{9}.}
+\]
+\textbf{Conclusion.} No singular point of the generic fibre specializes to the triangle \(beh\).
+\end{frame}
+
+\begin{frame}{The other cases}
+The same scheme applies to every face of \(\mathcal M\).
+\begin{itemize}
+\setlength{\itemsep}{12pt}
+\item \textbf{Edges.} The edge \(be\) has two ranges of valuations and an exceptional cancellation: \(H_7=10acd+10cfg\).
+\item \textbf{Other triangles and edges.} Tables and short calculations.
+\item \textbf{Vertices.} Three orbits: \(a\), \(b\), \(d\). The family is \(G\)-equivariant, so \(G\) acts on \(\mathcal X\), and \(\pi\colon\mathcal X\to B\) is \(G\)-equivariant, with \(G\) acting trivially on \(B\): each \(\gamma\) sends every fibre to itself. So one vertex in each orbit is enough.
+\end{itemize}
+\end{frame}
+
+\partslide{6}{Algebraization}{The formal family over \(\C[[t]]\) is replaced by a family over an algebraic curve.}
+
+\begin{frame}{From a formal family to a family over a curve}
+\textbf{Input.} A flat family over \(\C[[t]]\): special fibre \(X\), smooth generic fibre (\hyperlink{part3}{Parts 3} to \hyperlink{part5}{5}).
+\par
+\textbf{Output.} A curve \(C\ni0\) and a flat family in \(\Pj^7\times C\): fibre \(X\) over \(0\), smooth fibres elsewhere.
+\begin{columns}[c]
+\begin{column}{0.63\textwidth}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \emph{Hilbert scheme \(\mathcal H\).} Its points: the subschemes of \(\Pj^7\) with the Hilbert polynomial of \(X\). One of them is \(x=X\).
+\item \emph{The formal family is an arc} \(\operatorname{Spec}\C[[t]]\to\mathcal H\): closed point to \(x\), generic point to a point \(\eta\).
+\item \emph{Smooth subschemes form an open set} of \(\mathcal H\). It contains \(\eta\) and not \(x\).
+\item \emph{\(W\): the closure of \(\eta\).} A variety through \(x\); most of its points are smooth subschemes.
+\item \emph{Choose a curve} in \(W\) through \(x\), not inside the bad set.
+\end{enumerate}
+\end{column}
+\begin{column}{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.7]
+\draw[thick] plot[smooth cycle,tension=0.8] coordinates {(-2,-1.6) (2,-1.9) (2.3,1.5) (-1.8,1.9)};
+\fill[gray!35] plot[smooth cycle,tension=0.8] coordinates {(-1.9,-1.5) (0.3,-1.6) (-0.3,-0.2) (-1.75,0.3)};
+\node at (-1.1,-1.0) {\small bad};
+\fill (-0.3,-0.2) circle (2pt) node[below right=-1pt]{\(x\)};
+\draw[dashed,thick] (-0.3,-0.2) .. controls (0.2,0.5) and (0.6,0.4) .. (0.9,1.0);
+\node at (1.25,1.15) {\small arc};
+\draw[thick] (-0.3,-0.2) .. controls (0.6,-0.1) and (1.2,-0.5) .. (1.9,-0.3);
+\node at (1.75,-0.65) {\small \(C\)};
+\node at (1.5,1.75) {\(\mathcal H\)};
+\end{tikzpicture}
+\par
+{\small Grey: not smooth. Dashed: the formal arc. Solid: the curve chosen.}
+\end{column}
+\end{columns}
+\src{The curve need not be the arc we started with; no convergence of the series is used.}
+\end{frame}
+
+\partslide{7}{Conclusion}{What we did, and what is open.}
+
+\begin{frame}{What we did}
+\textbf{Theorem (proposed).} \(\SR(\mathcal M)\) has a smoothing, whose smooth fibres are Calabi--Yau threefolds of degree \(20\) in \(\Pj^7\).
+\par\medskip
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\textbf{Step}&\textbf{Idea}&\textbf{In this talk}\\ \hline
+1. A formal family&an obstruction fixed by \(G\) is zero&argument shown; the computation of \(T^2\) not shown\\
+2. Its generic fibre is smooth&a singular point would specialize to a face; there the family is \(df+t^2p+\cdots\)&the triangle \(beh\); the other faces not shown\\
+3. Algebraization&a curve in the Hilbert scheme&sketched\\
+4. Calabi--Yau&semicontinuity and Riemann--Roch&not shown: \cite[Theorem 0.2.1]{Fausk}
+\end{tabular}}
+\par\medskip
+\textbf{Around it.} \(\mathcal M\) is one of \(39\) spheres with \(8\) vertices; the known Calabi--Yau threefolds in \(\Pj^7\) are eleven families. Which family the smoothing of \(\mathcal M\) belongs to is not known.
+\src{\textbf{Status.} The proof was assembled with AI help and checked by an AI audit. I am verifying it by hand; this is not finished.}
+\end{frame}
+
+\begin{frame}{Open questions}
+\begin{itemize}
+\setlength{\itemsep}{12pt}
+\item Is the smoothing the Gulliksen--Negård threefold? A comparison with a del Pezzo construction suggested by Grzegorz is unresolved.
+\item Hodge numbers, fundamental group.
+\item Other non-polytopal spheres.
+\item Human verification of the proof.
+\end{itemize}
+\par\bigskip
+\textbf{Questions for you.}
+\begin{enumerate}
+\item Which step would you check first?
+\item Is there a conceptual reason why this complex smooths?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+\printbibliography[heading=none]
+\end{frame}
+
+% Backup since 2 Dec: it was Part 3, then Part 7; Daniel does not present this proof. The frame Motivation went to Part 1.
+\backupslide{backupcy}{Why the smooth fibre is Calabi--Yau}{Not part of the talk. A smoothing of the scheme of a triangulated \(3\)-sphere is a Calabi--Yau threefold \cite[Theorem 0.2.1]{Fausk}: the scheme of a sphere has a trivial dualizing sheaf, and this passes to a smoothing.}
+
+\begin{frame}{A smoothing of a sphere is Calabi--Yau}
+\textbf{Setting.} A triangulated \(3\)-sphere \(\Delta\) with \(n\) vertices. Its ring \(R=\C[x_1,\dots,x_n]/I_\Delta\) and its scheme \(X=\Proj R\subset\Pj^{n-1}\): one \(\Pj^3\) for each tetrahedron, glued as the tetrahedra are. A smoothing: a flat projective family over a curve, with fibre \(X\) over \(0\) and smooth fibres \(Y\) nearby.
+\par\medskip
+\textbf{Statement.} \(K_Y\simeq\cO_Y\) and \(H^1(\cO_Y)=H^2(\cO_Y)=0\): \(Y\) is a Calabi--Yau threefold.
+\par\medskip
+\textbf{What replaces \(K\) on \(X\).} \(X\) is singular, so it has no bundle of \(3\)-forms. It has a dualizing sheaf \(\omega_X\): the sheaf that takes the place of \(K\) in Serre duality. On a smooth variety, \(\omega=K\).
+\par\medskip
+\textbf{The proof has two halves.}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \emph{On \(X\): combinatorics.} \(\omega_X\simeq\cO_X\). The reason: \(\Delta\) is a sphere.
+\item \emph{From \(X\) to \(Y\): deformation theory.} A trivial \(\omega_X\), together with \(H^1(X,\cO_X)=0\), passes to the nearby fibres.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{The links of a sphere are spheres}
+\textbf{Link.} For a face \(\sigma\) of \(\Delta\): \(\ \operatorname{lk}\sigma=\{\tau\in\Delta:\ \tau\cap\sigma=\varnothing,\ \tau\cup\sigma\in\Delta\}\).
+\par\smallskip
+\textbf{In a triangulated \(3\)-sphere.} The link of a vertex is a \(2\)-sphere. Of an edge: a circle. Of a triangle: two points. Of the empty face: \(\Delta\) itself. Always a sphere, of dimension \(3-|\sigma|\).
+\par\smallskip
+\textbf{Reisner, Stanley.} If every link has the homology of a sphere of its dimension, then \(R\) is Gorenstein and \(\ \boxed{\omega_R\simeq R}\ \) as graded modules, with no shift.
+\par\smallskip
+\textbf{Where the sphere enters (idea, not proof).} Take a monomial whose variables are the vertices of a face \(\sigma\). The piece of \(\omega_R\) in its degree is the top homology of the link, \(\widetilde H_{3-|\sigma|}(\operatorname{lk}\sigma;\C)\). For a sphere this is \(\C\): the same as the piece of \(R\). The isomorphism sends \(1\) to the fundamental class \([\Delta]\).
+\par\smallskip
+\textbf{Consequence.} \(\omega_X\simeq\cO_X\).
+\src{\cite{Reisner}; \cite[Chapter II]{Stanley}; \cite[Chapter 5]{BH}. \textcolor{red}{Exact statements not checked in these books; the formula for the pieces of \(\omega_R\) is from memory.}}
+\end{frame}
+
+\begin{frame}{From \(X\) to the smooth fibre}
+\textbf{What we know about \(X\).} \(\omega_X\simeq\cO_X\), and \(H^i(X,\cO_X)\) is the cohomology of the sphere: \(\C,\ 0,\ 0,\ \C\).
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \emph{A line bundle on the family.} Being Gorenstein is an open condition. So, near \(0\), the relative dualizing sheaf of the family is a line bundle \(\omega\). It restricts to \(\omega_X\) on \(X\) and to \(K_Y\) on \(Y\).
+\item \emph{A section that extends.} \(\omega_X\simeq\cO_X\) has a section \(s_0\) with no zeros. Because \(H^1(X,\omega_X)=0\), it extends to a section \(s\) of \(\omega\) near \(0\) (cohomology and base change).
+\item \emph{No zeros nearby.} The zeros of \(s\) form a closed set that does not meet \(X\). The family is proper, so the fibres meeting this set lie over a closed set of the curve, without \(0\). On the other fibres \(s\) has no zeros: \(K_Y\simeq\cO_Y\).
+\item \emph{Semicontinuity.} \(h^i(\cO_Y)\le h^i(\cO_X)=0\) for \(i=1,2\).
+\end{enumerate}
+\textbf{Result.} \(Y\) is Calabi--Yau. The same argument for a \(2\)-sphere gives a K3 surface.
+\src{\textcolor{red}{Steps 1 and 2 and the cohomology of \(\cO_X\) are standard, but I have not checked a source for them.}}
+\end{frame}
+
+\begin{frame}{The degree of \(X\) is the number of tetrahedra}
+\textbf{The smallest example.} The triangle with vertices \(x,y,z\), without its inside. Its scheme is \(xyz=0\) in \(\Pj^2\): three lines, one for each edge. A cubic curve: degree \(3\).
+\par\bigskip
+\textbf{In general.} \(X\) is made of one \(\Pj^3\) for each tetrahedron. Each \(\Pj^3\) has degree \(1\), and the degrees add up.
+\par\bigskip
+\textbf{For \(\mathcal M\).} \(20\) tetrahedra, so degree \(20\). A smoothing has the same degree as \(X\).
+\src{Not used in the proof of the main theorem.}
+\end{frame}
+
+%% Frames taken out of v2 (kept, not shown).
+\iffalse
+% Taken out 26 Nov: the proof of the degree count, replaced by one simple slide in Part 3.
+\begin{frame}{\(X\) is a union of copies of \(\Pj^3\), one for each tetrahedron}
+\textbf{The pieces.} For a tetrahedron \(F\) of \(\Delta\), let \(\Pj^3_F\subset\Pj^{n-1}\) be the subspace where the coordinates \(x_i\) with \(i\notin F\) are zero. Then \(X=\bigcup_F\Pj^3_F\).
+\par\medskip
+\textbf{Example.} In \(\mathcal M\) take \(F=abcd\). The vertices not in \(F\) are \(e,f,g,h\).
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Each of \(e=0\), \(f=0\), \(g=0\), \(h=0\) is a hyperplane of \(\Pj^7\).
+\item The points on all four hyperplanes form \(\Pj^3_{abcd}\). It is a \(\Pj^3\), with coordinates \(a,b,c,d\).
+\item It lies in \(X\). None of the sixteen triples is inside \(abcd\). So each of the sixteen cubics has a factor \(e\), \(f\), \(g\) or \(h\), and is zero there.
+\end{itemize}
+\par\medskip
+\textbf{Why, in general.} Take a point and let \(S\) be the set of its nonzero coordinates. A monomial \(x_N\) is nonzero at the point exactly when \(N\subset S\). So the point is in \(X\) exactly when \(S\) contains no non-face, that is, when \(S\) is a face. Every face of a sphere lies in a tetrahedron \(F\), and \(S\subset F\) says that the point is in \(\Pj^3_F\).
+\par\medskip
+\textbf{No multiplicities.} The generators \(x_N\) have no squares, so \(I_\Delta\) is radical.
+\end{frame}
+
+\begin{frame}{The degree of \(X\) is the number of tetrahedra: proof}
+\textbf{Counting points.} The degree of \(X\) is the number of points where a general linear subspace \(L\) of codimension \(3\) meets \(X\).
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \(L\) meets each \(\Pj^3_F\) in one point.
+\item Two different \(\Pj^3_F\) meet in a linear subspace of dimension at most \(2\), and \(L\) misses it. So these points are different.
+\end{itemize}
+One point for each tetrahedron. For \(\mathcal M\): degree \(20\).
+\par\medskip
+\textbf{The smooth fibre.} The degree is the same for all fibres of a flat family: \(\deg Y=\deg X\).
+\end{frame}
+
+% Old Part 3 slides on the canonical bundle (forms with poles; the count on a smooth fibre). Replaced 25 Nov 2026.
+\begin{frame}{Forms on a line}
+\textbf{Two charts.} \(\Pj^1=\C\cup\{\infty\}\), with coordinate \(x\) on \(\C\) and \(w=1/x\) near \(\infty\).
+\par\medskip
+\textbf{The form \(dx\).} On \(\C\) it has no zeros and no poles. Near \(\infty\): \(x=1/w\), so \(dx=-\dfrac{dw}{w^{2}}\). A pole of order \(2\) at \(\infty\).
+\par\medskip
+\textbf{Any form with no pole on \(\C\).} It is \(p(x)\,dx\) with \(p\) a polynomial. At \(\infty\) it is \(-p(1/w)\,w^{-2}\,dw\), and \(p(1/w)\) has a pole or is constant, so the pole at \(\infty\) has order at least \(2\) unless \(p=0\).
+\par\medskip
+\textbf{Result.} \(\Pj^1\) has no nonzero form without poles. Every nonzero form has \(\ge 2\) poles, counted with order.
+\par\medskip
+\textbf{The best one.} \(\dfrac{dx}{x}\): simple pole at \(0\), and at \(\infty\) it is \(\dfrac{-dw/w^{2}}{1/w}=-\dfrac{dw}{w}\), a simple pole. No zeros. Residues \(+1\) at \(0\) and \(-1\) at \(\infty\).
+\end{frame}
+
+\begin{frame}{Three lines in the plane}
+\textbf{What we want.} The canonical bundle is trivial when there is a volume form with no zeros and no poles.
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=1.0,line join=round]
+\coordinate (A) at (90:1.5); \coordinate (B) at (210:1.5); \coordinate (C) at (330:1.5);
+\foreach \a/\b in {A/B,B/C,C/A}
+  \draw[thick,shorten <=-0.7cm,shorten >=-0.7cm] (\a)--(\b);
+\foreach \p in {A,B,C} \fill (\p) circle (2pt);
+\node at ($(A)!0.2!(B)+(-0.28,0.1)$) {\small\(+\)};
+\node at ($(A)!0.8!(B)+(-0.28,0.1)$) {\small\(-\)};
+\node at ($(B)!0.2!(C)+(0,-0.28)$) {\small\(+\)};
+\node at ($(B)!0.8!(C)+(0,-0.28)$) {\small\(-\)};
+\node at ($(C)!0.2!(A)+(0.28,0.1)$) {\small\(+\)};
+\node at ($(C)!0.8!(A)+(0.28,0.1)$) {\small\(-\)};
+\end{tikzpicture}
+\par\smallskip
+{\small The triangle: three lines in \(\Pj^2\), \(xyz=0\). The signs are the residues.}
+\end{column}
+\begin{column}{0.62\textwidth}
+\textbf{One line.} The best form on \(\Pj^1\) is \(\dfrac{dx}{x}\): no zeros, and two simple poles, at \(0\) and at \(\infty\), with residues \(+1\) and \(-1\).
+\par\smallskip
+\textbf{Where the poles are.} Exactly at the two points where the line meets its neighbours.
+\par\smallskip
+\textbf{Gluing.} At each corner two lines meet, one with residue \(+1\) and the other with \(-1\). The two poles cancel: the form passes through the corner.
+\par\smallskip
+\textbf{Result.} The three lines together carry a form with no zeros and no poles. Their smoothing is a smooth cubic curve, and it has one too: \(K\) is trivial.
+\end{column}
+\end{columns}
+\src{\textcolor{red}{The rule that opposite residues glue is standard (the dualizing sheaf of a nodal curve); I did not check a source.}}
+\end{frame}
+
+\begin{frame}{The same for a \(3\)-sphere}
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.9,line join=round]
+\coordinate (b) at (-0.6,-1.7);
+\coordinate (h) at (-0.2,1.7);
+\coordinate (e) at (1.1,0.2);
+\coordinate (d) at (-2.3,0.1);
+\coordinate (f) at (2.6,-0.1);
+\fill[gray!35] (b)--(e)--(h)--cycle;
+\draw (d)--(b) (d)--(h) (d)--(e);
+\draw (f)--(b) (f)--(h) (f)--(e);
+\draw[very thick] (b)--(e)--(h)--cycle;
+\foreach \p in {b,h,e,d,f} \fill (\p) circle (1.6pt);
+\end{tikzpicture}
+\par\smallskip
+{\small Two tetrahedra and their common triangle: two \(\Pj^3\)'s meeting along a plane.}
+\end{column}
+\begin{column}{0.62\textwidth}
+\textbf{One \(\Pj^3\).} Every \(3\)-form has poles. The best one is
+\[
+\frac{dx}{x}\wedge\frac{dy}{y}\wedge\frac{dz}{z}:
+\]
+no zeros, and simple poles along \(4\) planes. This is what \(K_{\Pj^3}=-4\) planes means.
+\par\smallskip
+\textbf{Where the poles are.} Exactly on the \(4\) faces of the tetrahedron: the planes where this \(\Pj^3\) meets its neighbours.
+\par\smallskip
+\textbf{Gluing.} In a sphere every triangle is in exactly two tetrahedra. So every pole is matched by the opposite pole next door, and none is left over.
+\par\smallskip
+\textbf{Result.} The glued space carries a volume form with no zeros and no poles. A smoothing inherits it.
+\end{column}
+\end{columns}
+\src{This is the picture, not the proof: the proof is on the next two slides. \textcolor{red}{That the signs can be chosen consistently uses that the sphere is orientable; standard, source not checked.}}
+\end{frame}
+
+\begin{frame}{Two facts about the glued space}
+\textbf{Notation.} A triangulated \(3\)-sphere with \(n\) vertices, \(e\) edges, \(T\) tetrahedra. Its scheme \(X\subset\Pj^{n-1}\).
+\par
+\textbf{Fact 1: cohomology.} \(H^i(X,\cO_X)\) is the cohomology of the sphere:
+\[
+\boxed{H^0=\C,\qquad H^1=0,\qquad H^2=0,\qquad H^3=\C.}
+\]
+\textbf{Fact 2: Hilbert polynomial.} There is no \(m^2\) term and no constant term:
+\[
+\boxed{\chi(\cO_X(m))=\frac T6\,m^3+\Bigl(e-\frac{7T}6\Bigr)m.}
+\]
+\textbf{Why Fact 2.} Count the monomials of degree \(m\) by the face they live on:
+\[
+n+e\,(m-1)+2T\tbinom{m-1}2+T\tbinom{m-1}3 .
+\]
+A sphere has \(2T\) triangles, and \(n-e+2T-T=0\). Expand.
+\par
+\textbf{For \(\mathcal M\).} \(n=8\), \(e=28\), \(T=20\): \(\ \chi(\cO_X(m))=\tfrac{10}3m^3+\tfrac{14}3m\).
+\src{Fact 2 in general: computed for this talk. \textcolor{red}{Fact 1 in general is standard, but I did not check a source.}}
+\end{frame}
+
+\begin{frame}{Why a smooth fibre is Calabi--Yau}
+The proof does not glue forms. It counts, on a smooth fibre \(Y\) close to \(X\). \(H\): a hyperplane.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \emph{Semicontinuity.} By Fact 1, \(H^1(\cO_Y)=H^2(\cO_Y)=0\) and \(Y\) is connected.
+\item \emph{Flatness.} \(Y\) has the Hilbert polynomial of \(X\). So \(\chi(\cO_Y)=0\), and \(h^3(\cO_Y)=1\).
+\item \emph{Serre duality.} \(h^0(K_Y)=h^3(\cO_Y)=1\): there is a nonzero section \(s\) of \(K_Y\).
+\item \emph{Riemann--Roch.} The \(m^2\) coefficient of \(\chi(\cO_Y(m))\) is \(-\tfrac14K_Y\cdot H^2\). By Fact 2 it is \(0\).
+\item \emph{No zeros.} If \(s\) had zeros, they would form a surface \(D\) with \(D\cdot H^2>0\). But \(D\cdot H^2=K_Y\cdot H^2=0\). So \(s\) has no zeros: \(K_Y\simeq\cO_Y\).
+\end{enumerate}
+\textbf{Result.} The \(m^3\) and \(m\) coefficients are \(\tfrac16H^3\) and \(\tfrac1{12}c_2\cdot H\). So
+\[\setlength{\fboxsep}{2pt}
+\boxed{K_Y\simeq\cO_Y,\qquad H^1(\cO_Y)=H^2(\cO_Y)=0,\qquad H^3=T,\qquad c_2\cdot H=12e-14T.}
+\]
+\textbf{Examples.} \(5\)-cell: \(5\) and \(50\), the quintic. \(16\)-cell: \(16\) and \(64\), four quadrics. \(\mathcal M\): \(20\) and \(56\).
+\src{The formulas in \(e\), \(T\) and the two checks: computed for this talk.}
+\end{frame}
+
+\begin{frame}{The same statement in lower dimensions}
+\begin{columns}[t]
+\begin{column}{0.31\textwidth}\centering
+\begin{tikzpicture}[scale=0.55,line join=round]
+\coordinate (A) at (90:1.2); \coordinate (B) at (210:1.2); \coordinate (C) at (330:1.2);
+\draw[thick] (A)--(B)--(C)--cycle;
+\foreach \p/\pos/\n in {A/above/x,B/left/y,C/right/z} \fill (\p) circle (1.6pt) node[\pos]{\(\n\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{Triangle}\\ (a circle).\\ Three lines in \(\Pj^2\):\\ \(xyz=0\).\\ A limit of smooth cubic curves.
+\end{column}
+\begin{column}{0.31\textwidth}\centering
+\begin{tikzpicture}[scale=0.55,line join=round]
+\coordinate (A) at (0,1.3); \coordinate (B) at (-1.3,-0.6); \coordinate (C) at (0.3,-1.0); \coordinate (D) at (1.3,-0.3);
+\draw[dashed] (B)--(D);
+\draw[thick] (A)--(B)--(C)--(D)--cycle (A)--(C);
+\foreach \p/\pos/\n in {A/above/x,B/left/y,C/below/z,D/right/w} \fill (\p) circle (1.6pt) node[\pos]{\(\n\)};
+\end{tikzpicture}
+\par\smallskip
+\textbf{Tetrahedron}\\ (a \(2\)-sphere).\\ Four planes in \(\Pj^3\):\\ \(xyzw=0\).\\ A limit of smooth quartics: K3 surfaces.
+\end{column}
+\begin{column}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=0.55,line join=round]
+\foreach \i in {0,...,4} \coordinate (p\i) at ({90+72*\i}:1.3);
+\draw[thick] (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+\draw (p0)--(p2)--(p4)--(p1)--(p3)--cycle;
+\foreach \i in {0,...,4} \fill (p\i) circle (1.6pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{\(5\)-cell}\\ (a \(3\)-sphere).\\ Five \(\Pj^3\)'s in \(\Pj^4\):\\ \(x_0x_1x_2x_3x_4=0\).\\ A limit of smooth quintic threefolds.
+\end{column}
+\end{columns}
+\par\smallskip
+\textbf{The rule.} One coordinate for each vertex. One equation for each set of vertices that is not a face: the product of its coordinates.
+\par
+\textbf{Why \(\mathcal M\) is harder.} Above there is one equation, and \(xyzw+t\,q\), with \(q\) a general quartic, is a smoothing. For \(\mathcal M\) there are sixteen equations, to be deformed together.
+\end{frame}
+
+\begin{frame}{Provisional: the six missing edges, drawn}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}\centering
+\begin{tikzpicture}[scale=0.8,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw[red,dashed,thick] (a)--(f) (a) to[bend left=28] (g) (a)--(h) (d)--(f) (d)--(g) (e)--(g);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p/\pos in {g/above,f/below left,h/below right,c/above right,e/below left,d/right,a/below}
+  \fill (\p) circle (1.8pt) node[\pos]{\(\p\)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Dashed.} The \(6\) edges not touching \(b\):\\ \(af,\ ag,\ ah,\ df,\ dg,\ eg\).
+\par\medskip
+They are inside the ball. Drawn flat, they cross the other edges.
+\par\medskip
+Now every pair of the \(7\) points is joined: \(15+6=21\).
+\par\medskip
+The \(10\) missing tetrahedra are made of these lines. For example, \(afgh\) is the big triangle \(fgh\) with \(a\) inside: it covers the whole picture.
+\par\medskip
+The lines do not show which \(10\) of the \(35\) quadruples are the tetrahedra. For that: the 3D model.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why the link of \(b\) is a \(2\)-sphere}
+A sphere drawn flat: remove one face, flatten the rest. The removed face becomes the outside region. It is like stereographic projection from a point inside that face.
+\par\medskip
+\begin{columns}[c]
+\begin{column}{0.3\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (A) at (0,3.3); \coordinate (B) at (-3.7,-2.3); \coordinate (C) at (3.7,-2.3); \coordinate (O) at (0,-0.4);
+\draw (A)--(B)--(C)--cycle (O)--(A) (O)--(B) (O)--(C);
+\foreach \p in {A,B,C,O} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Tetrahedron.}\\ 3 triangles drawn\\ + the outside \(=4\).
+\end{column}
+\begin{column}{0.3\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (A) at (0,3.3); \coordinate (B) at (-3.7,-2.3); \coordinate (C) at (3.7,-2.3);
+\coordinate (a) at (0,-1.5); \coordinate (b) at (1.2,0.5); \coordinate (c) at (-1.2,0.5);
+\draw (A)--(B)--(C)--cycle (a)--(b)--(c)--cycle;
+\draw (A)--(b) (A)--(c) (B)--(c) (B)--(a) (C)--(a) (C)--(b);
+\foreach \p in {A,B,C,a,b,c} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Octahedron.}\\ 7 triangles drawn\\ + the outside \(=8\).
+\end{column}
+\begin{column}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.42,line join=round]
+\coordinate (g) at (0,3.3);
+\coordinate (f) at (-3.7,-2.3);
+\coordinate (h) at (3.7,-2.3);
+\coordinate (c) at (0,1.3);
+\coordinate (e) at (-1.3,-1.2);
+\coordinate (d) at (0.9,-0.9);
+\coordinate (a) at (-0.13,-0.27);
+\draw (f)--(g)--(h)--cycle;
+\draw (c)--(f) (c)--(g) (c)--(h) (c)--(e) (c)--(d) (c)--(a);
+\draw (e)--(f) (d)--(h) (d)--(e) (a)--(d) (a)--(e) (e)--(h);
+\foreach \p in {g,f,h,c,e,d,a} \fill (\p) circle (2pt);
+\end{tikzpicture}
+\par\smallskip
+\textbf{Link of \(b\).}\\ 9 triangles drawn\\ + the outside \(fgh\) \(=10\).
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}{The link of \(b\): what it shows and what it misses}
+\begin{columns}[c]
+\begin{column}{0.62\textwidth}\centering
+\linkofb{1.05}
+\end{column}
+\begin{column}{0.36\textwidth}
+\textbf{It shows.} An edge \(xy\): the triangle \(bxy\). A triangle \(xyz\): the tetrahedron \(bxyz\).
+\par\bigskip
+\textbf{It misses} what does not touch \(b\):
+\begin{itemize}
+\setlength{\itemsep}{4pt}
+\item \(10\) of the \(20\) tetrahedra;
+\item \(6\) of the \(28\) edges:\\ \(af,\ ag,\ ah,\ df,\ dg,\ eg\);
+\item \(15\) of the \(40\) triangles.
+\end{itemize}
+\par\bigskip
+The picture is the surface of a ball. The missing tetrahedra fill the inside.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\(2\)-spheres seen from a vertex}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\textbf{The model.} Left: the sphere with the vertex \(v\) removed, drawn flat. Right: the solid, to turn by hand.
+\par\medskip
+\textbf{Regular.} Tetrahedron, cube, octahedron, dodecahedron, icosahedron.
+\par\medskip
+\textbf{Other \(2\)-spheres.} Double pyramids with \(5\) and \(7\) vertices. The link of \(b\) in \(\mathcal M\). The links of \(7\) and of \(1\) in Barnette's sphere.
+\par\medskip
+\textbf{Seen from.} Any vertex: use the arrows.
+\end{column}
+\begin{column}{0.42\textwidth}\centering
+\linkofb{0.5}
+\par
+{\small One of them: the link of \(b\) in \(\mathcal M\).}
+\end{column}
+\end{columns}
+\src{In the live version this slide is the model itself, with all its buttons.}
+\end{frame}
+
+\begin{frame}{\(3\)-spheres seen from a vertex}
+\textbf{The model.} A \(3\)-sphere with the vertex \(v\) removed, drawn in space. The link of \(v\) is a surface. The cells that do not touch \(v\) fill its inside. The cells at \(v\) are outside.
+\par\medskip
+\textbf{Regular.} \(5\)-cell, \(16\)-cell, \(600\)-cell, tesseract, \(24\)-cell, \(120\)-cell.
+\par\medskip
+\textbf{Other \(3\)-spheres.} Double pyramids with \(6\) and \(7\) vertices. Cyclic polytopes with \(7\) and \(8\) vertices. \(\mathcal M\). Barnette's sphere.
+\par\medskip
+\textbf{Seen from.} Any vertex: use the arrows. The tetrahedra can be shown one by one.
+\src{In the live version this slide is the model itself, with all its buttons.}
+\end{frame}
+\begin{frame}{Why the glued space looks like a Calabi--Yau threefold}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\textbf{The space.} \(X\): one \(\Pj^3\) for each tetrahedron of a triangulated \(3\)-sphere, glued as the tetrahedra are.
+\par\medskip
+\textbf{Canonical class.} On \(\Pj^3\), \(K=-4\) planes. Each \(\Pj^3\) is glued to its neighbours along exactly \(4\) planes: the \(4\) faces of its tetrahedron. The two cancel.
+\par\medskip
+\textbf{One dimension down.} One \(\Pj^2\) for each triangle of a \(2\)-sphere. On \(\Pj^2\), \(K=-3\) lines, and a triangle has \(3\) sides. The tetrahedron gives \(xyzw=0\), which deforms to smooth quartics: K3 surfaces.
+\par\medskip
+\textbf{This is not a proof.} \(X\) is not smooth. The proof is on the next two slides: it looks at a smooth fibre \(Y\) near \(X\).
+\end{column}
+\begin{column}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=1.15,line join=round]
+\coordinate (A) at (0,1.3); \coordinate (B) at (-1.3,-0.6); \coordinate (C) at (0.3,-1.0); \coordinate (D) at (1.3,-0.3);
+\fill[gray!30] (A)--(B)--(C)--cycle;
+\fill[gray!15] (A)--(C)--(D)--cycle;
+\draw[dashed] (B)--(D);
+\draw[thick] (A)--(B)--(C)--(D)--cycle (A)--(C);
+\foreach \p in {A,B,C,D} \fill (\p) circle (1.6pt);
+\end{tikzpicture}
+\par\smallskip
+{\small One tetrahedron: a \(\Pj^3\). Its \(4\) faces: the \(4\) planes where it meets its neighbours.}
+\end{column}
+\end{columns}
+\end{frame}
+\fi
+
+\begin{frame}{\(T^2\) is a sum of \(27\) lines}
+\textbf{\(G\) acts on \(T^2\)}, because it permutes the variables. So \(T^2\) is a representation of \(G\). Does it contain the trivial representation?
+\par
+\textbf{The lines.} \(T^2\) is a direct sum of \(27\) lines. Each line has a label, a fraction of monomials. \(G\) permutes the lines: there are nine orbits, of three lines each. One label from each orbit:
+\[
+\frac{a^2}{cg},\ \ \frac{a^2}{df},\ \ \frac{a^3}{def},\ \ \frac{b^2}{df},\ \ \frac{b^2}{eh},\ \ \frac{b^3}{ceh},\ \ \frac{ae}{bh},\ \ \frac{ae}{cg},\ \ \frac{ae}{df}.
+\]
+\textbf{One line.} Take \(a^2/(cg)\). In the link of \(a\), the vertices \(c\) and \(g\) single out two regions: one around \(b\) and \(de\), one around \(ef\) and \(h\). The line is
+\[
+\C^2/\,\C\,(1,1),
+\]
+with one coordinate for each region.
+\par
+\textbf{The other lines} are the same: two regions, in the link of a vertex or of an edge.
+\src{The lines and the regions: \cite{AC}, Proposition 11 and Theorem 13. \textcolor{red}{Not re-checked for this slide.}}
+\end{frame}
+
+\begin{frame}{Each line of \(T^2\) is flipped}
+\textbf{One line.} \(\sigma=(b\ h)(c\ g)(d\ f)\) fixes the label \(a^2/(cg)\), and exchanges its two regions. So on the line \(\C^2/\,\C\,(1,1)\) it acts by \(\sigma(u,v)=(v,u)\). But
+\[
+(u,v)+(v,u)=(u+v)\,(1,1)=0\quad\text{in }\C^2/\,\C\,(1,1).
+\]
+So \(\sigma\) acts on this line by \(-1\).
+\par
+\textbf{Every line.} Each of the \(27\) lines is fixed by one of \(\sigma\), \(\tau\), \(\tau\sigma\tau\), which exchanges its two regions, and so acts on it by \(-1\).
+\par
+\textbf{No invariants.} Let \(v\in T^2\) be invariant, and let \(v_L\) be its component on a line \(L\). The element that fixes \(L\) gives \(v_L=-v_L\), so \(v_L=0\). Hence
+\[
+\boxed{(T^2)^G=0.}
+\]
+\textbf{In representations.} Each orbit of three lines is \(\text{sign}\oplus\text{standard}\). So
+\(T^2\simeq(\text{sign})^{9}\oplus(\text{standard})^{9}\): the trivial representation does not appear.
+\src{\textcolor{red}{Not re-checked for this slide. ``In representations'' is deduced here from the table of the lines.}}
+\end{frame}
+
+\begin{frame}{The three representations of \(S_3\)}
+\textbf{A representation of \(G\):} a vector space \(V\) on which each element of \(G\) acts linearly.
+\begin{center}
+\begin{tabular}{lcl}
+name&dimension&how \(G\simeq S_3\) acts\\\hline
+trivial&\(1\)&every element acts by \(1\)\\
+sign&\(1\)&\(\sigma\), \(\tau\), \(\tau\sigma\tau\) act by \(-1\); the others by \(1\)\\
+standard&\(2\)&the six symmetries of a triangle in the plane
+\end{tabular}
+\end{center}
+\textbf{Fact.} Every representation of \(S_3\) on a finite-dimensional complex vector space is a direct sum of copies of these three:
+\[
+V\simeq(\text{trivial})^{a}\oplus(\text{sign})^{b}\oplus(\text{standard})^{c}.
+\]
+\textbf{Invariant vectors:} the \(v\) with \(\gamma v=v\) for every \(\gamma\). They form \(V^G\), which is the part \((\text{trivial})^{a}\). In the sign and in the standard representation, the only invariant vector is \(0\).
+\par
+\textbf{Averaging.} \(v\mapsto\frac16\sum_{\gamma\in G}\gamma v\) is the projection of \(V\) onto \(V^G\).
+\src{\cite{FH}, Section 1.3.}
+\end{frame}
+
+\begin{frame}{Two ways to list Calabi--Yau threefolds in \(\Pj^7\)}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,box/.style={draw,rounded corners=2pt,align=center,inner sep=5pt,font=\small}]
+\node[box] (s) at (0,0) {\(39\) triangulated \(3\)-spheres\\ with \(8\) vertices\\ \(14\) to \(20\) tetrahedra};
+\node[box] (f) at (9.6,0) {\(11\) families of smooth\\ Calabi--Yau threefolds in \(\Pj^7\)\\ degrees \(14\) to \(20\)};
+\draw[->] (s)--node[above]{\small smoothing} node[below]{\small which sphere goes where?} (f);
+\end{tikzpicture}
+\end{center}
+\textbf{From the right: bilinkage.} Coughlan, Gołębiowski, G.~Kapustka and M.~Kapustka \cite{CGKK} list eleven families, several of them built by bilinkage from simpler threefolds. Published.
+\par\medskip
+\textbf{From the left: spheres.} Each sphere with \(8\) vertices gives a glued space in \(\Pj^7\), of degree its number of tetrahedra. If it smooths, the result is a Calabi--Yau threefold in \(\Pj^7\) (last slides). A draft of Gołębiowski studies these smoothings. Unpublished.
+\par\medskip
+\textbf{Where \(\mathcal M\) is.} \(20\) tetrahedra, so degree \(20\): the degree of the last of the eleven families.
+\src{\textcolor{red}{Bilinkage is not explained in this talk. To decide: whether the unpublished draft is shown.}}
+\end{frame}
+
+\begin{frame}{The eleven Calabi--Yau threefolds in \(\Pj^7\) of \cite{CGKK}}
+{\centering\footnotesize
+\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccll}
+row & degree & \(h^{1,1}\) & \(h^{1,2}\) & description in their Table 1 & candidate spheres\\ \hline
+1 & \(14\) & \(2\) & \(86\) & divisor of bidegree \((2,4)\) in \(\Pj^1\times\Pj^3\) & 2, 3\\
+2 & \(15\) & \(1\) & \(76\) & \(G(2,5)\,\cap\) cubic \(\cap\,\Pj^7\) & 4, 5, 6, 13\\
+3 & \(16\) & \(1\) & \(65\) & four quadrics & 8, 9, 10, 14--17, \textbf{34}\\
+4 & \(17\) & \(1\) & \(55\) & bilinked on \(Y_{2,2,2}\) to \(\Pj^3\) & 11, 12, 18--22, 26\\
+5 & \(17\) & \(2\) & \(58\) & \(2\times2\) minors of a \(3\times3\) matrix, rows of degrees \(1,1,2\) & 11, 12, 18--21\\
+6 & \(17\) & \(2\) & \(54\) & rolling factors, codimension \(2\) in a cubic scroll & 11, 12, 18--21\\
+7 & \(18\) & \(1\) & \(46\) & bilinked on \(Y_{2,2,3}\) to \(F_1\) & 23--25, 27, 28\\
+8 & \(18\) & \(1\) & \(45\) & bilinked on \(Y_{2,2,3}\) to \(F_2\) & 23--25, 27, 28\\
+9 & \(19\) & \(2\) & \(37\) & bilinked on a special \(\mathrm{Pf}_{13}\) to \(F_1\) & 30--33, Barnette\\
+10 & \(19\) & \(2\) & \(36\) & bilinked on a special \(\mathrm{Pf}_{13}\) to \(F_2\) & 30--33, Barnette\\
+11 & \(20\) & \(2\) & \(34\) & \(3\times3\) minors of a \(4\times4\) matrix of linear forms & 35, 36, 37, \(\boldsymbol{\mathcal M}\)
+\end{tabular}\par}
+{\footnotesize\textbf{Notation.} \(Y_{a,b,c}\): complete intersection of those degrees. \(F_1\): a divisor of bidegree \((1,1)\) in \(\Pj^2\times\Pj^2\). \(F_2=\Pj^1\times\Pj^1\times\Pj^1\). \(\mathrm{Pf}_{13}\): codimension \(3\), degree \(13\), Pfaffians of a \(5\times5\) skew matrix with one row of quadrics.
+\par
+\textbf{Last column.} Spheres whose smoothing, if there is one, can have equations of that row's shape (next slides). \textbf{Bold:} known to smooth; 34 is the \(16\)-cell.\par}
+\src{Table 1 and \S3 of \cite{CGKK}, \textcolor{red}{read in the arXiv HTML of v1, not in the PDF; ``degree \(13\)'' is my reading of \(\mathrm{Pf}_{13}\).}}
+\end{frame}
+
+\begin{frame}{Is the list of eleven complete?}
+\small
+\textbf{The objects.} Smooth Calabi--Yau threefolds in \(\Pj^7\) whose coordinate ring is Gorenstein. Smoothings of spheres are of this kind.
+\par
+\textbf{Open.} \cite{CGKK} ask whether their eleven rows are all (Problem 3.1).
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \emph{Degrees \(14\) to \(17\).} They announce that the list is complete, with the proof in a paper in preparation. \textcolor{red}{I have not found that paper.}
+\item \emph{Shape of the equations.} \cite{SSY}: a smooth threefold of this kind has one of \(8\) Betti tables. The eleven rows realize all \(8\): rows 5 and 6 share one, as do rows 7 and 8, and rows 9 and 10. The shapes are classified; the families of a given shape are not.
+\item \emph{Degree \(19\).} \cite{QQ} construct two families, not identified with rows 9 and 10.
+\item \emph{Degree \(20\).} Nothing proved beyond row 11. \cite{QQ} also find threefolds with nodes that do not smooth.
+\end{itemize}
+\textbf{For the dictionary.} A sphere could smooth into a family that is not on the list; its equations would still have one of the \(8\) shapes.
+\src{From my reading notes of 6 November 2026. \textcolor{red}{Not re-read for this slide.}}
+\end{frame}
+
+\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(14\) to \(16\) tetrahedra}
+{\centering\small
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+spheres & tetrahedra & \(f\)-vector & Betti numbers & possible rows\\ \hline
+\textcolor{red}{1} & \textcolor{red}{\(14\)} & \textcolor{red}{\((8,23,30,14)\)} & \textcolor{red}{\((1,11,23,18,5)\)} & \textcolor{red}{?}\\
+2, 3 & \(14\) & \((8,22,28,14)\) & \((1,9,16,9,1)\) & 1\\
+4, 5, 6 & \(15\) & \((8,23,30,15)\) & \((1,9,16,9,1)\) & 2\\
+\textcolor{red}{7} & \textcolor{red}{\(15\)} & \textcolor{red}{\((8,24,32,15)\)} & \textcolor{red}{\((1,9,19,16,5)\)} & \textcolor{red}{?}\\
+13 & \(15\) & \((8,23,30,15)\) & \((1,6,10,6,1)\) & 2\\
+8, 9, 10, 14, 15 & \(16\) & \((8,24,32,16)\) & \((1,9,16,9,1)\) & 3 (draft)\\
+16 & \(16\) & \((8,24,32,16)\) & \((1,7,12,7,1)\) & 3 (draft)\\
+17 & \(16\) & \((8,24,32,16)\) & \((1,6,10,6,1)\) & 3 (draft)\\
+34 (the \(16\)-cell) & \(16\) & \((8,24,32,16)\) & \((1,4,6,4,1)\) & \textbf{3, proved}\\
+\end{tabular}\par}\smallskip
+{\footnotesize \textbf{Spheres.} Numbers of \cite{GS}. \textbf{Betti numbers.} Ranks in the free resolution. \textbf{Possible rows.} If the sphere smooths, the smoothing has equations of that row's shape: Betti numbers can only drop in a flat family, and \cite{SSY} list the shapes. \textbf{(draft).} The draft says it smooths to row 3; no proof. \textcolor{red}{13: I expect a smoothing, not checked. Red rows: not spheres; the draft's ideals are wrong.}\par}
+\src{Ideals: appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. Betti tables: Macaulay2, 25 Nov 2026. Shapes: \cite{SSY}, \textcolor{red}{read in the arXiv HTML.}}
+\end{frame}
+
+\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(17\) to \(20\) tetrahedra}
+{\centering\small
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+spheres & tetrahedra & \(f\)-vector & Betti numbers & possible rows\\ \hline
+11, 12 & \(17\) & \((8,25,34,17)\) & \((1,11,20,11,1)\) & 4, 5, 6\\
+18, 19, 20, 21 & \(17\) & \((8,25,34,17)\) & \((1,9,16,9,1)\) & 4, 5, 6\\
+22 & \(17\) & \((8,25,34,17)\) & \((1,8,14,8,1)\) & 4 only\\
+26 & \(17\) & \((8,25,34,17)\) & \((1,7,12,7,1)\) & 4 only\\
+23, 24, 25 & \(18\) & \((8,26,36,18)\) & \((1,11,20,11,1)\) & 7, 8\\
+27, 28 & \(18\) & \((8,26,36,18)\) & \((1,10,18,10,1)\) & 7, 8\\
+\textcolor{red}{29} & \textcolor{red}{\(18\)} & \textcolor{red}{\((8,?,?,19)\)} & \textcolor{red}{\((1,14,28,20,5)\)} & \textcolor{red}{?}\\
+30, 31, 32, 33, Barnette & \(19\) & \((8,27,38,19)\) & \((1,13,24,13,1)\) & 9, 10\\
+35, 36, 37 & \(20\) & \((8,28,40,20)\) & \((1,16,30,16,1)\) & 11\\
+\(\mathcal M\) & \(20\) & \((8,28,40,20)\) & \((1,16,30,16,1)\) & \textbf{11, smooths: this talk}\\
+\end{tabular}\par}\smallskip
+{\footnotesize \textbf{4 only.} Rows 5 and 6 need \(9\) equations; these spheres have fewer. \textbf{Not decided this way.} Row 7 or 8, and row 9 or 10: each pair has the same shape. \textbf{Shape is not family,} unless the list of eleven is complete. \textbf{Barnette's sphere} is not in the draft. \textcolor{red}{Red row: as on the previous slide.}\par}
+\src{Ideals: appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. Betti tables: Macaulay2, 25 Nov 2026. Shapes: \cite{SSY}, \textcolor{red}{read in the arXiv HTML.}}
+\end{frame}
+
+\begin{frame}{An example: three lines}
+\begin{columns}[c]
+\begin{column}{0.62\textwidth}
+\textbf{The example.} A path with four vertices. Its scheme: three lines in \(\Pj^3\), in a chain.
+\par
+\textbf{Its ideal.} \(I=(m_1,m_2,m_3)\) in \(S=\C[x_0,\dots,x_3]\), the pairs that are not edges: \(\ m_1=x_0x_2,\ m_2=x_0x_3,\ m_3=x_1x_3\).
+\end{column}
+\begin{column}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\coordinate (x0) at (0,0);\coordinate (x1) at (1.6,0.7);\coordinate (x2) at (3.2,-0.1);\coordinate (x3) at (4.8,0.8);
+\draw[thick] (x0)--(x1)--(x2)--(x3);
+\foreach \p/\pos/\l in {x0/below/x_0,x1/above/x_1,x2/below/x_2,x3/above/x_3} \fill (\p) circle (2pt) node[\pos]{\(\l\)};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\par
+\textbf{The minimal resolution.}
+\[
+0\longrightarrow S(-3)^{2}\longrightarrow S(-2)^{3}\xrightarrow{\ (m_1,m_2,m_3)\ }S\longrightarrow S/I\longrightarrow0
+\]
+\textbf{A relation} is an element \((r_1,r_2,r_3)\) of the kernel of \(S(-2)^3\to S\). For example
+\[
+\underbrace{x_3}_{r_1}\,m_1\ +\ \underbrace{(-x_2)}_{r_2}\,m_2\ +\ \underbrace{0}_{r_3}\cdot m_3\ =\ 0.
+\]
+\textbf{The other relation.} \(r=(0,\,x_1,\,-x_0)\). The two generate all relations.
+\end{frame}
+
+\begin{frame}{The criterion in the example}
+\textbf{The relation.}
+\[
+\underbrace{x_3}_{r_1}\,m_1\ +\ \underbrace{(-x_2)}_{r_2}\,m_2\ +\ \underbrace{0}_{r_3}\cdot m_3\ =\ 0.
+\]
+\textbf{A choice.} \(H=(x_1^2,\,0,\,0)\): only \(m_1\) changes, to \(m_1+t\,x_1^2\). With the same \(r_i\) we do not get \(0\):
+\[
+x_3\,(m_1+t\,x_1^2)\ +\ (-x_2)\,m_2\ +\ 0\cdot m_3\ =\ t\,x_1^2x_3\ =\ t\,x_1\cdot m_3.
+\]
+\textbf{The deformed relation.} What is left is a multiple of \(m_3\). Move it to the left side:
+\[
+\underbrace{x_3}_{r_1+t\,r_1'}\,(m_1+t\,x_1^2)\ +\ \underbrace{(-x_2)}_{r_2+t\,r_2'}\,m_2\ +\ \underbrace{(0-t\,x_1)}_{r_3+t\,r_3'}\,m_3\ =\ 0.
+\]
+So \(r'=(0,\,0,\,-x_1)\): the criterion holds for this relation.
+\par
+\textbf{The other relation} has no \(m_1\): it still holds, with \(r'=0\). So the deformation is flat. It leads to the twisted cubic.
+\end{frame}
+
+\begin{frame}{Why the average is an extension}
+\small
+\textbf{What is obvious.} Each \(\gamma\cdot D_{n+1}\) has equations \(F_i+t^{n+1}(\text{new terms})\). The average still reduces to \(D_n\), and it is \(G\)-equivariant, because \(G\) permutes the six.
+\par
+\textbf{What is hidden.} An extension is a \emph{flat} deformation, not just sixteen equations. So the claim is: an average of flat ones is flat. A sum of two is not.
+\par
+\textbf{Why averages work.} Flatness of \(F_i+t^{n+1}A_i\) is a linear condition on the new terms \(A_i\), with a constant term. For each relation \(r\) among the \(m_i\) it reads
+\[
+\boxed{c(r)+\sum_i r_iA_i\in I,}
+\]
+where \(c(r)\) is the residue that \(D_n\) leaves on that relation. It does not depend on \(A\).
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item If \(A\) and \(B\) satisfy it, so does \(\frac12(A+B)\): \(c(r)\) appears once, as it should.
+\item \(A+B\) does not: \(c(r)\) would appear twice.
+\end{itemize}
+\textbf{Compare.} At first order the condition is \(\sum r_iH_i\in I\), with no constant term: there, sums are allowed. And \(o(D_n)=0\) says that the condition has a solution at all.
+\src{\textcolor{red}{The linear condition: derived for this slide, no source checked.}}
+\end{frame}
+
+\begin{frame}{All the simple maps}
+\small
+\textbf{The same question for every fraction.} We just saw that the simple map of \(ce/bf\) is flat. Each fraction \(p/q\) gives a simple map. Which of them are flat?
+\par
+\textbf{The count,} checking the pair relations in the same way:
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \(109\) fractions give a flat simple map with at least one nonzero correction;
+\item \(56\) of them are \(x_i/x_j\): the change of coordinates \(x_j\mapsto x_j+t\,x_i\). These change nothing;
+\item \(53\) remain. \(G\) permutes them, in ten orbits, of sizes \(6,6,6,6,6,6,6,6,3,2\).
+\end{itemize}
+\textbf{One fraction from each orbit.} The first is our example.
+\[
+\frac{ce}{bf},\ \ \frac{ce}{af},\ \ \frac{c^2e}{abf},\ \ \frac{ce^2}{abf},\ \ \frac{ce}{ab},\ \ \frac{df}{cg},\ \ \frac{d^2f}{acg},\ \ \frac{fh}{ab},\ \ \frac{ef}{ab},\ \ \frac{ac}{bf}.
+\]
+\textbf{Why this matters.} The \(53\) are a basis of \(T^1\). So, up to changes of coordinates, a \(G\)-equivariant first-order deformation is \(c_1R_1+\cdots+c_{10}R_{10}\), with \(R_k\) the sum over the \(k\)-th orbit. There is nothing else to choose: only the ten numbers \(c_k\).
+\src{The count: a script written for this slide. \textcolor{red}{That the \(53\) are a basis of \(T^1\): not re-checked.}}
+\end{frame}
+
+\begin{frame}{The \(56\): changes of coordinates}
+\textbf{The fraction \(d/a\).} Its simple map replaces \(a\) by \(d\) in the six cubics that contain \(a\):
+\[
+\begin{array}{llll}
+abf\mapsto bdf\in I,&\quad abg\mapsto bdg\in I,&\quad abh\mapsto bdh,\\[2pt]
+acg\mapsto cdg,&\quad ach\mapsto cdh,&\quad adh\mapsto d^2h.
+\end{array}
+\]
+So four cubics change: \(\ abh+t\,bdh,\quad acg+t\,cdg,\quad ach+t\,cdh,\quad adh+t\,d^2h\).
+\par
+\textbf{The same thing, by a substitution.} Put \(a+t\,d\) in place of \(a\) in all sixteen cubics, and remember \(t^2=0\):
+\[
+(a+t\,d)\,bh=abh+t\,bdh,\qquad(a+t\,d)\,dh=adh+t\,d^2h,\qquad\dots
+\]
+The cubics without \(a\) do not change. We get exactly the equations above (and \(abf+t\,bdf\), \(abg+t\,bdg\), which give the same ideal).
+\par
+\textbf{So nothing happened.} The new equations are the old ones in the coordinates \(a'=a+t\,d\). The scheme is \(\SR(\mathcal M)\), moved by a linear change of coordinates of \(\Pj^7\). Flat for free, and not a new deformation.
+\par
+\textbf{In general.} The fraction \(x_i/x_j\) is the substitution \(x_j\mapsto x_j+t\,x_i\). There are \(8\cdot7=56\) of them.
+\end{frame}
+
+\begin{frame}{Our first-order deformation is flat and \(G\)-equivariant}
+\textbf{Row by row.} Moving a row by \(G\) and adding gives a deformation that is flat and \(G\)-equivariant: this was shown two slides ago for the first row, and the argument for \(G\)-equivariance is the same for every row. Flat: each simple map passes the criterion, by dividing monomials. \textcolor{red}{We did this by hand only for the first row.}
+\par\medskip
+\textbf{Sums.} Both properties pass to sums and to multiples:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item the criterion asks that \(\sum r_iH_i\) be in \(I\), and \(I\) is closed under sums;
+\item if \(\delta\in G\) permutes the equations \(m_i+tH_i\) and the equations \(m_i+tH_i'\) in the same way as it permutes the \(m_i\), it permutes the equations \(m_i+t\,(H_i+H_i')\).
+\end{itemize}
+\textbf{So} \(m_i+tH_i\) is a \(G\)-equivariant first-order deformation: this is our \(D_1\). It extends to a flat \(G\)-equivariant family over \(\operatorname{Spec}\C[[t]]\).
+\par\medskip
+\textbf{Two of the sixteen, in full.}
+\[
+H_1=ace+2\,bce+3\,c^2e+4\,ce^2+5\,cef+8\,f^2h+9\,ef^2+10\,a^2c,\qquad H_7=10\,acd+10\,cfg.
+\]
+\src{Checked for this slide by a script: the \(H_i\) built from the table pass the criterion for all \(120\) pairs of cubics, and each element of \(G\) permutes the sixteen equations.}
+\end{frame}
+
+\begin{frame}{What is the map in a simple map?}
+It is a function between modules. Put \(S=\mathbb C[a,\ldots,h]\)
+and let \(I\) be the ideal generated by our sixteen cubics.
+The map we want is
+\[
+\varphi:I\longrightarrow S/I.
+\]
+Its input is a polynomial in \(I\). Its output is its correction,
+read modulo \(I\). For the example \(abf\mapsto abf+t\,ace\) we prescribe
+\[
+\varphi(abf)=ace\bmod I,\qquad
+\varphi(m_i)=0\quad\text{for every other generator}.
+\]
+We extend by \(S\)-linearity. For instance,
+\(\varphi(g\cdot abf)=g\cdot\varphi(abf)\).
+Since \(g\cdot abf=f\cdot abg\), these inputs must have the same
+output. They do: \(g\cdot ace=e\cdot acg\) is zero in \(S/I\).
+Checking all generator relations makes the function well defined.
+\end{frame}
+
+\begin{frame}{First-order deformations are maps \(I\to R\)}
+\textbf{Notation.} \(S=\C[a,\dots,h]\), \(I=I_{\mathcal M}=(m_1,\dots,m_{16})\), \(R=S/I\).
+\par
+\textbf{The minimal resolution of \(R\).}
+\[
+0\longrightarrow S(-8)\longrightarrow S(-5)^{16}\longrightarrow S(-4)^{30}\longrightarrow S(-3)^{16}\xrightarrow{\ (m_1,\dots,m_{16})\ }S\longrightarrow R\longrightarrow0
+\]
+\textbf{A relation} is an element of the kernel of the map \(S(-3)^{16}\to S\): a row \((r_1,\dots,r_{16})\) of polynomials with \(\sum r_im_i=0\).
+\par
+\textbf{What we saw.} The criterion: for every relation \(\sum r_im_i=0\) there are \(r_i'\) with \(\sum(r_i+t\,r_i')(m_i+tH_i)=0\). Since \(t^2=0\), the left side is \(t\,\bigl(\sum r_iH_i+\sum r_i'm_i\bigr)\). So the criterion says: the \emph{residue} \(\sum r_iH_i\) of each relation is in \(I\), that is, \(0\) in \(R\).
+\par
+\textbf{Said with a map.} This is the condition for the rule \(m_i\mapsto H_i\) (taken in \(R\)) to define an \(S\)-linear map \(I\to R\). So these \(H\) form the vector space \(\operatorname{Hom}_S(I,R)_0\) (the \(0\): cubics go to cubics).
+\end{frame}
+
+\begin{frame}{The space \(T^1\)}
+\textbf{The maps.} First-order deformations of the sixteen equations: \(\operatorname{Hom}_S(I,R)_0\) (last slide).
+\par\medskip
+\textbf{Some of them do nothing.} A change of coordinates \(x_j\mapsto x_j+t\,\ell_j\), with \(\ell_j\) linear forms, gives
+\[
+H_i=\sum_j\ell_j\,\frac{\partial m_i}{\partial x_j}.
+\]
+The scheme is the same, in other coordinates.
+\par\medskip
+\textbf{Definition.}
+\[
+\boxed{T^1=\frac{\operatorname{Hom}_S(I,R)_0}{\text{the maps that come from a change of coordinates}}}
+\]
+Its elements: first-order deformations of \(\SR(\mathcal M)\), up to change of coordinates.
+\end{frame}
+
+\begin{frame}{The space \(T^2\)}
+\textbf{Relations.} A relation is a row \(r=(r_1,\dots,r_{16})\) of polynomials with \(\sum r_im_i=0\). They form \(\mathrm{Rel}\).
+\par
+\textbf{Koszul relations.} \(m_j\cdot m_i-m_i\cdot m_j=0\): they exist for any list of polynomials. They generate \(K\subset\mathrm{Rel}\).
+\par
+\textbf{Residues.} An \(S\)-linear map \(\mathrm{Rel}/K\to R\): it assigns to each relation a residue in \(R\). A row of cubics \(h=(h_1,\dots,h_{16})\) gives such a map: \(r\mapsto\sum r_ih_i\).
+\par
+\textbf{Definition.}
+\[
+\boxed{T^2=\frac{\operatorname{Hom}_R(\mathrm{Rel}/K,\,R)_0}{\text{the maps that come from a row of cubics}}}
+\]
+\textbf{In words.} Residues of the relations, modulo those that a change of equations removes. \textbf{For \(\mathcal M\):} \(\dim T^2=27\).
+\src{Heap Project, chapter Deformations, section ``Cotangent obstructions and the Grünbaum quadrics'': the definition of \(T^2_{A,0}\), after Fausk and Hartshorne. \textcolor{red}{Not re-checked for this slide.}}
+\end{frame}
+
+\begin{frame}{The obstruction}
+\textbf{A deformation of order \(n\).} A deformation of \(\SR(\mathcal M)\) with \(B=\operatorname{Spec}\C[t]/(t^{n+1})\), given by equations \(F_i=m_i+tH_i+\cdots+t^nF_{i,n}\). Call it \(D_n\).
+\par
+\textbf{Wanted.} A \(D_{n+1}\) that extends it: one more term \(t^{n+1}F_{i,n+1}\) in each equation.
+\par
+\textbf{What can go wrong.} Each relation among the \(F_i\) holds when \(t^{n+1}=0\). When only \(t^{n+2}=0\), it leaves a residue: \(t^{n+1}\) times a polynomial. So \(D_n\) assigns a residue to each relation. New terms \(F_{i,n+1}\) change the residues by a row of cubics, as on the last slide.
+\par
+\textbf{The obstruction.} The residues of \(D_n\), modulo the rows of cubics, are one element \(o(D_n)\in T^2\).
+\par
+\textbf{Theorem.}
+\[
+\boxed{D_n\text{ extends to some }D_{n+1}\iff o(D_n)=0.}
+\]
+\textbf{We do not compute \(o(D_n)\):} we show that it lies in a subspace of \(T^2\) which is zero.
+\src{Heap Project, chapter Deformations: theorem ``Obstruction to a flat lift'' (Hartshorne, \emph{Lectures on Deformation Theory}, Theorem 10.1). Stacks Project, Tag 08SP. \textcolor{red}{Not re-checked for this slide.}}
+\end{frame}
+
+% Above: frames kept after the references, not part of the talk.
+\end{document}

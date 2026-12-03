@@ -85,7 +85,7 @@ body.notools aside { display:none; }   /* the toolbox can always be hidden: the 
       <p>The thick curve is the rim: the far edges of the faces that touch <i>v</i>. When all faces are triangles it is the link of <i>v</i>. The faces that do not touch <i>v</i> fill the inside of the rim. The faces that touch <i>v</i> are the outside: one region between each pair of neighbouring green rays, and the rays are the edges going to <i>v</i>, which is at infinity.</p>
       <p><b>Round.</b> Put the vertices on a round sphere and project stereographically from <i>v</i>. Edges are arcs of circles and the rays are literal.</p>
       <p><b>Straight.</b> Look at the polyhedron from a point just outside it, near <i>v</i>, and draw the far side. Edges are straight and the rim is a convex polygon. The rays are a convention here: they point away from the centre.</p>
-      <p>The other triangulations are not regular, so different vertices give different pictures: use the arrows. The last three are links of vertices in the two 3-spheres of the 4D tab that are not boundaries of convex polytopes: the link of <i>b</i> in <i>M</i>, and the links of 7 and of 1 in Barnette's sphere, with the names of the vertices. The link of 7 is an octahedron.</p>
+      <p>The other triangulations are not regular, so different vertices give different pictures: use the arrows. The last nine are links of vertices in the two 3-spheres of the 4D tab that are not boundaries of convex polytopes: the links of the seven vertices <i>a</i>, <i>b</i>, <i>c</i>, <i>d</i>, <i>e</i>, <i>f</i>, <i>g</i>, <i>h</i> in <i>M</i> (the vertex <i>b</i> is the one drawn on the slides), and the links of 7 and of 1 in Barnette's sphere, with the names of the vertices. The vertex missing from each link of <i>M</i> is the centre of the star. The link of 7 is an octahedron.</p>
     </details>
   </aside>
 </div>
@@ -111,6 +111,20 @@ const SOLIDS = {
   bip5:   { label:"7 vertices (double pyramid)", V:[[0,0,1],[0,0,-1],...ring(5,0)] },
   linkb:  { label:"link of b in M", names:"acdefgh",
             V:[[-0.7137,-0.5117,0.4783],[-0.6874,0.7235,-0.063],[0.0012,-0.3852,0.9228],[-0.1634,-0.8945,-0.4162],[0.425,-0.0937,-0.9003],[0.5755,0.6347,-0.5157],[0.8897,0.1145,0.4419]] },
+  linka:  { label:"link of a in M", names:"bcdefgh",
+            V:[[-0.3732,-0.2488,-0.8938],[-0.0313,-0.5235,-0.8515],[0.1884,0.413,-0.891],[-0.7786,-0.4051,0.4793],[0.8886,-0.4017,0.2215],[0.7933,0.5548,0.2508],[0.5062,-0.0582,0.8605]] },
+  linkc:  { label:"link of c in M", names:"abdefgh",
+            V:[[-0.2473,-0.6827,-0.6876],[0.5965,-0.7856,0.1642],[-0.7289,-0.5361,0.4257],[0.3849,-0.4856,-0.7849],[0.5566,0.2866,-0.7798],[0.2368,0.2296,0.944],[0.0236,-0.3192,0.9474]] },
+  linkd:  { label:"link of d in M", names:"abcefgh",
+            V:[[0.8432,-0.5311,-0.0831],[-0.0212,-0.3383,0.9408],[-0.6421,-0.3678,-0.6727],[0.2135,0.1606,0.9636],[0.224,-0.0551,-0.973],[0.0878,0.89,-0.4474],[-0.6828,0.3022,0.6652]] },
+  linke:  { label:"link of e in M", names:"abcdfgh",
+            V:[[-0.0029,-0.9185,0.3954],[0.4978,0.8215,-0.2781],[0.3978,0.3301,0.856],[-0.2368,-0.2028,-0.9502],[-0.1278,0.5972,0.7918],[-0.5797,-0.4844,-0.6552],[-0.7698,0.6377,0.0286]] },
+  linkf:  { label:"link of f in M", names:"abcdegh",
+            V:[[0.4441,0.4939,-0.7475],[-0.9843,-0.1761,-0.0138],[0.5614,-0.7041,0.4348],[0.8246,0.5184,0.2264],[-0.6486,-0.3834,-0.6576],[-0.361,0.8412,0.4025],[-0.8408,0.2547,-0.4777]] },
+  linkg:  { label:"link of g in M", names:"abcdefh",
+            V:[[-0.0564,0.1623,-0.9851],[-0.881,-0.3041,0.3625],[-0.853,0.4132,0.3189],[-0.3784,0.8964,-0.2307],[0.4217,0.4537,-0.7851],[-0.7923,-0.2065,-0.5741],[0.9464,-0.1713,-0.2737]] },
+  linkh:  { label:"link of h in M", names:"abcdefg",
+            V:[[0.4615,-0.8862,0.0403],[0.3543,0.6824,0.6394],[-0.4054,0.6821,0.6086],[-0.4563,0.8886,0.0461],[0.2744,0.4779,-0.8344],[0.9154,0.1517,0.373],[-0.4348,-0.5477,0.7149]] },
   barn7:  { label:"link of 7 in Barnette", names:"123456",      // an octahedron: 1-5, 2-6, 3-4 are the opposite pairs
             V:[[1,0,0],[0,1,0],[0,0,1],[0,0,-1],[-1,0,0],[0,-1,0]] },
   barn1:  { label:"link of 1 in Barnette", names:"2345678",
@@ -146,6 +160,7 @@ function build(name, vi) {
   let lmax = Infinity; for (const f of inside) if (f.n[2] > 1e-9) lmax = Math.min(lmax, f.h/f.n[2]);
   const lambda = lmax === Infinity ? 1.5 : 1 + 0.5*(lmax-1);
   // colours: inside faces in order; each face at v gets a colour different from its neighbours, unused inside when possible
+  // OWN = true gives each face at v its own colour (the version of 22 Nov); false draws them all pale green, as at first
   const NC = 10, share = (f,g) => f.v.filter(a => g.v.includes(a)).length >= 2;
   inside.forEach((f,i) => f.col = i % NC);
   const usedIn = new Set(inside.map(f => f.col)), all = Array.from({length:NC}, (_,c) => c), usedOut = new Set();
@@ -244,17 +259,20 @@ cv.addEventListener("pointercancel", () => drag = null);
 
 // "look from v": v is the north pole, so the identity puts v nearest to you, in the position of the picture on the left
 let anim = 0, wheelAngle = 0;
+const OWN = true;
+let nIn = Infinity, nOut = Infinity;       // how many faces inside and at v are drawn (the automatic animation adds them one by one)
 const setWheel = a => { wheelAngle = a; $("wheelG").setAttribute("transform", `rotate(${-a*180/Math.PI})`); };
-$("fromV").onclick = () => {
+function lookFromV(ms, done, clock) {
   const R0 = R3, c = Math.max(-1, Math.min(1, (R0[0][0]+R0[1][1]+R0[2][2]-1)/2)), th = Math.acos(c), sn = Math.sin(th), w0 = wheelAngle, id = ++anim;
-  if (sn < 1e-4) { R3 = [[1,0,0],[0,1,0],[0,0,1]]; setWheel(0); draw(); return; }
-  const ax = [R0[2][1]-R0[1][2], R0[0][2]-R0[2][0], R0[1][0]-R0[0][1]].map(x => x/(2*sn)), t0 = performance.now();
+  if (sn < 1e-4) { R3 = [[1,0,0],[0,1,0],[0,0,1]]; setWheel(0); draw(); if (done) done(); return; }
+  const ax = [R0[2][1]-R0[1][2], R0[0][2]-R0[2][0], R0[1][0]-R0[0][1]].map(x => x/(2*sn)), time = clock || (() => performance.now()), t0 = time();
   const rot = a => { const C = Math.cos(a), S = Math.sin(a), [x,y,z] = ax;      // rotation by a about ax
     return [[C+x*x*(1-C), x*y*(1-C)-z*S, x*z*(1-C)+y*S],[y*x*(1-C)+z*S, C+y*y*(1-C), y*z*(1-C)-x*S],[z*x*(1-C)-y*S, z*y*(1-C)+x*S, C+z*z*(1-C)]]; };
-  const step = now => { if (id !== anim) return; const u = Math.min(1, (now-t0)/700), e = 1-(1-u)*(1-u)*(1-u);
-    R3 = rot(th*(1-e)); setWheel(w0*(1-e)); draw(); if (u < 1) requestAnimationFrame(step); };
+  const step = () => { if (id !== anim) return; const u = Math.min(1, (time()-t0)/ms), e = 1-(1-u)*(1-u)*(1-u);
+    R3 = rot(th*(1-e)); setWheel(w0*(1-e)); draw(); if (u < 1) requestAnimationFrame(step); else if (done) done(); };
   requestAnimationFrame(step);
-};
+}
+$("fromV").onclick = () => lookFromV(700);
 // the steering wheel turns the solid about the line of sight
 const wheel = $("wheel"); let grip = null;
 const gripAngle = e => { const r = wheel.getBoundingClientRect(); return Math.atan2(r.top+r.height/2-e.clientY, e.clientX-r.left-r.width/2); };
@@ -269,20 +287,21 @@ function draw() {
   if (!W || !SC) return;
   const rays = $("eRay").checked, box = Math.min(W/2, H-70), cy = (H+30)/2, zoom = $("zoom").value/100;
   const fg = css("--fg"), red = css("--red"), green = css("--green"), COL = darkCols ? COL_D : COL_L;
-  const alpha = darkCols ? 0.7 : 0.45, want = { in:$("eIn").checked, rim:$("eRim").checked, ray:rays };
+  const alpha = darkCols ? 0.7 : 0.45, pale = darkCols ? 0.3 : 0.18, want = { in:$("eIn").checked, rim:$("eRim").checked, ray:rays };
   const style = { in:[red,1.4,[]], rim:[fg,2.6,[]], ray:[green,1.6,[6,4]] };
   ctx.clearRect(0,0,W,H); ctx.lineJoin = ctx.lineCap = "round";
 
   // left: the flat picture
-  const S = box / ((rays ? 3.4 : 2.4)*SC.R) * zoom;
+  const S = box / ((rays || window.AUTO ? 3.4 : 2.4)*SC.R) * zoom;
   const scr = p => [W/4 + p[0]*S, cy - p[1]*S];
   const path = pts => { ctx.beginPath(); pts.forEach((p,i) => { const q = scr(p); i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]); }); };
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,W/2,H); ctx.clip();
   if ($("fillOut").checked) { const o = scr([0,0]);
-    SC.outer.forEach(r => { const g = ctx.createRadialGradient(o[0],o[1],SC.R*S*0.9, o[0],o[1],1.55*SC.R*S);
-      g.addColorStop(0, COL[r.col]); g.addColorStop(1, COL[r.col] + "66");     // fades: the region goes on to v, at infinity
-      path(r.p); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1; }); }
-  if ($("fill").checked) SC.polys.forEach((poly,i) => { path(poly); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = COL[P.inside[i].col]; ctx.fill(); ctx.globalAlpha = 1; });
+    SC.outer.forEach((r,j) => { if (j >= nOut) return; const g = ctx.createRadialGradient(o[0],o[1],SC.R*S*0.9, o[0],o[1],1.55*SC.R*S);
+      const c = OWN ? COL[r.col] : green;
+      g.addColorStop(0, c); g.addColorStop(1, c + "66");     // fades: the region goes on to v, at infinity
+      path(r.p); ctx.closePath(); ctx.globalAlpha = OWN ? alpha : pale; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1; }); }
+  if ($("fill").checked) SC.polys.forEach((poly,i) => { if (i >= nIn) return; path(poly); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = COL[P.inside[i].col]; ctx.fill(); ctx.globalAlpha = 1; });
   for (const c of ["in","ray","rim"]) for (const l of SC.lines) { if (l.c !== c || !want[c]) continue;
     path(l.p); ctx.strokeStyle = style[c][0]; ctx.lineWidth = style[c][1]; ctx.setLineDash(style[c][2]); ctx.stroke(); ctx.setLineDash([]); }
   SC.pts.forEach((p,i) => { if (!p) return; const q = scr(p), onRim = P.rimV.has(i);
@@ -297,13 +316,14 @@ function draw() {
   const s3 = p => [3*W/4 + (R3[0][0]*p[0]+R3[0][1]*p[1]+R3[0][2]*p[2])*S3, cy - (R3[1][0]*p[0]+R3[1][1]*p[1]+R3[1][2]*p[2])*S3,
                    R3[2][0]*p[0]+R3[2][1]*p[1]+R3[2][2]*p[2]];
   const Q = P.V.map(s3), items = [];
-  P.faces.forEach(f => { const k = P.inside.indexOf(f), z = f.v.reduce((t,i) => t+Q[i][2],0)/f.v.length;
+  P.faces.forEach(f => { const k = P.inside.indexOf(f); if (k >= 0 ? k >= nIn : P.atV.indexOf(f) >= nOut) return; const z = f.v.reduce((t,i) => t+Q[i][2],0)/f.v.length;
     items.push([z, () => { ctx.beginPath(); f.v.forEach((i,m) => m ? ctx.lineTo(Q[i][0],Q[i][1]) : ctx.moveTo(Q[i][0],Q[i][1])); ctx.closePath();
       if (k >= 0) { if (!$("fill").checked) return; ctx.globalAlpha = alpha; ctx.fillStyle = COL[f.col]; }
-      else if ($("fillOut").checked) { ctx.globalAlpha = alpha; ctx.fillStyle = COL[f.col]; }
-      else { ctx.globalAlpha = darkCols ? 0.3 : 0.18; ctx.fillStyle = green; }
+      else if (!$("fillOut").checked) return;
+      else if (OWN) { ctx.globalAlpha = alpha; ctx.fillStyle = COL[f.col]; }
+      else { ctx.globalAlpha = pale; ctx.fillStyle = green; }
       ctx.fill(); ctx.globalAlpha = 1; }]); });
-  P.edges.forEach(e => { const c = P.cls(e); if (!want[c]) return; const a = Q[e[0]], b = Q[e[1]];
+  P.edges.forEach(e => { const c = P.cls(e); if (!want[c] && !window.AUTO) return; const a = Q[e[0]], b = Q[e[1]];
     items.push([(a[2]+b[2])/2 + 0.02, () => { ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
       ctx.strokeStyle = style[c][0]; ctx.lineWidth = style[c][1]; ctx.setLineDash(style[c][2]); ctx.stroke(); ctx.setLineDash([]); }]); });
   P.V.forEach((x,i) => { const q = Q[i], isV = i === P.vi;
@@ -316,6 +336,65 @@ function draw() {
   items.sort((a,b) => a[0]-b[0]).forEach(it => it[1]());
 }
 mark(); choose(); resize(); setDark(darkCols);
+// ---------- automatic animation: only when the page that embeds this one sets window.AUTO = { seq:[...], extra:[...] } ----------
+// Each solid turns once, then turns so that v points at us, as in the picture on the left; then the next one.
+if (window.AUTO) {
+  const A = window.AUTO, items = [...A.seq, ...(A.extra || [])], nseq = A.seq.length;
+  const foot = document.createElement("div"); foot.id = "auto"; foot.innerHTML = '<div id="cap"></div>';
+  const abar = document.createElement("div"); abar.id = "abar"; $("stage").appendChild(abar);
+  $("stage").parentNode.insertBefore(foot, $("stage").nextSibling);
+  const st = document.createElement("style"); st.textContent = `#auto{flex:0 0 auto;padding:2px 8px 4px;background:#fff}
+#cap{text-align:center;color:#1c1c1c;font:clamp(13px,2.3vw,27px)/1.25 Georgia,serif;min-height:2.5em}
+#abar{position:absolute;right:4px;bottom:1px;z-index:3;display:flex;gap:2px;opacity:.4}#abar:hover{opacity:1}
+#abar button{font:10.5px Georgia,serif;padding:1px 5px;margin:0;border:1px solid transparent;border-radius:3px;background:none;color:#555;cursor:pointer}
+#abar button:hover{border-color:#bbb}#abar button.on{border-color:#999;color:#000;background:none}#abar button.out{margin-left:9px}`; document.head.appendChild(st);
+  let run = 0, looping = true, paused = false, pt = 0, off = 0, manual = null;
+  const clk = () => (paused ? pt : performance.now()) - off;          // a clock that stops while paused
+  const pause = on => { if (on === paused) return; if (on) pt = performance.now(); else off += performance.now() - pt;
+    paused = on; pb.textContent = on ? "paused" : "auto"; };
+  const back = () => { try { document.activeElement.blur(); } catch (e) {} };
+  const pb = document.createElement("button"); pb.textContent = "auto"; pb.title = "Play all, one after the other";
+  pb.onclick = () => { looping = true; play(0); back(); }; $("abar").appendChild(pb);
+  const btns = items.map((it,i) => { const b = document.createElement("button"); b.innerHTML = it.label;
+    b.onclick = () => { looping = false; play(i); back(); }; $("abar").appendChild(b); return b; });
+  // the faces at v, shown or hidden: the animation decides, until the button is pressed
+  const ob = document.createElement("button"); ob.className = "out"; ob.textContent = "outside"; ob.title = "Show or hide the faces that touch v";
+  const setOut = on => { $("fillOut").checked = manual ?? on; ob.classList.toggle("on", $("fillOut").checked); };
+  ob.onclick = () => { manual = !$("fillOut").checked; setOut(manual); draw(); back(); }; $("abar").appendChild(ob);
+  const cb = document.createElement("button"); cb.innerHTML = "center <i>v</i>"; cb.title = "Stop and turn the solid so that v points at us, as in the picture on the left";
+  cb.onclick = () => { looping = false; pb.classList.remove("on"); run++; lookFromV(700); back(); }; $("abar").appendChild(cb);
+  const lit = i => { pb.classList.toggle("on", looping); btns.forEach((b,j) => b.classList.toggle("on", j === i)); };
+  cv.addEventListener("pointerdown", () => { looping = false; pb.classList.remove("on"); run++;
+    nIn = nOut = Infinity; $("eIn").checked = $("eRay").checked = true; draw(); });
+  window.addEventListener("message", e => { if (e.data === "live-show") { looping = true; play(0); } if (e.data === "live-toggle") pause(!paused);
+    if (e.data === "live-next" || e.data === "live-prev") { looping = false; play((at + (e.data === "live-next" ? 1 : items.length-1)) % items.length); } });   // up and down arrows: the next or the previous model
+  window.addEventListener("keydown", e => { try { parent.postMessage("live-key:" + e.key, "*"); } catch (x) {} });
+  // As in the 4D model. The solid turns slowly with all its faces; the faces at v are taken away;
+  // it turns so that v points at us; after a pause the faces at v come back.
+  const START = mul(rotX(-1.1), rotZ(0.5)), D = [3500, 2000], HOLD = [2500, 6000];
+  let at = 0;           // the model being played
+  function play(i) {
+    at = i; pause(false); const id = ++run, it = items[i], t0 = clk(); let ph = -1, tl = t0; anim++;
+    cur = it.key; vi = it.vi || 0; R3 = START; setWheel(0); manual = null; choose(); lit(i); $("cap").innerHTML = it.cap;
+    const nin = P.inside.length, nou = P.atV.length;
+    const frame = () => { if (id !== run) return; const now = clk();
+      R3 = mul(rotY((now-tl)*0.0006), R3); tl = now;
+      const t = now-t0, p = t < D[0] ? 0 : t < D[0]+D[1] ? 1 : 2;
+      if (p !== ph) { ph = p; if (p === 0) $("cap").innerHTML = it.cap; }
+      $("eIn").checked = $("eRay").checked = true; nIn = nin; nOut = nou; setOut(p === 0);
+      draw();
+      if (p < 2) { requestAnimationFrame(frame); return; }
+      lookFromV(1800, () => { if (id !== run) return; $("cap").innerHTML = A.end;
+        const t1 = clk(); let on = false;
+        const hold = () => { if (id !== run) return; const s = clk()-t1;
+          if (!on && s >= HOLD[0]) { on = true; setOut(true); draw(); }
+          if (s >= HOLD[1]) { if (looping) play((i+1) % nseq); return; }
+          requestAnimationFrame(hold); };
+        requestAnimationFrame(hold); }, clk); };
+    requestAnimationFrame(frame);
+  }
+  resize(); play(0);
+}
 }
 if (typeof module !== "undefined") module.exports = { SOLIDS, build, scene, summary };
 </script>

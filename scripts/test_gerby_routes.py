@@ -635,7 +635,7 @@ class ContentsAndDownloadsTests(
         base = "/talks/stanley-reisner-puc-informal/"
         page = client.get("/talks").get_data(as_text=True)
         self.assertIn(base + "from-a-vertex.html", page)
-        for name in ("from-a-vertex.html", "from-a-vertex-4d.html"):
+        for name in ("from-a-vertex.html", "from-a-vertex-4d.html", "live.html"):
             got = client.get(base + name)
             self.assertEqual(got.status_code, 200, name)
             self.assertIn("text/html", got.content_type)

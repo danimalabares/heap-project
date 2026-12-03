@@ -3,8 +3,9 @@
 
 The manifest is a list. An entry is either a deck, with a "path"
 <series>/<deck>, or a group with a "title" and a list "decks".
-Each deck slides/<series>/<deck>/<deck>.tex is compiled twice
-with pdflatex in a temporary directory, and the PDF is copied to
+Each deck slides/<series>/<deck>/<deck>.tex is compiled three
+times with pdflatex in a temporary directory (with biber after
+the first run, if the deck uses it and biber is installed), and the PDF is copied to
 gerby/downloads/slides/<series>/<deck>.pdf, where the website
 serves it as /download/slides/<series>/<deck>.pdf.
 
@@ -37,7 +38,7 @@ def build(series, deck):
             "-output-directory=" + tmp,
             source.name,
         ]
-        for _ in range(2):
+        for run in range(3):
             result = subprocess.run(
                 command,
                 cwd=str(source_dir),
@@ -49,6 +50,22 @@ def build(series, deck):
                 print("\n".join(tail.splitlines()[-25:]))
                 print("FAILED: %s/%s" % (series, deck))
                 return False
+            if run == 0:
+                # A deck that uses biblatex with biber leaves a .bcf
+                # file. Without biber the deck is still built, with
+                # its citations unresolved.
+                if not (Path(tmp) / (deck + ".bcf")).is_file():
+                    continue
+                if shutil.which("biber") is None:
+                    print("no biber: %s/%s has no references" % (series, deck))
+                    continue
+                subprocess.run(
+                    ["biber", "--input-directory", tmp,
+                     "--output-directory", tmp, deck],
+                    cwd=str(source_dir),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                )
         target = OUT / series / (deck + ".pdf")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(str(Path(tmp) / (deck + ".pdf")), str(target))
