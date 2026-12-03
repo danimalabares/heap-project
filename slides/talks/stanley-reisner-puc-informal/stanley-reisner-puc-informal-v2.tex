@@ -2398,6 +2398,9 @@ p_u=-16u-20v-20,\qquad p_v=-20u-16v-20 .
 \end{frame}
 
 \begin{frame}{The other cases}
+% Added 3 Dec 2026 at Daniel's request: the first paragraph
+We saw what happens when the singular point lands in the triangle \(beh\). Now: what happens when it lands in another triangle, in an edge or in a vertex.
+\par\medskip
 The same scheme applies to every face of \(\mathcal M\).
 \begin{itemize}
 \setlength{\itemsep}{12pt}
@@ -2409,6 +2412,157 @@ The same scheme applies to every face of \(\mathcal M\).
 
 \partslide{6}{Algebraization}{The formal family over \(\C[[t]]\) is replaced by a family over an algebraic curve.}
 
+% Added 3 Dec 2026 at Daniel's request: reminder on the Hilbert scheme, up to the bijection
+\iffalse % replaced 3 Dec 2026 at Daniel's request: follow the Heap Project, with diagrams, in four slides
+\begin{frame}{Reminder: the Hilbert scheme}
+Fix the projective space \(\Pj^7\) and a polynomial: the Hilbert polynomial of \(\SR(\mathcal M)\).
+\par\medskip
+\textbf{Families.} A \emph{family over} a scheme \(U\) is a closed subscheme
+\[
+Z\subset\Pj^7\times U,\qquad\text{flat over }U,\ \text{ whose fibres have this Hilbert polynomial.}
+\]
+\textbf{Pullback.} A morphism \(U'\to U\) turns a family \(Z\) over \(U\) into a family over \(U'\): the fibre product \(Z\times_UU'\). It is again flat.
+\par\medskip
+\textbf{Theorem} (Grothendieck; not proved here)\textbf{.} There is a projective scheme \(\mathcal H\), the \emph{Hilbert scheme}, and a family \(\mathcal Z\) over \(\mathcal H\), the \emph{universal family}, such that for every scheme \(U\)
+\[
+\boxed{\{\text{families over }U\}\ \longleftrightarrow\ \{\text{morphisms }U\to\mathcal H\}.}
+\]
+The bijection sends a morphism \(f\colon U\to\mathcal H\) to the pullback of \(\mathcal Z\) along \(f\).
+\par\medskip
+In words: flat families over \(U\) are in bijection with morphisms from \(U\) to \(\mathcal H\).
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''. Grothendieck, S\'eminaire Bourbaki, expos\'e 221 (1961).}
+\end{frame}
+\fi
+
+\begin{frame}{Reminder: families of subschemes}
+\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{A family} of closed subschemes of \(\Pj^7\) parametrized by a scheme \(U\) is a flat morphism \(\pi\):
+\[
+\begin{tikzpicture}[baseline=(U.base)]
+\node (Z) at (0,1.05) {\(Z\)};
+\node[anchor=west] at (0.25,1.05) {\(\subseteq\ \Pj^7\times U\)};
+\node (U) at (0,0) {\(U\)};
+\draw[->] (Z) -- node[left]{\(\pi\)} (U);
+\end{tikzpicture}
+\]
+\textbf{Pullback.} A morphism of schemes \(U\to U'\) sends a family \(Z'\to U'\) to the family \(Z'\times_{U'}U\to U\), which remains flat:
+\[
+\begin{tikzpicture}
+\node (A) at (0,1.05) {\(Z'\times_{U'}U\)};
+\node (B) at (3.4,1.05) {\(Z'\)};
+\node (C) at (0,0) {\(U\)};
+\node (D) at (3.4,0) {\(U'\)};
+\draw[->] (A) -- (B); \draw[->] (A) -- (C); \draw[->] (B) -- (D); \draw[->] (C) -- (D);
+\end{tikzpicture}
+\]
+\textbf{Hilbert polynomial.} The fibre \(Z_u\) over a point \(u\) of \(U\) has the Hilbert polynomial \(m\mapsto\chi\bigl(\mathcal O_{Z_u}(m)\bigr)\). By flatness of \(\pi\) it is constant along \(U\) (for \(U\) connected).
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''. Constancy: Hartshorne, III, Theorem 9.9.}
+\end{frame}
+
+\begin{frame}[label=hilb]{Reminder: the Hilbert scheme}
+Fix a polynomial: for us, the Hilbert polynomial of \(\SR(\mathcal M)\).
+\par\medskip
+\textbf{The Hilbert functor.}
+\[
+\mathcal Hilb\colon(\text{Schemes})^{\mathrm{op}}\to(\text{Sets}),\qquad U\ \mapsto\ \{\text{families over }U\text{ with this Hilbert polynomial}\}.
+\]
+A morphism \(U\to U'\) goes to the pullback of families, from \(U'\) to \(U\).
+\par\medskip
+\textbf{Theorem} (Grothendieck; not proved here)\textbf{.} This functor is representable by a projective scheme \(\mathcal H\), the \emph{Hilbert scheme}. This means that there is a natural bijection
+\[
+\boxed{\operatorname{Hom}(U,\mathcal H)\ \simeq\ \mathcal Hilb(U)}
+\]
+that is, families over any scheme \(U\) are in bijection with morphisms \(U\to\mathcal H\).
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''. Grothendieck, S\'eminaire Bourbaki, expos\'e 221 (1961).}
+\end{frame}
+
+\iffalse % replaced 3 Dec 2026 at Daniel's request: he did not follow these two slides; one compact slide instead
+\begin{frame}{Reminder: the universal family}
+\abovedisplayskip=3pt\belowdisplayskip=3pt
+As with any representable functor, the identity morphism of \(\mathcal H\) gives a distinguished family: the \emph{universal family} \(\mathcal Z\to\mathcal H\).
+\par\medskip
+Take a family \(Z\to U\) and regard it as a morphism \(f\colon U\to\mathcal H\). By naturality this commutes:
+\[
+\begin{tikzpicture}
+\node (i) at (0,1.1) {\(\mathrm{id}_{\mathcal H}\)};
+\node (f) at (0,0) {\(f\)};
+\node (a) at (2.6,1.1) {\(\operatorname{Hom}(\mathcal H,\mathcal H)\)};
+\node (b) at (6.6,1.1) {\(\mathcal Hilb(\mathcal H)\)};
+\node (c) at (2.6,0) {\(\operatorname{Hom}(U,\mathcal H)\)};
+\node (d) at (6.6,0) {\(\mathcal Hilb(U)\)};
+\node (z) at (10,1.1) {\(\mathcal Z\)};
+\node (y) at (10,0) {\(Z=U\times_{\mathcal H}\mathcal Z\)};
+\draw[|->] (i) -- (f);
+\draw[->] (a) -- node[above]{\(\simeq\)} (b);
+\draw[->] (c) -- node[above]{\(\simeq\)} (d);
+\draw[->] (a) -- node[left]{\(f^*\)} (c);
+\draw[->] (b) -- node[right]{\(U\times_{\mathcal H}-\)} (d);
+\draw[|->] (z) -- (y);
+\end{tikzpicture}
+\]
+So every family \(Z\to U\) is obtained as a pullback of \(\mathcal Z\), along its own morphism \(f\):
+\[
+\begin{tikzpicture}
+\node (A) at (0,1.05) {\(Z\)};
+\node (B) at (3,1.05) {\(\mathcal Z\)};
+\node[anchor=west] at (3.3,1.05) {\(\subseteq\ \Pj^7\times\mathcal H\)};
+\node (C) at (0,0) {\(U\)};
+\node (D) at (3,0) {\(\mathcal H\)};
+\draw[->] (A) -- (B); \draw[->] (A) -- (C); \draw[->] (B) -- (D); \draw[->] (C) -- node[above]{\(f\)} (D);
+\end{tikzpicture}
+\]
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''.}
+\end{frame}
+
+\begin{frame}{Reminder: the points of the Hilbert scheme}
+As with any scheme, a point \(h\) of \(\mathcal H\) corresponds to a morphism
+\[
+\operatorname{Spec}\kappa(h)\to\mathcal H,
+\]
+where \(\kappa(h)\) is the residue field of the point.
+\par\medskip
+So every point \(h\) of the Hilbert scheme has its own subscheme \(Z_h\) of \(\Pj^7\), over the field \(\kappa(h)\): the fibre of the universal family.
+\[
+\begin{tikzpicture}
+\node (A) at (0,1.3) {\(Z_h\)};
+\node (B) at (3.4,1.3) {\(\mathcal Z\)};
+\node[anchor=west] at (3.7,1.3) {\(\subseteq\ \Pj^7\times\mathcal H\)};
+\node (C) at (0,0) {\(\operatorname{Spec}\kappa(h)\)};
+\node (D) at (3.4,0) {\(\mathcal H\)};
+\draw[->] (A) -- (B); \draw[->] (A) -- (C); \draw[->] (B) -- (D); \draw[->] (C) -- (D);
+\end{tikzpicture}
+\]
+\textbf{In words.} The points of \(\mathcal H\) are the subschemes of \(\Pj^7\) with the fixed Hilbert polynomial. One of them is \(\SR(\mathcal M)\).
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''. Points and morphisms from the spectrum of a field: Stacks Project, Tag 01J9.}
+\end{frame}
+\fi
+
+\begin{frame}[label=univ]{Reminder: the universal family}
+\abovedisplayskip=3pt\belowdisplayskip=3pt
+\textbf{The universal family.} Over \(\mathcal H\) itself there is one special family, \(\mathcal Z\subseteq\Pj^7\times\mathcal H\): the one that corresponds to the identity morphism \(\mathcal H\to\mathcal H\).
+\par\medskip
+\textbf{Which family does a morphism give?} By the theorem, a morphism \(f\colon U\to\mathcal H\) is the same as a family \(Z\) over \(U\). That family is \(\mathcal Z\) pulled back along \(f\): the fibre of \(Z\) over a point \(u\) is the fibre of \(\mathcal Z\) over \(f(u)\).
+\[
+\begin{tikzpicture}
+\node (A) at (0,1.0) {\(Z\)};
+\node (B) at (3,1.0) {\(\mathcal Z\)};
+\node[anchor=west] at (3.3,1.0) {\(\subseteq\ \Pj^7\times\mathcal H\)};
+\node (C) at (0,0) {\(U\)};
+\node (D) at (3,0) {\(\mathcal H\)};
+\draw[->] (A) -- (B); \draw[->] (A) -- (C); \draw[->] (B) -- (D); \draw[->] (C) -- node[above]{\(f\)} (D);
+\end{tikzpicture}
+\]
+\textbf{What we need.}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item A family over \(U\) gives a morphism \(f\colon U\to\mathcal H\).
+\item A morphism \(U\to\mathcal H\) gives a family over \(U\): the pullback of \(\mathcal Z\).
+\item \(f\) sends a point \(u\) of \(U\) to the point of \(\mathcal H\) that corresponds to the fibre \(Z_u\).
+\end{enumerate}
+\src{Heap Project, chapter ``Hilbert schemes'', section ``Hilbert scheme of points''.}
+\end{frame}
+
+\iffalse % replaced 3 Dec 2026 at Daniel's request: made a continuation of the Hilbert scheme reminder
 \begin{frame}{From a formal family to a family over a curve}
 \textbf{Input.} A flat family over \(\C[[t]]\): special fibre \(X\), smooth generic fibre (\hyperlink{part3}{Parts 3} to \hyperlink{part5}{5}).
 \par
@@ -2417,7 +2571,7 @@ The same scheme applies to every face of \(\mathcal M\).
 \begin{column}{0.63\textwidth}
 \begin{enumerate}
 \setlength{\itemsep}{2pt}
-\item \emph{Hilbert scheme \(\mathcal H\).} Its points: the subschemes of \(\Pj^7\) with the Hilbert polynomial of \(X\). One of them is \(x=X\).
+\item \emph{\hyperlink{hilb}{Hilbert scheme} \(\mathcal H\).} Its points: the subschemes of \(\Pj^7\) with the Hilbert polynomial of \(X\). One of them is \(x=X\).
 \item \emph{The formal family is an arc} \(\operatorname{Spec}\C[[t]]\to\mathcal H\): closed point to \(x\), generic point to a point \(\eta\).
 \item \emph{Smooth subschemes form an open set} of \(\mathcal H\). It contains \(\eta\) and not \(x\).
 \item \emph{\(W\): the closure of \(\eta\).} A variety through \(x\); most of its points are smooth subschemes.
@@ -2442,9 +2596,137 @@ The same scheme applies to every face of \(\mathcal M\).
 \end{columns}
 \src{The curve need not be the arc we started with; no convergence of the series is used.}
 \end{frame}
+\fi
+
+\begin{frame}{From a formal family to a family over a curve}
+\textbf{Input.} Our flat family over \(\C[[t]]\): special fibre \(\SR(\mathcal M)\), smooth generic fibre (\hyperlink{part3}{Parts 3} to \hyperlink{part5}{5}).
+\par\medskip
+\textbf{Output.} A curve \(C\ni0\) and a flat family in \(\Pj^7\times C\): fibre \(\SR(\mathcal M)\) over \(0\), smooth fibres elsewhere.
+\par\bigskip
+\textbf{First: our family is a morphism.}
+\begin{itemize}
+\setlength{\itemsep}{5pt}
+\item Our family is a family over \(U=\operatorname{Spec}\C[[t]]\).
+\item By \hyperlink{univ}{1 of the last slide} it is a morphism \(\operatorname{Spec}\C[[t]]\to\mathcal H\). We call it the \emph{arc}.
+\item \(\operatorname{Spec}\C[[t]]\) has two points. By \hyperlink{univ}{3 of the last slide}:
+\begin{align*}
+\text{closed point}\ &\mapsto\ x,\ \text{the point of }\SR(\mathcal M);\\
+\text{generic point}\ &\mapsto\ \eta,\ \text{the point of the generic fibre.}
+\end{align*}
+\end{itemize}
+% Removed 3 Dec 2026 at Daniel's request:
+% \src{No convergence of the series is used: \(\operatorname{Spec}\C[[t]]\) is a scheme like any other.}
+\end{frame}
+
+\iffalse % replaced 3 Dec 2026 at Daniel's request: more detail, in two slides, and eta in the picture
+\begin{frame}{A curve in the Hilbert scheme}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\begin{enumerate}
+\setlength{\itemsep}{6pt}
+\item \emph{Smooth subschemes form an open set} of \(\mathcal H\). It contains \(\eta\) and not \(x\).
+\item \emph{\(W\): the closure of \(\eta\).} A variety through \(x\). Its bad points (not smooth) form a closed subset, not all of \(W\).
+\item \emph{Choose a curve} \(C\) in \(W\) through \(x\), not inside the bad set. Call \(0\) the point \(x\) on it.
+\item \emph{The curve is a family.} By \hyperlink{univ}{2 of the reminder}, \(C\to\mathcal H\) gives a family over \(C\): the pullback of \(\mathcal Z\). By 3, its fibre over \(0\) is \(\SR(\mathcal M)\).
+\item \emph{Remove the other bad points} of \(C\): they are finitely many. Then every fibre except the one over \(0\) is smooth.
+\end{enumerate}
+\end{column}
+\begin{column}{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.7]
+\draw[thick] plot[smooth cycle,tension=0.8] coordinates {(-2,-1.6) (2,-1.9) (2.3,1.5) (-1.8,1.9)};
+\fill[gray!35] plot[smooth cycle,tension=0.8] coordinates {(-1.9,-1.5) (0.3,-1.6) (-0.3,-0.2) (-1.75,0.3)};
+\node at (-1.1,-1.0) {\small bad};
+\fill (-0.3,-0.2) circle (2pt) node[below right=-1pt]{\(x\)};
+\draw[dashed,thick] (-0.3,-0.2) .. controls (0.2,0.5) and (0.6,0.4) .. (0.9,1.0);
+\node at (1.25,1.15) {\small arc};
+\draw[thick] (-0.3,-0.2) .. controls (0.6,-0.1) and (1.2,-0.5) .. (1.9,-0.3);
+\node at (1.75,-0.65) {\small \(C\)};
+\node at (1.5,1.75) {\(\mathcal H\)};
+\end{tikzpicture}
+\par
+{\small Grey: not smooth. Dashed: the formal arc. Solid: the curve chosen.}
+\end{column}
+\end{columns}
+\src{The curve need not be the arc we started with. The paper also normalizes the curve, so that \(C\) is smooth.}
+\end{frame}
+\fi
+
+\begin{frame}{Two points of the Hilbert scheme}
+Two points of \(\mathcal H\): \ \(x\), the point of \(\SR(\mathcal M)\), and \(\eta\), the point of the generic fibre.
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \emph{Smooth is open} (not proved). The points of \(\mathcal H\) whose subscheme is smooth form an open set: the \emph{smooth locus}. The others form a closed set: the \emph{singular locus}.
+\item \emph{\(\eta\) is in the smooth locus, \(x\) is not.} The generic fibre is smooth (\hyperlink{part5}{Part 5}); \(\SR(\mathcal M)\) is singular.
+\item \emph{\(W\): the closure of \(\eta\).} A closed subvariety of \(\mathcal H\).
+\item \emph{\(x\) is in \(W\).} In \(\operatorname{Spec}\C[[t]]\) the closed point is in the closure of the generic point. The arc is continuous, so \(x\) is in the closure of \(\eta\).
+\item \emph{The singular locus inside \(W\)} is closed in \(W\), and not all of \(W\): \(\eta\) is not in it.
+\end{enumerate}
+\end{column}
+\begin{column}{0.37\textwidth}\centering
+\begin{tikzpicture}[scale=0.92]
+\definecolor{worange}{RGB}{163,56,16}
+\draw[thick] plot[smooth cycle,tension=0.8] coordinates {(-2.1,-1.7) (2.2,-2.0) (2.5,1.6) (-1.9,2.0)};
+\fill[gray!35] plot[smooth cycle,tension=0.8] coordinates {(-1.95,-1.55) (0.3,-1.65) (-0.3,-0.2) (-1.8,0.3)};
+\fill[worange,opacity=0.18] plot[smooth cycle,tension=0.8] coordinates {(-0.95,-0.75) (0.7,-1.15) (2.1,-0.5) (1.9,1.05) (0.1,1.15)};
+\draw[worange,thick] plot[smooth cycle,tension=0.8] coordinates {(-0.95,-0.75) (0.7,-1.15) (2.1,-0.5) (1.9,1.05) (0.1,1.15)};
+\node at (-1.2,-1.15) {\small singular};
+\node[text=worange] at (0.75,-0.8) {\(W\)};
+\node at (1.7,1.75) {\(\mathcal H\)};
+\draw[dashed,thick] (-0.3,-0.2) .. controls (0.1,0.5) and (0.5,0.3) .. (0.93,0.62);
+\node at (0.0,0.62) {\small arc};
+\fill (-0.3,-0.2) circle (2pt) node[below left=-1pt]{\(x\)};
+\draw[worange,thick,fill=white] (1.0,0.67) circle (2.6pt) node[right=2pt,text=worange]{\(\eta\)};
+\end{tikzpicture}
+\par
+{\small Grey: the singular locus. Orange: \(W\); the circle is its generic point \(\eta\). Dashed: the arc.}
+\end{column}
+\end{columns}
+% Removed 3 Dec 2026 at Daniel's request:
+% \src{Smooth is open: not proved here; see the paper, section ``From smooth generic fibre to an algebraic curve''.}
+\end{frame}
+
+\begin{frame}{A curve in the Hilbert scheme}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\setcounter{enumi}{5}
+\item \emph{Choose a curve} \(C\) in \(W\) through \(x\), not inside the singular locus. This is possible: \(W\) is a variety over \(\C\), and more than a point.
+\item \emph{Only finitely many points of \(C\) are in the singular locus}, because they form a closed subset of a curve. One of them is \(x\). Call it \(0\).
+\item \emph{The curve is a family.} By \hyperlink{univ}{2 of the reminder}, \(C\to\mathcal H\) gives a flat family over \(C\): the pullback of \(\mathcal Z\). By 3 of the reminder, its fibre over \(0\) is \(\SR(\mathcal M)\).
+\item \emph{The base} is \(C\) minus all those points, except \(0\). Then every fibre except the one over \(0\) is smooth. This is the output.
+\end{enumerate}
+\end{column}
+\begin{column}{0.37\textwidth}\centering
+\begin{tikzpicture}[scale=0.92]
+\definecolor{worange}{RGB}{163,56,16}
+\draw[thick] plot[smooth cycle,tension=0.8] coordinates {(-2.1,-1.7) (2.2,-2.0) (2.5,1.6) (-1.9,2.0)};
+\fill[gray!35] plot[smooth cycle,tension=0.8] coordinates {(-1.95,-1.55) (0.3,-1.65) (-0.3,-0.2) (-1.8,0.3)};
+\fill[worange,opacity=0.18] plot[smooth cycle,tension=0.8] coordinates {(-0.95,-0.75) (0.7,-1.15) (2.1,-0.5) (1.9,1.05) (0.1,1.15)};
+\draw[worange,thick] plot[smooth cycle,tension=0.8] coordinates {(-0.95,-0.75) (0.7,-1.15) (2.1,-0.5) (1.9,1.05) (0.1,1.15)};
+\node at (-1.2,-1.15) {\small singular};
+\node[text=worange] at (0.75,-0.8) {\(W\)};
+\node at (1.7,1.75) {\(\mathcal H\)};
+\draw[dashed,thick] (-0.3,-0.2) .. controls (0.1,0.5) and (0.5,0.3) .. (0.93,0.62);
+\node at (0.0,0.62) {\small arc};
+\draw[very thick] (-0.3,-0.2) .. controls (0.5,-0.1) and (1.1,-0.5) .. (1.85,-0.25);
+\node at (1.55,-0.05) {\small \(C\)};
+\fill (-0.3,-0.2) circle (2pt) node[below left=-1pt]{\(x\)};
+\draw[worange,thick,fill=white] (1.0,0.67) circle (2.6pt) node[right=2pt,text=worange]{\(\eta\)};
+\end{tikzpicture}
+\par
+{\small Solid: the curve \(C\). It need not be the arc: \(\eta\) only told us that \(W\) meets the smooth locus.}
+\end{column}
+\end{columns}
+% Removed 3 Dec 2026 at Daniel's request:
+% \src{How the curve is chosen, and its normalization so that \(C\) is smooth: see the paper, same section.}
+\end{frame}
 
 \partslide{7}{Conclusion}{What we did, and what is open.}
 
+\iffalse % replaced 3 Dec 2026 at Daniel's request: Part 7 rewritten to match the talk as given
 \begin{frame}{What we did}
 \textbf{Theorem (proposed).} \(\SR(\mathcal M)\) has a smoothing, whose smooth fibres are Calabi--Yau threefolds of degree \(20\) in \(\Pj^7\).
 \par\medskip
@@ -2475,6 +2757,46 @@ The same scheme applies to every face of \(\mathcal M\).
 \item Which step would you check first?
 \item Is there a conceptual reason why this complex smooths?
 \end{enumerate}
+\end{frame}
+\fi
+
+\begin{frame}{What we did}
+\fbox{\begin{minipage}{0.96\linewidth}
+\textbf{Theorem (proposed).} \(\SR(\mathcal M)\) has a smoothing over a curve, in which every fibre other than \(\SR(\mathcal M)\) is a smooth Calabi--Yau threefold of degree \(20\) in \(\Pj^7\).
+\end{minipage}}
+\par\medskip
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.80\textwidth}}
+\hyperlink{part2}{Part 2}&\(\mathcal M\): a simplicial \(3\)-sphere with \(8\) vertices, not the boundary of a polytope. Its scheme \(\SR(\mathcal M)\): sixteen cubics in \(\Pj^7\).\\
+\hyperlink{part3}{Part 3}&A \(G\)-equivariant first-order deformation extends to all orders in \(t\): the obstruction is \(G\)-invariant, and \(T^2\) has no invariant vector.\\
+\hyperlink{part4}{Part 4}&Such a first-order deformation: ten simple maps, moved by \(G\) and added.\\
+\hyperlink{part5}{Part 5}&The generic fibre of the formal family is smooth. A singular point \(P\) would specialize to a point \(Q\) of \(\SR(\mathcal M)\). For \(Q\) in the triangle \(beh\): four equations, then one, \(\Phi=df+t^2B+\cdots\), and \(p=p_u=p_v=0\) has no solution.\\
+\hyperlink{part6}{Part 6}&The formal family is a morphism \(\operatorname{Spec}\C[[t]]\to\mathcal H\). A curve in the closure of \(\eta\), through \(x\), gives the family over a curve.
+\end{tabular}}
+\src{\textbf{Status.} The proof was assembled with AI help and checked by an AI audit. I am verifying it by hand; this is not finished.}
+\end{frame}
+
+\begin{frame}{What was not shown}
+\begin{itemize}
+\setlength{\itemsep}{7pt}
+\item \textbf{\hyperlink{part3}{Part 3}.} The computation of \(T^2\).
+\item \textbf{\hyperlink{part4}{Part 4}.} Flatness was checked for one of the ten simple maps. The coefficients \(1,\dots,10\) are a choice; they were not explained.
+\item \textbf{\hyperlink{part5}{Part 5}.} The other faces: the other triangles, the edges, the vertices. The Jacobian criterion, and that the dimension is \(3\). The polynomial \(p\) is taken from the paper.
+\item \textbf{\hyperlink{part6}{Part 6}.} That the Hilbert scheme exists, that smooth is open, and how the curve is chosen.
+\item \textbf{Calabi--Yau.} That the smooth fibres are Calabi--Yau threefolds: \cite[Theorem 0.2.1]{Fausk}, in the \hyperlink{backupcy}{backup slides}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Open questions}
+\begin{itemize}
+\setlength{\itemsep}{10pt}
+\item Human verification of the proof.
+\item Which Calabi--Yau threefold is the smooth fibre? The known ones in \(\Pj^7\) are eleven families; which family it belongs to is not known. Is it the Gulliksen--Negård threefold? A comparison with a del Pezzo construction suggested by Grzegorz is unresolved.
+\item Hodge numbers, fundamental group.
+\item Other non-polytopal spheres.
+\item Is there a conceptual reason why this complex smooths? Are there other smoothings of \(\SR(\mathcal M)\)?
+\end{itemize}
+% Removed 3 Dec 2026 at Daniel's request: the heading "Questions for you." and its first question, "Which step would you check first?"
 \end{frame}
 
 \begin{frame}[allowframebreaks]{References}
@@ -2986,44 +3308,9 @@ row & degree & \(h^{1,1}\) & \(h^{1,2}\) & description in their Table 1 & candid
 \src{From my reading notes of 6 November 2026. \textcolor{red}{Not re-read for this slide.}}
 \end{frame}
 
-\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(14\) to \(16\) tetrahedra}
-{\centering\small
-\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccc}
-spheres & tetrahedra & \(f\)-vector & Betti numbers & possible rows\\ \hline
-\textcolor{red}{1} & \textcolor{red}{\(14\)} & \textcolor{red}{\((8,23,30,14)\)} & \textcolor{red}{\((1,11,23,18,5)\)} & \textcolor{red}{?}\\
-2, 3 & \(14\) & \((8,22,28,14)\) & \((1,9,16,9,1)\) & 1\\
-4, 5, 6 & \(15\) & \((8,23,30,15)\) & \((1,9,16,9,1)\) & 2\\
-\textcolor{red}{7} & \textcolor{red}{\(15\)} & \textcolor{red}{\((8,24,32,15)\)} & \textcolor{red}{\((1,9,19,16,5)\)} & \textcolor{red}{?}\\
-13 & \(15\) & \((8,23,30,15)\) & \((1,6,10,6,1)\) & 2\\
-8, 9, 10, 14, 15 & \(16\) & \((8,24,32,16)\) & \((1,9,16,9,1)\) & 3 (draft)\\
-16 & \(16\) & \((8,24,32,16)\) & \((1,7,12,7,1)\) & 3 (draft)\\
-17 & \(16\) & \((8,24,32,16)\) & \((1,6,10,6,1)\) & 3 (draft)\\
-34 (the \(16\)-cell) & \(16\) & \((8,24,32,16)\) & \((1,4,6,4,1)\) & \textbf{3, proved}\\
-\end{tabular}\par}\smallskip
-{\footnotesize \textbf{Spheres.} Numbers of \cite{GS}. \textbf{Betti numbers.} Ranks in the free resolution. \textbf{Possible rows.} If the sphere smooths, the smoothing has equations of that row's shape: Betti numbers can only drop in a flat family, and \cite{SSY} list the shapes. \textbf{(draft).} The draft says it smooths to row 3; no proof. \textcolor{red}{13: I expect a smoothing, not checked. Red rows: not spheres; the draft's ideals are wrong.}\par}
-\src{Ideals: appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. Betti tables: Macaulay2, 25 Nov 2026. Shapes: \cite{SSY}, \textcolor{red}{read in the arXiv HTML.}}
-\end{frame}
+% Removed 3 Dec 2026 at Daniel's request: a slide with a table from an unpublished draft received in private. The content is deleted, not kept here.
 
-\begin{frame}{The \(3\)-spheres with \(8\) vertices: \(17\) to \(20\) tetrahedra}
-{\centering\small
-\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccc}
-spheres & tetrahedra & \(f\)-vector & Betti numbers & possible rows\\ \hline
-11, 12 & \(17\) & \((8,25,34,17)\) & \((1,11,20,11,1)\) & 4, 5, 6\\
-18, 19, 20, 21 & \(17\) & \((8,25,34,17)\) & \((1,9,16,9,1)\) & 4, 5, 6\\
-22 & \(17\) & \((8,25,34,17)\) & \((1,8,14,8,1)\) & 4 only\\
-26 & \(17\) & \((8,25,34,17)\) & \((1,7,12,7,1)\) & 4 only\\
-23, 24, 25 & \(18\) & \((8,26,36,18)\) & \((1,11,20,11,1)\) & 7, 8\\
-27, 28 & \(18\) & \((8,26,36,18)\) & \((1,10,18,10,1)\) & 7, 8\\
-\textcolor{red}{29} & \textcolor{red}{\(18\)} & \textcolor{red}{\((8,?,?,19)\)} & \textcolor{red}{\((1,14,28,20,5)\)} & \textcolor{red}{?}\\
-30, 31, 32, 33, Barnette & \(19\) & \((8,27,38,19)\) & \((1,13,24,13,1)\) & 9, 10\\
-35, 36, 37 & \(20\) & \((8,28,40,20)\) & \((1,16,30,16,1)\) & 11\\
-\(\mathcal M\) & \(20\) & \((8,28,40,20)\) & \((1,16,30,16,1)\) & \textbf{11, smooths: this talk}\\
-\end{tabular}\par}\smallskip
-{\footnotesize \textbf{4 only.} Rows 5 and 6 need \(9\) equations; these spheres have fewer. \textbf{Not decided this way.} Row 7 or 8, and row 9 or 10: each pair has the same shape. \textbf{Shape is not family,} unless the list of eleven is complete. \textbf{Barnette's sphere} is not in the draft. \textcolor{red}{Red row: as on the previous slide.}\par}
-\src{Ideals: appendix of Ł.~Gołębiowski, \emph{Some observations on simplicial polytopes via Gorenstein Calabi--Yau threefolds}, unpublished draft. Betti tables: Macaulay2, 25 Nov 2026. Shapes: \cite{SSY}, \textcolor{red}{read in the arXiv HTML.}}
-\end{frame}
+% Removed 3 Dec 2026 at Daniel's request: a slide with a table from an unpublished draft received in private. The content is deleted, not kept here.
 
 \begin{frame}{An example: three lines}
 \begin{columns}[c]
