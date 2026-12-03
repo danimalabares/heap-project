@@ -7,6 +7,7 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 </style></head><body>
 <canvas id="cv"></canvas>
+<input type="checkbox" id="spin" style="display:none">
 <script>
 // Two tetrahedra glued along a triangle (grey): two P^3's meeting along a plane. Drag to turn; double-click to spin.
 var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = 0, H = 0, drag = null;
@@ -42,5 +43,11 @@ window.addEventListener("mouseup",up);
 cv.addEventListener("touchstart",function(e){down(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});
 cv.addEventListener("touchmove",function(e){move(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});
 cv.addEventListener("touchend",up);
-resize();
+// Turning by itself: double-click, or the space bar of the slideshow that embeds this page (message "live-toggle").
+var spinBox = document.getElementById("spin");
+function tick(){ if(spinBox.checked && !drag){ R3=mul(rotY(0.006),R3); draw(); } requestAnimationFrame(tick); }
+window.addEventListener("message", function(e){ if(e.data==="live-toggle"){ spinBox.checked=!spinBox.checked; } });
+window.addEventListener("keydown", function(e){ try{ parent.postMessage("live-key:"+e.key,"*"); }catch(x){} if(e.key===" "){ e.preventDefault(); } });
+if(window.parent===window){ cv.addEventListener("dblclick", function(){ spinBox.checked=!spinBox.checked; }); }
+resize(); tick();
 </script></body></html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The surface xy = t and its fibres</title>
+<meta name="description" content="Rotate the surface xy = t to see its fibres at zero and one and the line through Q.">
+<style>
+  /* The page is white always. "Dark" changes only the colours drawn on the canvas (COLS below). */
+  :root { --bg:#fff; --fg:#1c1c1c; --mute:#6b6b6b; --line:#d9d6cf; --panel:#f1efe9; --hinge:#096762; --motion:#bc4d2c; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.42 Georgia, "Times New Roman", serif; }
+  .wrap { display:flex; flex-direction:column; height:100vh; }
+  #stage { flex:1 1 auto; min-height:230px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  /* The title is a full sentence saying what the page shows; it may wrap, and it ends before the buttons on the right. */
+  h1 { position:absolute; left:12px; top:7px; right:196px; font-size:16.5px; line-height:1.28; margin:0; font-weight:normal; pointer-events:none; border-left:3px solid var(--hinge); padding-left:9px; }
+  .hint { position:absolute; left:12px; bottom:5px; color:var(--mute); font-size:12px; pointer-events:none; }
+  .dk { position:absolute; right:10px; top:9px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  aside { flex:0 0 auto; padding:6px 12px 6px; background:var(--panel); border-top:1px solid var(--line); max-height:42vh; overflow:auto; }   /* the figure keeps the larger part */
+  .pt { font-size:15px; border-left:3px solid var(--hinge); padding:1px 0 1px 9px; margin:0 0 7px; }  /* the one sentence a scene is about */
+  p { margin:0 0 6px; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr; gap:0 20px; }
+  h2 { font-size:11.5px; margin:5px 0 3px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:normal; }
+  label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  button { font:inherit; font-size:12.5px; padding:2px 6px; min-width:2.1em; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; cursor:pointer; }
+  button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input[type=range] { width:100%; margin:0; accent-color:var(--motion); }
+  .ctl { display:grid; grid-template-columns:auto auto 1fr 3.6em; gap:3px 7px; align-items:center; }
+  .ctl .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--mute); font-size:12.5px; }
+  .rows { display:grid; grid-template-columns:auto auto 1fr; gap:0 9px; align-items:baseline; font-size:13px; }
+  .rows .n { font-variant-numeric:tabular-nums; text-align:right; } .rows .w { color:var(--mute); font-size:12px; }
+  .fs { position:absolute; right:10px; top:32px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  .fs label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; }
+  .tb { position:absolute; right:10px; top:55px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  body.notools aside { display:none; }   /* the toolbox can always be hidden: the figure takes the whole page */
+  .actions { display:flex; gap:6px; align-items:center; }
+  .key { margin:5px 0 0; }
+  .drag-hint { display:none; }
+  body.in-slide aside { display:block!important; padding:1px 4px; border:0; background:white; }
+  body.in-slide .actions { justify-content:center; }
+  body.in-slide button { font-size:clamp(10px,3.3vw,14px); padding:1px 5px; }
+  body.in-slide .drag-hint { display:inline; color:#555; font-size:clamp(10px,3.3vw,14px); }
+  body.in-slide .key { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="stage"><canvas id="cv" aria-label="Rotatable surface xy = t with its section and two fibres"></canvas>
+    <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+    <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
+    <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
+    <h1>The orange line meets each fibre of the surface <i>xy</i> = <i>t</i> once.</h1>
+    <div class="hint">Drag to rotate. Scroll to change the size. Space pauses or resumes.</div>
+  </div>
+  <aside>
+    <div class="actions"><button id="play" aria-pressed="false" title="Play or pause rotation (Space)">Play</button><button id="reset">Reset view</button><span class="drag-hint">Drag to rotate · Space to pause/play</span></div>
+    <p class="key">The blue surface is <i>t</i> = <i>xy</i>. The teal cross is the fibre at <i>t</i> = 0. The dashed purple hyperbola is the fibre at <i>t</i> = 1.
+    The orange line has generic point <i>P</i> and meets the teal cross at the black point <i>Q</i> = (0, 1, 0).</p>
+  </aside>
+</div>
+<script>
+// The same patch as in the PDF, with u=(x+y)/2 and v=(y-x)/2.
+const U = 1.6, V = 1.25;
+function surface(u,v) { return [u-v, u+v, u*u-v*v]; }
+function sample(fn, a, b, n) {
+  return Array.from({length:n+1}, (_,i) => fn(a+(b-a)*i/n));
+}
+function section(t) { return [t,1,t]; }
+function hyperbola(sign,v) { return surface(sign*Math.sqrt(1+v*v),v); }
+function camera(yaw,pitch) {
+  const c=Math.cos(yaw), s=Math.sin(yaw), h=Math.cos(pitch), k=Math.sin(pitch);
+  return {right:[c,s,0], up:[s*k,-c*k,h], eye:[-s*h,c*h,k]};
+}
+function dot(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+// Solve (x+r*a)(y+r*b)=t+r*c for a second intersection towards the eye.
+function visible(p,eye) {
+  const [a,b,c]=eye;
+  if (Math.abs(a*b)<1e-9) return true;
+  const r=(c-a*p[1]-b*p[0])/(a*b);
+  if (r<=0.0001) return true;
+  const x=p[0]+r*a, y=p[1]+r*b;
+  return Math.abs((x+y)/2)>U || Math.abs((y-x)/2)>V;
+}
+if (typeof module!=="undefined") module.exports={surface,section,hyperbola,camera,visible,U,V};
+</script>
+<script>
+const canvas=document.getElementById("cv"), ctx=canvas.getContext("2d");
+const byId=id=>document.getElementById(id);
+const embedded=window.parent!==window;
+document.body.classList.toggle("in-slide",embedded);
+const startYaw=Math.PI/4+0.40, startPitch=0.57;
+let yaw=startYaw, pitch=startPitch, zoom=1, drag=null, playing=false, previous=0, frame=0;
+let width=0, height=0, dark=false;
+try { dark=localStorage.getItem("darkCols")==="1"; } catch(e) {}
+const palettes={
+  light:{sheet:[163,204,223],grid:"#93b9c8",zero:"#07635e",one:"#652e94",curve:"#a93d17",ink:"#20282a"},
+  dark:{sheet:[149,203,221],grid:"#88afc2",zero:"#35ad9d",one:"#ae7dd9",curve:"#f28f69",ink:"#727c83"}
+};
+const cells=[];
+for(let j=0;j<16;j++) {
+  const v0=-V+2*V*j/16, v1=-V+2*V*(j+1)/16;
+  for(let i=0;i<20;i++) {
+    const u0=-U+2*U*i/20, u1=-U+2*U*(i+1)/20;
+    cells.push({i,j,points:[surface(u0,v0),surface(u1,v0),surface(u1,v1),surface(u0,v1)],
+      middle:surface((u0+u1)/2,(v0+v1)/2)});
+  }
+}
+const grid=[];
+for(let i=0;i<=10;i++) grid.push(sample(v=>surface(-U+2*U*i/10,v),-V,V,90));
+for(let j=0;j<=8;j++) grid.push(sample(u=>surface(u,-V+2*V*j/8),-U,U,90));
+const extent=Math.min(V,Math.sqrt(U*U-1));
+const zeroCurves=[1,-1].map(sign=>sample(v=>surface(sign*v,v),-V,V,120));
+const oneCurves=[1,-1].map(sign=>sample(v=>hyperbola(sign,v),-extent,extent,160));
+const orange=sample(section,Math.max(-2*U-1,1-2*V),Math.min(2*U-1,1+2*V),120);
+function path(points) {
+  ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+}
+function draw() {
+  if(!width||!height) return;
+  const colors=dark&&!embedded?palettes.dark:palettes.light, cam=camera(yaw,pitch);
+  const font=Math.max(12,Math.min(21,width*0.046));
+  const top=embedded?4:82, baseY=height-(embedded?font*1.45:55);
+  const bottom=baseY-(embedded?font*2.0:51);
+  const factor=zoom*Math.min(width/6.65,(bottom-top)/5.7);
+  const project=p=>[width/2+factor*dot(p,cam.right),
+    (top+bottom)/2-factor*(dot(p,cam.up)-0.32*cam.up[2])];
+  ctx.clearRect(0,0,width,height);
+  ctx.save();ctx.beginPath();ctx.rect(0,top,width,bottom-top);ctx.clip();
+  // A ray towards the viewer moves monotonically in u and v. Draw the far cells first.
+  const du=(cam.eye[0]+cam.eye[1])/2, dv=(cam.eye[1]-cam.eye[0])/2;
+  const ordered=cells.slice().sort((a,b)=>(a.i-b.i)*du*(2*U/20)+(a.j-b.j)*dv*(2*V/16));
+  ctx.globalAlpha=0.55;
+  for(const cell of ordered) {
+    const [x,y]=cell.middle, normalLength=Math.hypot(x,y,1);
+    const light=(0.25*y-0.40*x+0.72)/normalLength;
+    const tint=0.34+0.19*light;
+    ctx.fillStyle="rgb("+colors.sheet.map(c=>Math.round(c+(255-c)*tint)).join(",")+")";
+    path(cell.points.map(project));ctx.closePath();ctx.fill();
+  }
+
+  // Draw the far portions first. Carry the dash phase across silhouette crossings.
+  const back=[], front=[];
+  function addCurve(points,color,weight,dashes=[],backOpacity=0.52) {
+    let previous=project(points[0]), length=0, run;
+    for(let i=1;i<points.length;i++) {
+      const next=project(points[i]), inFront=visible(points[i],cam.eye);
+      if(!run || run.inFront!==inFront) {
+        run={path:new Path2D(),inFront,color,weight,dashes,offset:-length,opacity:inFront?1:backOpacity};
+        run.path.moveTo(previous[0],previous[1]);
+        (inFront?front:back).push(run);
+      }
+      run.path.lineTo(next[0],next[1]);
+      length+=Math.hypot(next[0]-previous[0],next[1]-previous[1]);
+      previous=next;
+    }
+  }
+  grid.forEach(line=>addCurve(line,colors.grid,0.64,[],0.22));
+  zeroCurves.forEach(line=>addCurve(line,colors.zero,Math.max(1.8,font*0.14)));
+  oneCurves.forEach(line=>addCurve(line,colors.one,Math.max(1.9,font*0.15),[font*0.35,font*0.22]));
+  addCurve(orange,colors.curve,Math.max(2.6,font*0.20));
+  ctx.lineJoin=ctx.lineCap="round";
+  for(const run of back.concat(front)) {
+    ctx.globalAlpha=run.opacity;ctx.strokeStyle=run.color;ctx.lineWidth=run.weight;
+    ctx.setLineDash(run.dashes);ctx.lineDashOffset=run.offset;ctx.stroke(run.path);
+  }
+  ctx.restore();
+  const q=section(0), [qx,qy]=project(q);
+  const left=width*.08,right=width*.91;
+  function line(a,b) {path([a,b]);ctx.stroke();}
+  function arrow(x,y,dx,dy) {
+    const n=font*.36;
+    path([[x,y],[x-n*dx+n*.42*dy,y-n*dy-n*.42*dx],[x-n*dx-n*.42*dy,y-n*dy+n*.42*dx]]);
+    ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle=ctx.strokeStyle=colors.ink;ctx.lineWidth=1;
+  line([left,baseY],[right,baseY]);arrow(left,baseY,-1,0);arrow(right,baseY,1,0);
+  ctx.font="italic "+font+"px Georgia, serif";ctx.textAlign="left";
+  ctx.fillText("t",right+3,baseY+3);
+  ctx.font=font+"px Georgia, serif";const baseText="Base A¹", baseline=baseY+font*1.06;
+  ctx.fillText(baseText,left,baseline);
+  const subX=left+ctx.measureText(baseText).width;
+  ctx.font=(font*.7)+"px Georgia, serif";ctx.fillText("ℂ",subX,baseline+font*.20);
+  ctx.font=font+"px Georgia, serif";
+  if(qx>left+7 && qx<right-8 && qy>=top && qy<bottom) {
+    ctx.strokeStyle=colors.ink;line([qx,qy+4],[qx,baseY-2]);arrow(qx,baseY,0,1);
+    ctx.textAlign="center";ctx.fillText("0",qx,baseY+font*1.06);
+    ctx.font="italic "+font+"px Georgia, serif";ctx.textAlign="right";
+    ctx.fillText("π",qx-5,baseY-font*.7);
+    const front=visible(q,cam.eye);
+    ctx.beginPath();ctx.arc(qx,qy,font*.24,0,2*Math.PI);
+    ctx.globalAlpha=front?1:0.68;ctx.fillStyle=colors.ink;ctx.strokeStyle="#fff";
+    ctx.fill();ctx.stroke();ctx.globalAlpha=1;
+    ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.strokeText("Q",qx-5,qy-4);ctx.fillText("Q",qx-5,qy-4);
+  }
+}
+function resize() {
+  const box=canvas.getBoundingClientRect(), ratio=window.devicePixelRatio||1;
+  width=box.width;height=box.height;
+  if(!width || !height) setPlaying(false);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);draw();
+}
+function animate(now) {
+  if(!playing) return;
+  if(previous) yaw+=Math.min(0.10,(now-previous)/1000)*(2*Math.PI/60);
+  previous=now;draw();frame=requestAnimationFrame(animate);
+}
+function setPlaying(value) {
+  if(value===playing) return;
+  playing=value;previous=0;byId("play").textContent=playing?"Pause":"Play";
+  byId("play").setAttribute("aria-pressed",String(playing));
+  if(playing) frame=requestAnimationFrame(animate); else cancelAnimationFrame(frame);
+}
+byId("play").onclick=()=>setPlaying(!playing);
+byId("reset").onclick=()=>{setPlaying(false);yaw=startYaw;pitch=startPitch;zoom=1;draw();};
+canvas.onpointerdown=e=>{setPlaying(false);drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{
+  if(!drag) return;
+  yaw-=(e.clientX-drag[0])*.011; pitch=Math.max(-1.53,Math.min(1.53,pitch+(e.clientY-drag[1])*.01));
+  drag=[e.clientX,e.clientY];draw();
+};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drag=null;};
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom*Math.exp(-e.deltaY*.0015)));draw();
+},{passive:false});
+function palette(on) {
+  dark=on;byId("dkL").checked=!on;byId("dkD").checked=on;
+  try {localStorage.setItem("darkCols",on?"1":"0");} catch(e) {}
+  draw();
+}
+byId("dkL").onchange=()=>palette(false);byId("dkD").onchange=()=>palette(true);
+byId("dkL").checked=!dark;byId("dkD").checked=dark;
+document.addEventListener("keydown",e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey || !(e.code==="Space" || e.key===" " || e.key==="Spacebar")) return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat) setPlaying(!playing);
+},true);
+if(embedded) {
+  window.addEventListener("message",e=>{
+    if(e.source!==parent) return;
+    if(e.data==="live-show") setPlaying(true);
+    else if(e.data==="live-hide") setPlaying(false);
+    else if(e.data==="live-toggle") setPlaying(!playing);
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey) return;
+    if(["ArrowLeft","ArrowRight","PageUp","PageDown","t","Escape"].includes(e.key)) {
+      e.preventDefault();e.stopImmediatePropagation();parent.postMessage("live-key:"+e.key,"*");
+    }
+  },true);
+}
+if(typeof ResizeObserver!=="undefined") new ResizeObserver(resize).observe(canvas);
+window.addEventListener("resize",resize);resize();
+if(!embedded) setPlaying(true);
+</script>
+<script>
+// ---------- full screen (whole page, so the controls stay; key f, Esc leaves) ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, el = d.documentElement, w = d.getElementById("fsW"), f = d.getElementById("fsF");
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!w || !f) return; if (!req || !exit) { w.closest(".fs").style.display = "none"; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const sync = () => { f.checked = on(); w.checked = !on(); };
+  const set = want => { if (want === on()) return sync(); try { const p = want ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(sync); } catch (e) { sync(); } };
+  f.onchange = () => set(true); w.onchange = () => set(false);
+  d.addEventListener("fullscreenchange", sync); d.addEventListener("webkitfullscreenchange", sync);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "f" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!on()); });
+  sync();
+})();
+</script>
+<script>
+// ---------- toolbox (the panel under the figure) shown or hidden; key t ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, s = d.getElementById("tbS"), h = d.getElementById("tbH"); if (!s || !h) return;
+  const set = hide => { d.body.classList.toggle("notools", hide); h.checked = hide; s.checked = !hide; window.dispatchEvent(new Event("resize")); };
+  s.onchange = () => set(false); h.onchange = () => set(true);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "t" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!d.body.classList.contains("notools")); });
+  if (/(^|[#&])notools\b/.test(location.hash)) set(true);
+})();
+</script>
+</body>
+</html>

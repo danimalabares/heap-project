@@ -51,8 +51,12 @@ SLOTS = [
      "rect": [0.47, 0.095, 0.52, 0.76], "model": "sym", "hash": "rot", "auto": {
         "seq": [{"key": "rot", "label": "&sigma;&tau; from <i>d</i>", "cap": "<i>M</i> seen from <i>d</i>. Thick: the link of <i>d</i>. Dotted: the axis.", "capm": "&sigma;&tau; = (a g c)(b e h): a third of a turn about the axis.", "cap2": "Again <i>M</i> seen from <i>d</i>: &sigma;&tau; keeps <i>d</i> and its link."}],
         "extra": []}},
+    # Part 6: the triangle beh with its two tetrahedra; on the second slide, what is left of them in the open set b,e,h != 0
+    {"title": "The case when Q lands", "rect": [0.02, 0.18, 0.37, 0.68], "model": "beh"},
+    {"title": "What landing in", "rect": [0.02, 0.18, 0.36, 0.68], "model": "beh"},
+    {"title": "The open set", "rect": [0.01, 0.19, 0.34, 0.51], "model": "beh", "hash": "open"},
 ]
-MODELS = {"2d": "from-a-vertex.html", "4d": "from-a-vertex-4d.html", "tets": "two-tetrahedra.html", "sym": "symmetries-of-m.html"}
+MODELS = {"2d": "from-a-vertex.html", "4d": "from-a-vertex-4d.html", "tets": "two-tetrahedra.html", "sym": "symmetries-of-m.html", "beh": "triangle-beh.html"}
 
 EMBED_CSS = """<style id="embed">
 h1,#info,.hint,aside,.fs,.tb,.dk,nav.models,.steer,details{display:none!important}
@@ -148,7 +152,8 @@ def pages_text(tmp):
 def detex(t):
     """A frame title as plain text."""
     t = re.sub(r"\\cite\{([^}]*)\}", r"[\1]", t)
-    t = t.replace("\\mathcal M", "M").replace("\\Pj", "P").replace("\\C", "C").replace("\\ne", "≠").replace("\\sigma", "σ").replace("\\tau", "τ")
+    t = re.sub(r"\\hyperlink\{[^}]*\}\{([^{}]*)\}", r"\1", t)
+    t = t.replace("\\mathcal M", "M").replace("\\Pj", "P").replace("\\SR", "SR").replace("\\C", "C").replace("\\ne", "≠").replace("\\sigma", "σ").replace("\\tau", "τ")
     t = re.sub(r"\\operatorname\{([^}]*)\}", r"\1 ", t)
     sup = {"2": "²", "3": "³", "7": "⁷"}
     t = re.sub(r"\^(\d)", lambda m: sup.get(m.group(1), "^" + m.group(1)), t)
@@ -168,8 +173,10 @@ def toc(titles):
         body = open(tex, encoding="utf-8").read().split("\\begin{document}", 1)[-1].split("\\end{document}")[0]
         body = re.sub(r"\\iffalse.*?\\fi\b", "", body, flags=re.S)
         body = "\n".join(l for l in body.splitlines() if not l.lstrip().startswith("%"))
-        for m in re.finditer(r"\\partslide\{(\d+)\}\{((?:[^{}]|\{[^{}]*\})*)\}|\\begin\{frame\}(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}", body):
-            if m.group(1):
+        for m in re.finditer(r"\\partslide\{(\d+)\}\{((?:[^{}]|\{[^{}]*\})*)\}|\\begin\{frame\}(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}|\\backupslide\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}", body):
+            if m.group(4):      # a divider of backup slides: its page starts with the word Backup
+                src.append(("Backup. %s" % detex(m.group(4)), True, "Backup"))
+            elif m.group(1):
                 src.append(("Part %s. %s" % (m.group(1), detex(m.group(2))), True, "Part" + m.group(1)))
             else:
                 src.append((detex(m.group(3)), False, detex(m.group(3))))
@@ -228,6 +235,8 @@ def prepare(model, cfg):
     html = html.replace("</body>", (EMBED_JS % json.dumps(cfg)) + "</body>", 1)
     if cfg.get("auto"):
         html = html.replace("<script>", "<script>window.AUTO=%s;</script><script>" % json.dumps(cfg["auto"]).replace("</", "<\\/"), 1)
+    if cfg.get("mark"):
+        html = html.replace("<script>", "<script>window.MARK=%s;</script><script>" % json.dumps(cfg["mark"]), 1)
     if cfg.get("hash"):
         html = html.replace("location.hash", '"#%s"' % cfg["hash"])
     return html
@@ -254,7 +263,7 @@ def main():
         page = next((i for i, t in enumerate(titles) if t and (squash(t[0]).endswith(squash(s["title"])) if s.get("tail") else squash(t[0]).startswith(squash(s["title"])))), None)
         if page is None:
             missing.append(s["title"]); continue
-        cfg = {"id": k, "auto": s.get("auto"), "click": s.get("click"), "spin": s.get("spin", False), "solo": s.get("solo", False), "full": s.get("full", False), "zoom": s.get("zoom"), "hash": s.get("hash")}
+        cfg = {"id": k, "auto": s.get("auto"), "click": s.get("click"), "spin": s.get("spin", False), "solo": s.get("solo", False), "full": s.get("full", False), "zoom": s.get("zoom"), "hash": s.get("hash"), "mark": s.get("mark")}
         models[k] = prepare(s["model"], cfg)
         slots.setdefault(page, []).append({"id": k, "rect": s["rect"], "full": bool(s.get("full")), "auto": bool(s.get("auto"))})
 
