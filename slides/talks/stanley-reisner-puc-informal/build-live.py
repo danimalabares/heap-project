@@ -173,8 +173,10 @@ def toc(titles):
         body = open(tex, encoding="utf-8").read().split("\\begin{document}", 1)[-1].split("\\end{document}")[0]
         body = re.sub(r"\\iffalse.*?\\fi\b", "", body, flags=re.S)
         body = "\n".join(l for l in body.splitlines() if not l.lstrip().startswith("%"))
-        for m in re.finditer(r"\\partslide\{(\d+)\}\{((?:[^{}]|\{[^{}]*\})*)\}|\\begin\{frame\}(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}|\\backupslide\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}", body):
-            if m.group(4):      # a divider of backup slides: its page starts with the word Backup
+        for m in re.finditer(r"\\partslide\{(\d+)\}\{((?:[^{}]|\{[^{}]*\})*)\}|\\begin\{frame\}(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}|\\backupslide\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}|(\\archiveslide)\{", body):
+            if m.group(5):      # the divider of the archived slides
+                src.append(("Archived slides", True, "Archived slides"))
+            elif m.group(4):      # a divider of backup slides: its page starts with the word Backup
                 src.append(("Backup. %s" % detex(m.group(4)), True, "Backup"))
             elif m.group(1):
                 src.append(("Part %s. %s" % (m.group(1), detex(m.group(2))), True, "Part" + m.group(1)))

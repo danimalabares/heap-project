@@ -11,6 +11,10 @@
 \newcommand{\backupslide}[3]{\begin{frame}[label=#1]\centering
 {\large Backup}\par\medskip{\huge #2\par}\par\vspace{6mm}
 \begin{minipage}{0.78\textwidth}\centering #3\end{minipage}\end{frame}}
+% The divider of the archived slides: text. build-live.py reads it for the contents.
+\newcommand{\archiveslide}[1]{\begin{frame}[label=archive]\centering
+{\huge Archived slides\par}\par\vspace{6mm}
+\begin{minipage}{0.78\textwidth}\centering #1\end{minipage}\end{frame}}
 % The link of b, drawn flat (the picture of Part 2), at a given scale.
 \newcommand{\linkofb}[1]{\begin{tikzpicture}[scale=#1,line join=round]
 \coordinate (g) at (0,3.3);
@@ -145,7 +149,7 @@ Simplicial spheres of dimension \(1\), \(2\) and \(3\).
 \textbf{A \(3\)-sphere.}\\ 8 vertices, 28 edges, 40 triangles, 20 tetrahedra.
 \end{column}
 \end{columns}
-\src{\textcolor{red}{I did not confirm the incidence relations in any picture of this talk.}}
+\src{\textcolor{red}{Red means I haven't checked this statement or slide. I did not confirm the incidence relations in any picture of this talk.}}
 \end{frame}
 
 \begin{frame}[label=linkdef]{Links}
@@ -2803,6 +2807,10 @@ Two points of \(\mathcal H\): \ \(x\), the point of \(\SR(\mathcal M)\), and \(\
 \printbibliography[heading=none]
 \end{frame}
 
+% 4 Dec 2026, at Daniel's request: the backup and the archived slides are not counted. The total in the
+% lower-right corner is the number of slides up to here, and the slides after this point carry no number.
+\newcounter{mainslides}\setcounter{mainslides}{\value{framenumber}}
+\setbeamertemplate{footline}{}
 % Backup since 2 Dec: it was Part 3, then Part 7; Daniel does not present this proof. The frame Motivation went to Part 1.
 \backupslide{backupcy}{Why the smooth fibre is Calabi--Yau}{Not part of the talk. A smoothing of the scheme of a triangulated \(3\)-sphere is a Calabi--Yau threefold \cite[Theorem 0.2.1]{Fausk}: the scheme of a sphere has a trivial dualizing sheaf, and this passes to a smoothing.}
 
@@ -3198,6 +3206,9 @@ The picture is the surface of a ball. The missing tetrahedra fill the inside.
 \end{frame}
 \fi
 
+% 4 Dec 2026, at Daniel's request: the archived slides are split from the backup by a divider of their own.
+\archiveslide{Not part of the talk. These slides were made while the talk was being prepared and were not used in the end. They are kept here as they were.}
+
 \begin{frame}{\(T^2\) is a sum of \(27\) lines}
 \textbf{\(G\) acts on \(T^2\)}, because it permutes the variables. So \(T^2\) is a representation of \(G\). Does it contain the trivial representation?
 \par
@@ -3518,4 +3529,5 @@ Its elements: first-order deformations of \(\SR(\mathcal M)\), up to change of c
 \end{frame}
 
 % Above: frames kept after the references, not part of the talk.
+\setcounter{framenumber}{\value{mainslides}}
 \end{document}
