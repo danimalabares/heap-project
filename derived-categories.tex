@@ -2161,6 +2161,1079 @@ has a right adjoint in suitable
 derived categories. This is the
 exceptional inverse image $f^!$.
 
+\section{Sheaf functors and duality}
+\label{section-sheaf-functors-duality}
+%% speaker: Jethro van Ekeren, IMPA
+%% place: Homological Algebra, IMPA
+%% date: December 4, 2026
+
+Lecture of 4 December 2026, the last one
+of Jethro van Ekeren's course on
+homological algebra at IMPA. It
+continues Section
+\ref{section-right-derived-functors}.
+
+\medskip\noindent
+{\bf Sources.} Daniel's written notes
+cover the whole lecture and give its
+order. An automatic transcript of the
+audio recording (121 minutes, one file)
+supplies the spoken remarks. It is
+thin: formulas are inaudible, there are
+long silences of board writing, and
+almost nothing was caught during the
+second half of the proof of Poincar\'e
+duality. The end of the final remarks
+and most of the addendum on
+$D$-modules rest on it. There are no
+board photographs. Jethro's course notes
+\cite{vanEkerenHomologicalAlgebra2026}
+have, for this lecture, only the line
+of Section 9.7 asking to read
+\cite[Proposition 2.56]{huybrechts-fm}.
+Statements were checked against
+\cite{huybrechts-fm},
+\cite{achar-perverse},
+\cite{hotta-takeuchi-tanisaki},
+\cite{Hartshorne} and
+\cite{stacks-project}; the exact
+number is given each time. Paragraphs
+marked {\it editorial} were added
+afterwards and were not said in the
+lecture; {\it spoken} marks remarks
+found only in the recording.
+
+\medskip\noindent
+{\bf Big picture.} The derived category
+pays off when functors come in adjoint
+pairs. A map $f:X\to Y$ of spaces gives
+four functors on sheaves: pullback
+$f^{-1}$ and pushforward $f_*$, which
+are adjoint, and the pushforward with
+proper support $f_!$, which has an
+adjoint $f^!$ only after deriving.
+Computing $p^!$ of the one-dimensional
+vector space for the map $p$ from $X$ to
+a point gives the dualizing object of
+$X$. For constant coefficients on an
+oriented manifold this is the constant
+sheaf shifted by the dimension, and the
+adjunction becomes Poincar\'e duality.
+For coherent sheaves on a smooth
+projective variety it is the sheaf of
+top degree holomorphic forms, shifted
+by the dimension, and the same three
+lines give Serre duality.
+
+\medskip\noindent
+{\bf Ext is Hom in the derived
+category.} The lecture started with
+something left from last class.
+
+\begin{proposition}
+\label{proposition-ext-is-derived-hom}
+Let $\mathcal{A}$ be an abelian
+category with enough injectives and
+let $A$, $B$ be objects of
+$\mathcal{A}$, seen as complexes in
+degree zero. Then
+$$
+\operatorname{Hom}_{D^+(\mathcal{A})}
+(A,B[n])\cong
+\operatorname{Ext}^n_{\mathcal{A}}(A,B).
+$$
+\end{proposition}
+
+\noindent
+This is
+\cite[Proposition 2.56]{huybrechts-fm}.
+Here $B[n]$ is $B$ sitting in degree
+$-n$.
+
+\begin{proof}
+Recall that
+$\operatorname{Ext}^n(A,B)$ is computed
+by taking an injective resolution
+$B\to I^\bullet$, applying
+$\operatorname{Hom}(A,-)$ term by term
+and taking cohomology in degree $n$.
+In the derived category $B$ is
+isomorphic to $I^\bullet$, so
+$$
+\operatorname{Hom}_{D^+(\mathcal{A})}
+(A,B[n])\cong
+\operatorname{Hom}_{D^+(\mathcal{A})}
+(A,I^\bullet[n]).
+$$
+By the proposition of last class
+(Section
+\ref{section-right-derived-functors}:
+maps into a bounded below complex of
+injectives are the same in the derived
+category and in the homotopy category)
+the right hand side is
+$$
+\operatorname{Hom}_{K(\mathcal{A})}
+(A,I^\bullet[n]).
+$$
+A chain map from $A$ to
+$I^\bullet[n]$ is a map
+$f:A\to I^n$ with $d\circ f=0$.
+A homotopy is a map $h:A\to I^{n-1}$,
+and it changes $f$ by $d\circ h$. So
+chain maps up to homotopy are the
+kernel modulo the image, that is the
+cohomology in degree $n$ of the complex
+$\operatorname{Hom}(A,I^\bullet)$.
+\end{proof}
+
+\medskip\noindent
+{\it Spoken.} It is quite a funny thing
+to think about: $A$ sits in degree
+zero and $B[n]$ in another degree, so
+as literal chain complexes the only map
+between them is zero, but in the
+derived world there can be non-trivial
+maps. A student asked whether the
+isomorphism is natural in $B$, since an
+injective resolution was chosen. Jethro:
+``I really hope it is''; any morphism
+$B\to B'$ induces a morphism of
+injective resolutions, and one uses the
+same resolution to compute Ext and to
+compute in the homotopy category.
+``There is much more that could be
+said about that.''
+
+\medskip\noindent
+{\bf Pushforward and pullback.}
+Let $X$, $Y$ be topological spaces and
+$f:X\to Y$ a continuous function. Write
+$\operatorname{Sh}_X$ and
+$\operatorname{Sh}_Y$ for the categories
+of sheaves of (say)
+$\mathbb{C}$-vector spaces. The
+pushforward is the functor
+$f_*:\operatorname{Sh}_X\to
+\operatorname{Sh}_Y$ with
+$$
+f_*\mathcal{F}(U)
+=\mathcal{F}(f^{-1}(U)).
+$$
+It has a left adjoint, the pullback,
+written $f^{-1}$ from now on (in the
+lecture it was first written $f^*$; see
+the clash of notation below):
+$$
+\operatorname{Hom}_{\operatorname{Sh}_X}
+(f^{-1}\mathcal{G},\mathcal{F})\cong
+\operatorname{Hom}_{\operatorname{Sh}_Y}
+(\mathcal{G},f_*\mathcal{F})
+$$
+for $\mathcal{F}$ in
+$\operatorname{Sh}_X$ and $\mathcal{G}$
+in $\operatorname{Sh}_Y$. The
+construction of $f^{-1}\mathcal{G}$ is
+$$
+f^{-1}\mathcal{G}(U)
+=\operatorname{colim}_{V\supset f(U)}
+\mathcal{G}(V),
+$$
+followed by sheafification
+\cite[Definition 1.2.1]{achar-perverse}.
+The functor $f^{-1}$ is quite nice: it
+is exact. On the other hand $f_*$ is
+in general only left exact
+\cite[Lemma 1.2.2]{achar-perverse}.
+Indeed, if $p:X\to *$ is the map to a
+point, then
+$$
+p_*\mathcal{F}=\Gamma(X,\mathcal{F}).
+$$
+
+\medskip\noindent
+{\bf Modules over the structure sheaf.}
+Let now $X$, $Y$ be varieties (or
+ringed spaces), $\mathcal{F}$ an
+$\mathcal{O}_X$-module and $\mathcal{G}$
+an $\mathcal{O}_Y$-module. Then
+$f_*\mathcal{F}$ becomes an
+$\mathcal{O}_Y$-module in a natural way.
+Indeed $f$ should give a way to pull
+back functions, so there should be a
+morphism
+$$
+f^{-1}\mathcal{O}_Y\to\mathcal{O}_X
+$$
+in $\operatorname{Sh}_X$, which by the
+adjunction is the same as a morphism
+\begin{equation}
+\label{equation-structure-sheaf-map}
+\mathcal{O}_Y\to f_*\mathcal{O}_X.
+\end{equation}
+Certainly $f_*\mathcal{F}$ is an
+$f_*\mathcal{O}_X$-module, and it
+becomes an $\mathcal{O}_Y$-module via
+(\ref{equation-structure-sheaf-map}).
+
+On the other hand $f^{-1}\mathcal{G}$
+is only an $f^{-1}\mathcal{O}_Y$-module.
+To turn it into an
+$\mathcal{O}_X$-module one defines
+$$
+f^*\mathcal{G}=\mathcal{O}_X
+\otimes_{f^{-1}\mathcal{O}_Y}
+f^{-1}\mathcal{G}.
+$$
+This is the clash of notation: $f^*$
+is kept for this functor on modules,
+and the pullback of sheaves that
+satisfies the first adjunction is
+$f^{-1}$.
+
+\medskip\noindent
+{\bf Daniel's note.} The reason why we
+have to tensor with
+$\mathcal{O}_X$ for the pullback
+and not for the pushforward is literally
+the direction of the arrows: on the
+pushforward case we have an arrow
+$\mathcal{O}_Y\to f_*\mathcal{O}_X$,
+which tells us how functions in
+$\mathcal{O}_Y$ act on
+$f_*\mathcal{O}_X$. On the pullback, we
+get $f^{-1}\mathcal{O}_Y\to
+\mathcal{O}_X$, which says nothing about
+how $f^{-1}\mathcal{O}_Y$ be a
+$\mathcal{O}_X$ module.
+
+\medskip\noindent
+{\it Spoken.} (Answering a question
+that is inaudible in the recording;
+the example seems to be a line in the
+plane.) With the plain pullback you
+have a sheaf on the new space, but you
+are only allowed to multiply its
+sections by functions coming from the
+old one: ``it's as if you've never
+really left the line''. Having gone to
+another geometric space, you want to
+allow yourself the natural operation
+there, multiplying by its functions.
+The plain pullback is still there in
+the background and takes part in the
+arguments. But, for example, the plain
+pullback of a vector bundle has no
+chance of being a vector bundle,
+because for that you need to multiply
+by all functions. A more abstract
+answer: in categories of
+$\mathcal{O}$-modules one needs the
+tensored pullback to get an
+adjunction.
+
+\medskip\noindent
+Because the tensor product tends to be
+only right exact,
+$$
+f^*:\mathcal{O}_Y\operatorname{-mod}\to
+\mathcal{O}_X\operatorname{-mod}
+$$
+is right exact. There is again an
+adjunction
+$$
+\operatorname{Hom}_{\mathcal{O}_X}
+(f^*\mathcal{G},\mathcal{F})\cong
+\operatorname{Hom}_{\mathcal{O}_Y}
+(\mathcal{G},f_*\mathcal{F}).
+$$
+Compare with the adjunction for
+$f^{-1}$, which concerns all sheaves in
+$\operatorname{Sh}_X$ and
+$\operatorname{Sh}_Y$; this one is
+about $\mathcal{O}_X$-modules and
+$\mathcal{O}_Y$-modules.
+
+\medskip\noindent
+{\bf Pushforward with compact support.}
+A variant of $f_*$. For $\mathcal{F}$
+in $\operatorname{Sh}_X$ let
+$f_!\mathcal{F}(U)$ be the set of
+sections $s$ in
+$\mathcal{F}(f^{-1}(U))$ such that the
+restriction of $f$ to the support of
+$s$ is a proper map
+$$
+\operatorname{supp}(s)\to U.
+$$
+The point is that we do as before,
+consider $f^{-1}(U)$ and apply
+$\mathcal{F}$ to that, but now we only
+take some of the sections. The
+definition was not motivated in the
+lecture. It is
+\cite[Definition 1.2.1]{achar-perverse}.
+
+\medskip\noindent
+{\it Spoken.} The exclamation mark is
+read ``shriek''. A map is proper when
+the preimage of a compact set is
+compact. ``One really needs quite a
+lot of time to absorb and digest this
+definition.''
+
+If $f$ is proper then $f_!=f_*$. The
+functor $f_!$ is called pushforward
+with compact support, or proper
+pushforward. In particular it expresses
+the sections with compact support:
+$\Gamma_c(X,\mathcal{F})$ is the set of
+$s$ in $\Gamma(X,\mathcal{F})$ whose
+support is compact. Indeed, if
+$p:X\to *$ then
+$p_!\mathcal{F}
+=\Gamma_c(X,\mathcal{F})$.
+Like $f_*$, the functor $f_!$ is left
+exact \cite[Lemma 1.2.2]{achar-perverse},
+so there are derived functors
+$$
+Rf_*,\ Rf_!:
+D^+(\operatorname{Sh}_X)\to
+D^+(\operatorname{Sh}_Y).
+$$
+
+\medskip\noindent
+{\bf Verdier duality.} The proper
+pushforward $f_!$ has no adjoint (as
+far as Jethro knows), but its derived
+functor does.
+
+\begin{theorem}
+\label{theorem-upper-shriek}
+The functor
+$Rf_!:D^+(\operatorname{Sh}_X)\to
+D^+(\operatorname{Sh}_Y)$ has a right
+adjoint
+$$
+f^!:D^+(\operatorname{Sh}_Y)\to
+D^+(\operatorname{Sh}_X).
+$$
+\end{theorem}
+
+\noindent
+{\it Editorial.} The lecture gave no
+hypotheses. In
+\cite[Theorem C.2.9]
+{hotta-takeuchi-tanisaki} the spaces
+are locally compact and Hausdorff and
+$f_!$ has finite cohomological
+dimension; the same theorem with the
+same hypotheses is
+\cite[Theorem 1.5.4]{achar-perverse},
+where it is attributed to Verdier. A
+locally closed subset of a manifold of
+dimension $n$ satisfies the dimension
+hypothesis
+\cite[Proposition 1.5.3]{achar-perverse}.
+Neither book proves the theorem in
+full; both refer to Kashiwara and
+Schapira's book on sheaves on
+manifolds.
+
+\medskip\noindent
+{\it Spoken.} The functor $f^!$ is
+called the exceptional inverse image.
+The usual pushforward had a left
+adjoint; the derived proper
+pushforward has not a left adjoint but
+a right adjoint. A student asked
+whether the usual adjunction survives
+deriving, which led to the next
+remark.
+
+\begin{remark}
+\label{remark-derived-pullback-adjoint}
+The derived pullback
+$Lf^*:D(\operatorname{Sh}_Y)\to
+D(\operatorname{Sh}_X)$ is left adjoint
+to $Rf_*$. [With a caveat: we don't
+know whether this is only true in the
+bounded derived categories of
+$\operatorname{Coh}_X$,
+$\operatorname{Coh}_Y$. But at least
+there's a statement along these lines.]
+\end{remark}
+
+\noindent
+{\it Spoken.} Jethro's worry, as far as
+it can be heard: deriving $f^*$ needs
+resolutions to the left, and vector
+bundles are nice for that because they
+are locally free, free modules are
+flat, and the tensor product is exact
+on them; restricting to coherent
+sheaves with finite resolutions by
+vector bundles avoids infinitely long
+resolutions in the negative direction.
+``All of which is to say that there's
+a lot of details in this.''
+
+
+\noindent
+{\it Editorial answer to the caveat.}
+For a morphism of ringed spaces the
+adjunction holds on the unbounded
+derived categories of
+$\mathcal{O}$-modules
+\cite[Lemma 20.28.1, Tag 079W]
+{stacks-project}. For bounded derived
+categories of coherent sheaves, with
+$X$ and $Y$ smooth projective, it is
+part of
+\cite[Corollary 3.35]{huybrechts-fm}.
+So it is not special to the coherent
+bounded case.
+
+Recall that coherent sheaves are
+basically vector bundles: they have a
+resolution by vector bundles.
+
+\begin{theorem}
+\label{theorem-upper-shriek-manifold}
+If $X$ is a smooth orientable manifold
+of dimension $n$ and $p:X\to *$, then
+$$
+p^!(\mathbb{C})
+=\underline{\mathbb{C}}_X[n].
+$$
+\end{theorem}
+
+\noindent
+{\it Editorial.} Without orientation,
+$p^!$ of the coefficients is the
+orientation sheaf of $X$ shifted by
+$n$, a locally constant sheaf of rank
+one
+\cite[Proposition C.2.12 and
+Definition C.2.13]
+{hotta-takeuchi-tanisaki},
+\cite[Theorem 1.5.11]{achar-perverse}.
+An orientation trivializes it.
+
+These two theorems together are
+``Verdier duality'', which is a huge
+generalization of Poincar\'e duality.
+
+\begin{theorem}[Poincar\'e duality]
+\label{theorem-poincare-duality}
+If $X$ is a smooth orientable
+$n$-dimensional manifold, then
+$$
+H^i_c(X)^*\cong H^{n-i}(X)
+$$
+for $i=0,\ldots,n$.
+\end{theorem}
+
+\noindent
+Recall that
+$H^i(X)=R^i\Gamma
+(X,\underline{\mathbb{C}}_X)$ and
+$H^i_c(X)=R^i\Gamma_c
+(X,\underline{\mathbb{C}}_X)$.
+
+\begin{proof}
+Write $p:X\to *$,
+$\omega_X=p^!(\mathbb{C})$, so that
+$\omega_X\cong
+\underline{\mathbb{C}}_X[n]$ by Theorem
+\ref{theorem-upper-shriek-manifold},
+and $D(X)=D^+(\operatorname{Sh}_X)$.
+Since $Rp_!\mathcal{F}
+=R\Gamma_c(X,\mathcal{F})$, the
+adjunction of Theorem
+\ref{theorem-upper-shriek} says
+\begin{equation}
+\label{equation-verdier-adjunction-point}
+\operatorname{Hom}_{D(X)}
+(\mathcal{F},\omega_X)\cong
+\operatorname{Hom}_{D(*)}
+(R\Gamma_c(X,\mathcal{F}),\mathbb{C}).
+\end{equation}
+Concretely $R\Gamma_c(X,\mathcal{F})$
+is the complex of vector spaces
+$$
+0\to\Gamma_c(X,I^0)\to
+\Gamma_c(X,I^1)\to\cdots
+$$
+where $I^\bullet$ is some injective
+resolution of $\mathcal{F}$.
+
+Now, sheaves over a point are vector
+spaces, and in the category of vector
+spaces any object is injective. So
+$\mathbb{C}$ is a complex of
+injectives, and maps into it in $D(*)$
+are chain maps up to homotopy. This
+gives
+$$
+\operatorname{Hom}_{D(*)}
+(R\Gamma_c(X,\mathcal{F}),\mathbb{C})
+=R^0\Gamma_c(X,\mathcal{F})^*.
+$$
+Confirming this was left as an
+exercise. By a similar argument, for
+the shifted sheaf,
+\begin{equation}
+\label{equation-verdier-adjunction-shift}
+\operatorname{Hom}_{D(X)}
+(\mathcal{F}[i],\omega_X)\cong
+H^i_c(X,\mathcal{F})^*.
+\end{equation}
+
+Take
+$\mathcal{F}=\underline{\mathbb{C}}_X$.
+A morphism from
+$\underline{\mathbb{C}}_X$ to a sheaf
+$\mathcal{G}$ consists of compatible
+maps
+$\underline{\mathbb{C}}_X(U)\to
+\mathcal{G}(U)$, each determined by
+where $1$ goes, so it is the same as a
+global section:
+$$
+\operatorname{Hom}_{\operatorname{Sh}_X}
+(\underline{\mathbb{C}}_X,\mathcal{G})
+\cong\Gamma(X,\mathcal{G}).
+$$
+Hence the derived functors of
+$\operatorname{Hom}
+(\underline{\mathbb{C}}_X,-)$ are those
+of $\Gamma(X,-)$, and by Proposition
+\ref{proposition-ext-is-derived-hom}
+the left hand side of
+(\ref{equation-verdier-adjunction-shift})
+is
+$$
+\begin{aligned}
+\operatorname{Hom}_{D(X)}
+(\underline{\mathbb{C}}_X[i],
+\underline{\mathbb{C}}_X[n])
+&\cong\operatorname{Hom}_{D(X)}
+(\underline{\mathbb{C}}_X,
+\underline{\mathbb{C}}_X[n-i]) \\
+&=R^{n-i}\Gamma
+(X,\underline{\mathbb{C}}_X) \\
+&=H^{n-i}(X).
+\end{aligned}
+$$
+The right hand side is $H^i_c(X)^*$.
+\end{proof}
+
+\medskip\noindent
+{\it Editorial solution of the
+exercise.} Let $V^\bullet$ be a complex
+of vector spaces. A chain map from
+$V^\bullet$ to $\mathbb{C}$ in degree
+zero is a linear map $f:V^0\to
+\mathbb{C}$ that vanishes on the image
+of $V^{-1}$. A homotopy is a linear map
+$h:V^1\to\mathbb{C}$, and it changes
+$f$ by $h\circ d$. Linear maps on $V^0$
+of the form $h\circ d$ are exactly
+those vanishing on the kernel of $d$,
+since every linear map on the image of
+$d$ extends to $V^1$. So chain maps up
+to homotopy are the linear maps on
+$\ker d$ that vanish on the image of
+$V^{-1}$, that is the dual of
+$H^0(V^\bullet)$. For $V^\bullet[i]$
+the same argument gives the dual of
+$H^i(V^\bullet)$.
+
+\medskip\noindent
+{\bf The coherent case.} Now let $X$ be
+a smooth compact complex algebraic
+variety of dimension $n$ (for example
+$X\subset\mathbb{P}^N$). Then
+$p:X\to *$ is proper, and $p_!=p_*$.
+The functor
+$$
+Rp_*:D(\operatorname{Coh}_X)\to
+D(\operatorname{Coh}_*)
+$$
+has a right adjoint $p^!$.
+
+\begin{theorem}
+\label{theorem-upper-shriek-coherent}
+In $D(\operatorname{Coh}_X)$,
+$$
+p^!(\mathbb{C})\cong\Omega^n_X[n],
+$$
+the sheaf of holomorphic $n$-forms,
+shifted by $n$.
+\end{theorem}
+
+\medskip\noindent
+{\bf Daniel's note.} Probably the most
+important for me today! Where does this
+come from? Is this in Achar's book?
+Stacks Project, I gues...
+
+\medskip\noindent
+{\bf Editorial answer.} It is
+Grothendieck duality, the coherent
+counterpart of Verdier duality.
+It is not in Achar's book, which works
+with sheaves of vector spaces on
+topological spaces. For a morphism
+$f:X\to Y$ of smooth projective
+varieties,
+\cite[Theorem 3.34 and Corollary 3.35]
+{huybrechts-fm} say that
+$Rf_*:D^b(X)\to D^b(Y)$ has the right
+adjoint
+$$
+f^!(E)=Lf^*(E)\otimes\omega_f[\dim f],
+$$
+where $\omega_f=\omega_X\otimes
+f^*\omega_Y^*$ and
+$\dim f=\dim X-\dim Y$. For $Y$ a
+point this is the theorem above.
+Huybrechts does not prove it and refers
+to Hartshorne's {\it Residues and
+Duality} and to Conrad's
+{\it Grothendieck duality and base
+change}. In the Stacks Project it is
+\cite[Tag 0BRT]{stacks-project}: for a
+smooth proper morphism $f:X\to S$ of
+relative dimension $d$ to a Noetherian
+scheme, the right adjoint of $Rf_*$
+sends $\mathcal{O}_S$ to
+$\wedge^d\Omega_{X/S}[d]$.
+
+\medskip\noindent
+{\bf Daniel's question.} Why do we need
+the derived category for this? Well, by
+definition, but a singular variety also
+needs its dualizing sheaf, is this
+defined only as an object in the
+derived category?
+
+\medskip\noindent
+{\bf Editorial answer.} For a singular
+projective variety $X$ of dimension $n$
+there are two objects. The dualizing
+complex is $p^!$ of the base field; it
+is an object of the derived category
+and in general has several nonzero
+cohomology sheaves. The dualizing sheaf
+is an honest coherent sheaf: it is the
+leftmost nonvanishing cohomology sheaf
+of the dualizing complex
+\cite[Tag 0AWH]{stacks-project},
+and Hartshorne defines it without
+derived categories, by asking for
+duality in top degree only,
+$\operatorname{Hom}(\mathcal{F},
+\omega_X^\circ)\cong
+H^n(X,\mathcal{F})^*$. It exists for
+every projective scheme
+\cite[III, Proposition 7.5]{Hartshorne}.
+The dualizing complex is the shifted
+dualizing sheaf exactly when $X$ is
+Cohen--Macaulay
+\cite[Tag 0AWT]{stacks-project};
+equivalently, the maps
+$\operatorname{Ext}^i(\mathcal{F},
+\omega_X^\circ)\to
+H^{n-i}(X,\mathcal{F})^*$ are
+isomorphisms for all $i$ exactly when
+$X$ is Cohen--Macaulay and
+equidimensional
+\cite[III, Theorem 7.6]{Hartshorne}.
+So the derived category is needed for
+duality in all degrees on a variety
+that is not Cohen--Macaulay; for smooth
+$X$ it is a convenience, and the proof
+below is three lines because of it.
+
+\medskip\noindent
+{\bf Serre duality.} As above, for a
+coherent sheaf $\mathcal{F}$ on $X$
+the adjunction gives
+\begin{equation}
+\label{equation-serre-adjunction}
+H^i(X,\mathcal{F})^*\cong
+\operatorname{Hom}_{D(\operatorname{Coh}_X)}
+(\mathcal{F},\Omega^n_X[n-i]),
+\end{equation}
+and the right hand side is
+$\operatorname{Ext}^{n-i}
+(\mathcal{F},\Omega^n_X)$ by
+Proposition
+\ref{proposition-ext-is-derived-hom}.
+Assume $\mathcal{F}$ is a vector
+bundle. Then for any $\mathcal{G}$
+$$
+\operatorname{Hom}_{\mathcal{O}_X}
+(\mathcal{F},\mathcal{G})\cong
+\Gamma(X,\mathcal{F}^\vee\otimes
+\mathcal{G}),
+$$
+and tensoring with
+$\mathcal{F}^\vee$ is exact, so
+passing to derived functors
+$$
+\operatorname{Ext}^j_{\mathcal{O}_X}
+(\mathcal{F},\mathcal{G})
+=H^j(X,\mathcal{F}^\vee\otimes
+\mathcal{G})
+$$
+\cite[III, Propositions 6.3 and 6.7]
+{Hartshorne}. With
+$\mathcal{G}=\Omega^n_X$ and $j=n-i$
+this turns
+(\ref{equation-serre-adjunction}) into
+the following.
+
+\begin{theorem}[Serre duality]
+\label{theorem-serre-duality}
+Let $\mathcal{F}$ be a vector bundle on
+the projective variety $X$, smooth of
+dimension $n$. Then
+$$
+H^i(X,\mathcal{F})^*\cong
+H^{n-i}(X,\mathcal{F}^\vee\otimes
+\Omega^n_X).
+$$
+\end{theorem}
+
+\noindent
+This is
+\cite[III, Corollaries 7.7 and 7.12]
+{Hartshorne}; the derived category
+version is
+\cite[Theorem 3.12]{huybrechts-fm}.
+
+\medskip\noindent
+{\it Spoken.} The groups
+$H^i(X,\mathcal{F})$ are finite
+dimensional by the Cartan--Serre
+theorem proved earlier in the course,
+so taking duals is harmless. The
+sequence of arguments is formally the
+same as for Poincar\'e duality.
+
+\medskip\noindent
+{\bf Final remarks: two dualizing
+complexes.} Objects like
+$\omega_X=p^!(\mathbb{C})$ have a name:
+dualizing sheaf, or rather dualizing
+complex. A smooth complex variety $X$
+of complex dimension $n$ now has two of
+them. As a smooth real manifold its
+real dimension is $2n$, so the
+topological one is
+$\underline{\mathbb{C}}_X[2n]$, in
+degree $-2n$; and the top degree of
+smooth differential forms is $2n$.
+(Daniel's notes have $[n]$ here; Jethro
+corrected himself aloud: ``Complex
+dimension, it says $n$. So the real
+dimension, $2n$. Sorry.'') The
+coherent one is
+$\Omega^n_{\mathrm{hol}}[n]$, the
+holomorphic $n$-forms in degree $-n$.
+What is the relationship?
+
+Recall the de Rham resolution, with
+$\Omega^k_X$ the sheaf of smooth
+$k$-forms and
+$\Omega^k_X=\Lambda^k\Omega^1_X$:
+$$
+\xymatrix{
+& \underline{\mathbb{C}}_X \ar[d] \\
+0 \ar[r] & \Omega^0_X \ar[r]
+& \Omega^1_X \ar[r] & \cdots
+}
+$$
+``In the derived perspective, we think
+of this as a quasi isomorphism'':
+$$
+\underline{\mathbb{C}}_X[2n]
+\to\Omega^\bullet_X[2n].
+$$
+
+\medskip\noindent
+{\bf Daniel's note.} That's
+{\it golden}!!! this makes me think
+that the whole trip of Dolbeault-de
+Rham (and misha's L\_2 resolution for
+Nadel vanishing...) theorems is
+precisely what motivates this whole
+theory of the persverse sheaves... WE
+MUST DISCUSS THIS!!!!!
+
+\medskip\noindent
+{\bf Editorial answer.} For the derived
+category the answer is yes, and it is
+the note of Section
+\ref{section-right-derived-functors}
+again: a resolution is a
+quasi-isomorphism, so in the derived
+category the sheaf {\it is} its
+resolution, and a resolution by
+acyclic sheaves (smooth forms, or
+forms with locally square integrable
+coefficients) computes $R\Gamma$ term
+by term. The theorems of de Rham and
+Dolbeault are instances. For perverse
+sheaves the link is the de Rham
+functor of the addendum below, which
+sends a bundle with flat connection to
+its de Rham complex; it is that
+functor, and not the resolutions
+alone, that produces them. To discuss.
+
+\medskip\noindent
+To relate the two, choose local
+holomorphic coordinates
+$z_1,\ldots,z_n$, write
+$z_j=x_j+iy_j$, and take the conjugate
+coordinates $\bar z_j$. This gives
+$2n$ coordinates. Define
+$$
+\Omega^{p,q}_X\subset\Omega^{p+q}_X
+$$
+as the forms which are locally sums of
+terms
+$$
+f\,dz_{i_1}\wedge\cdots\wedge dz_{i_p}
+\wedge d\bar z_{j_1}\wedge\cdots\wedge
+d\bar z_{j_q}
+$$
+with smooth coefficient $f$.
+(Daniel's notes stop here; the rest of
+this paragraph is {\it spoken}.) The
+differential of a function is a sum of
+$2n$ partial derivatives; in the
+coordinates $z_j$, $\bar z_j$ it
+splits as
+$$
+df=\sum_j\frac{\partial f}
+{\partial z_j}dz_j+\sum_j
+\frac{\partial f}{\partial\bar z_j}
+d\bar z_j=\partial f+\bar\partial f,
+$$
+and $\partial$, $\bar\partial$ extend
+to all forms. On forms of type $(n,q)$
+any holomorphic derivative collides
+with one of $dz_1,\ldots,dz_n$ and
+kills the form, so only $\bar\partial$
+is left. So the forms of type
+$(n,\bullet)$ are a subcomplex of
+$\Omega^\bullet_X[2n]$, and the
+holomorphic $n$-forms, sitting in
+degree $-n$, map into it by another
+quasi-isomorphism:
+$$
+\Omega^n_{\mathrm{hol}}[n]\to
+\Omega^{n,\bullet}_X[n]\subset
+\Omega^\bullet_X[2n].
+$$
+Jethro stopped there: ``I don't really
+know the moral of this.''
+
+\medskip\noindent
+{\it Editorial.} The first arrow is
+the Dolbeault resolution of
+$\Omega^n_{\mathrm{hol}}$. The
+composite gives a map in the derived
+category from the coherent dualizing
+complex to the topological one,
+$\Omega^n_{\mathrm{hol}}[n]\to
+\underline{\mathbb{C}}_X[2n]$. It is
+not a quasi-isomorphism. This reading
+of what was on the board is mine; the
+formulas are inaudible in the
+recording.
+
+\medskip\noindent
+{\bf References suggested.} Asked where
+to read about this, Jethro said he was
+not sure what the best source is.
+\cite{huybrechts-fm}: his source for
+derived categories and, he thinks, the
+best introduction to them; it goes in
+the direction of coherent sheaves,
+states duality and says to look up the
+proof somewhere, and assumes a lot of
+background. The book on $D$-modules by
+``these three Japanese guys''
+\cite{hotta-takeuchi-tanisaki}.
+Hartshorne's {\it Residues and
+Duality}, the original reference, not
+a great place to learn. ``These are
+both great books to try and read'': in
+the process one goes back and looks up
+other things. He wondered whether
+\cite{Hartshorne} has a version,
+``probably not the derived
+categorical''. ({\it Editorial:} it
+does, Chapter III, Section 7, without
+derived categories.)
+
+\medskip\noindent
+{\bf Addendum: D-modules.} (After the
+end of the lecture proper.) The theory
+of $D$-modules is developed entirely in
+terms of derived categories; there is
+no way to learn it without them. In
+the same way that a coherent sheaf is
+a fancy vector bundle, a $D$-module is
+a fancy vector bundle with a
+connection, more precisely with an
+integrable connection.
+
+{\it Spoken.} A connection is a way of
+differentiating sections. Another way
+to say it: one singles out certain
+sections, called flat, whose derivative
+is declared to be zero; the derivative
+of a function times a flat section is
+then forced by the product rule, and
+this determines how to differentiate
+all sections. Through a point of a
+fibre there is a unique local flat
+section. Extending it along a loop in
+the base one comes back somewhere else
+in the original fibre, and if the
+connection is integrable the result
+only depends on the homotopy class of
+the loop. (A student: this is parallel
+transport. Jethro: same idea; there
+are a few variants, holonomy, parallel
+transport.) So one gets a map
+$$
+\pi_1(X,p)\to
+\operatorname{End}(E_p),
+$$
+a representation of the fundamental
+group on the fibre $E_p$.
+
+The Riemann--Hilbert problem asks: is
+any representation of $\pi_1$ realised
+by a connection?
+
+\medskip\noindent
+{\bf Daniel's note.} This is still
+open.
+
+\medskip\noindent
+{\it Spoken.} What Jethro said: ``I
+actually don't know if the answer is
+yes or no. It's one of these questions
+which gets solved, and then a new more
+general version gets posed, and it
+just evolves. The problem never really
+dies somehow.''
+
+\medskip\noindent
+{\bf Editorial answer.} In the form
+stated it is solved, with answer yes.
+On a complex manifold, integrable
+connections are equivalent to local
+systems, hence to representations of
+the fundamental group
+\cite[Theorem 4.2.4]
+{hotta-takeuchi-tanisaki}; this is the
+``original version'' Jethro quotes
+below. On a smooth algebraic variety,
+Deligne's theorem says that algebraic
+integrable connections with regular
+singularities are equivalent to
+analytic integrable connections
+\cite[Theorem 5.3.8]
+{hotta-takeuchi-tanisaki}. Hilbert's
+21st problem proper asks for a
+differential equation with regular
+singularities and has several
+formulations
+\cite[Introduction]
+{hotta-takeuchi-tanisaki}; I did not
+check which of them remain open.
+
+\medskip\noindent
+A very fancy evolution of this idea is
+the Riemann--Hilbert correspondence:
+$$
+D(D_X\operatorname{-mod}^{\mathrm{hol}})
+\xrightarrow{\ \cong\ }
+D(\operatorname{Loc}_X),
+$$
+where $\operatorname{Loc}_X$ are the
+local systems: sheaves $\mathcal{F}$
+such that every point $p$ of $X$ has a
+neighbourhood $U$ with
+$\mathcal{F}|_U\cong
+\underline{\mathbb{C}}_U^n$.
+
+{\it Spoken.} The relationship is
+intuitive: locally the connection tells
+which sections are flat, and the flat
+sections form the local system. Local
+systems are very far from sheaves of
+$\mathcal{O}$-modules: multiplying a
+locally constant function by a
+function does not leave it locally
+constant. They are like constant
+sheaves but can have non-trivial
+behaviour around a loop in the base.
+The original version of
+Riemann--Hilbert is the equivalence
+between vector bundles with integrable
+connection and local systems.
+
+As always, $D_X$-mod sits inside
+$D(D_X\operatorname{-mod})$ as the complexes
+concentrated in degree $0$, and the
+same for $\operatorname{Loc}_X$ inside
+$D(\operatorname{Loc}_X)$. What is
+funny is that the image of $D_X$-mod
+under the equivalence is {\bf not}
+$\operatorname{Loc}_X$. The objects in
+that image are called perverse
+sheaves. ``Somehow they're very
+important in representation theory.''
+
+\medskip\noindent
+{\it Editorial: the precise
+statement.} In
+\cite[Theorem 7.2.1]
+{hotta-takeuchi-tanisaki} (Kashiwara,
+Mebkhout) the equivalence, for a
+complex manifold $X$, is the de Rham
+functor
+$$
+DR_X:D^b_{rh}(D_X)\to D^b_c(X).
+$$
+The left side is the bounded derived
+category of $D_X$-modules with regular
+holonomic cohomology (holonomic alone
+is not enough). The right side is the
+bounded derived category of sheaves
+with constructible cohomology: local
+systems along the strata of a
+stratification, not on all of $X$.
+Under it the regular holonomic
+$D_X$-modules correspond to the
+perverse sheaves
+\cite[Theorem 7.2.5]
+{hotta-takeuchi-tanisaki}. The book
+does not prove Theorem 7.2.1; it
+proves the algebraic version, Theorem
+7.2.2.
+
 \bibliography{my}
 \bibliographystyle{amsalpha}
 
