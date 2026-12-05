@@ -10,7 +10,8 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 .slot iframe{width:100%;height:100%;border:0;display:block}
 #fsb{position:fixed;right:8px;top:6px;font:12px Georgia,serif;color:#555;z-index:5;white-space:nowrap}
 #fsb label{margin-left:8px;cursor:pointer;opacity:.35}#fsb:hover label{opacity:1}
-#fsb label.btn{opacity:1;display:inline-block;font:13px Georgia,serif;color:#1c1c1c;background:#fff;border:1px solid #888;border-radius:4px;padding:2px 9px}
+#fsb label.btn{opacity:.45;display:inline-block;font:13px Georgia,serif;color:#1c1c1c;background:#fff;border:1px solid #888;border-radius:4px;padding:2px 9px}
+#fsb.cover label.btn{opacity:1}
 #fsb label.btn:hover{background:#dde8ff;border-color:#2a5bd7}
 .big{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:10}
 .enl{position:absolute;right:122px;top:6px;z-index:3;font:12px Georgia,serif;padding:2px 7px;border:1px solid #d9d6cf;border-radius:4px;background:#fff;color:#1c1c1c;cursor:pointer}
@@ -147,6 +148,7 @@ function show(i){
   }
   for(k in slotEls){slotEls[k].style.display="none";}
   cur=i;pg.src=IMGS[i];render();
+  document.getElementById("fsb").className=(i===0)?"cover":"";   // the two buttons stand out on the cover only
   list=SLOTS[i]||[];
   for(j=0;j<list.length;j++){var id=list[j].id;slotEls[id].style.display="block";
     slotEls[id].style.visibility=(live&&ready[id])?"visible":"hidden";mount(id);
