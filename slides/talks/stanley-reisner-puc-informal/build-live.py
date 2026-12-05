@@ -52,7 +52,7 @@ SLOTS = [
         "seq": [{"key": "rot", "label": "&sigma;&tau; from <i>d</i>", "cap": "<i>M</i> seen from <i>d</i>. Thick: the link of <i>d</i>. Dotted: the axis.", "capm": "&sigma;&tau; = (a g c)(b e h): a third of a turn about the axis.", "cap2": "Again <i>M</i> seen from <i>d</i>: &sigma;&tau; keeps <i>d</i> and its link."}],
         "extra": []}},
     # Part 6: the triangle beh with its two tetrahedra; on the second slide, what is left of them in the open set b,e,h != 0
-    {"title": "The case when Q lands", "rect": [0.02, 0.18, 0.37, 0.68], "model": "beh"},
+    {"title": "The case when Q lands", "rect": [0.02, 0.15, 0.37, 0.50], "model": "beh"},   # stops above the source line of the slide
     {"title": "What landing in", "rect": [0.02, 0.18, 0.36, 0.68], "model": "beh"},
     {"title": "The open set", "rect": [0.01, 0.19, 0.34, 0.51], "model": "beh", "hash": "open"},
 ]
