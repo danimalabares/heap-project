@@ -97,6 +97,7 @@ KNOWN_CHAPTERS = {
     "polytopes",
     "skeletal-polytopes",
     "yoga",
+    "hyperkahler-fourfolds",
 }
 
 
