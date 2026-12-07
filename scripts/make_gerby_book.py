@@ -98,6 +98,7 @@ KNOWN_CHAPTERS = {
     "skeletal-polytopes",
     "yoga",
     "hyperkahler-fourfolds",
+    "ii-workshop-cbg-2027",
 }
 
 
