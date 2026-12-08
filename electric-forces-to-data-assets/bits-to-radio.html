@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From bits to radio waves</title>
+<meta name="description" content="Five steps: electrons moving in an antenna make a travelling wave, a bit is written in the wave's frequency, and a receiver reads it by counting zero crossings.">
+<style>
+  :root { --bg:#fff; --fg:#1c1c1c; --mute:#6b6b6b; --line:#d9d6cf; --panel:#f1efe9; --hinge:#096762; --motion:#bc4d2c; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.42 Georgia, "Times New Roman", serif; }
+  .wrap { display:flex; flex-direction:column; height:100vh; }
+  #stage { flex:1 1 auto; min-height:230px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  h1 { position:absolute; left:12px; top:7px; right:196px; font-size:16.5px; line-height:1.28; margin:0; font-weight:normal; pointer-events:none; border-left:3px solid var(--hinge); padding-left:9px; }
+  .hint { position:absolute; left:12px; bottom:5px; color:var(--mute); font-size:12px; pointer-events:none; }
+  .dk { position:absolute; right:10px; top:9px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  aside { flex:0 0 auto; padding:6px 12px 6px; background:var(--panel); border-top:1px solid var(--line); max-height:42vh; overflow:auto; }
+  p { margin:0 0 6px; }
+  label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  button { font:inherit; font-size:12.5px; padding:2px 8px; min-width:2.1em; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; cursor:pointer; }
+  button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input[type=range] { width:100%; margin:0; accent-color:var(--motion); }
+  .ctl { display:grid; grid-template-columns:auto 11em 1fr 3.4em; gap:3px 7px; align-items:center; margin-top:4px; }
+  .ctl .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--mute); font-size:12.5px; }
+  .nav { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .dots { display:flex; gap:6px; margin:0 6px; }
+  .dots i { width:11px; height:11px; border-radius:50%; border:1px solid var(--fg); cursor:pointer; display:inline-block; }
+  .dots i.cur { background:var(--fg); }
+  .fs { position:absolute; right:10px; top:32px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  .tb { position:absolute; right:10px; top:55px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  body.notools aside { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="stage"><canvas id="cv"></canvas>
+    <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+    <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
+    <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
+    <h1 id="title"></h1>
+    <div class="hint" id="hint"></div>
+  </div>
+  <aside>
+    <div id="text"></div>
+    <div class="ctl" id="c0"><button id="play" title="play">&#9654;</button><span id="l1"></span><input id="s1" type="range"><span class="v" id="v1"></span></div>
+    <div class="ctl" id="c2"><span></span><span id="l2"></span><input id="s2" type="range"><span class="v" id="v2"></span></div>
+    <div class="nav"><button id="back">&larr; Back</button><span class="dots" id="dots"></span><button id="next">Next &rarr;</button><span id="count" style="color:var(--mute);font-size:12.5px"></span></div>
+  </aside>
+</div>
+<script>
+// ---------- signal (no DOM): everything node can test ----------
+// Drawn out of scale: a bit lasts 1 unit, a 0 is F0 cycles in it, a 1 is F0+shift cycles.
+const F0 = 2, NS = 64;
+function samples(bits, shift, noise) {            // continuous phase: the frequency changes, the wave does not jump
+  const out = []; let ph = 0;
+  for (let b = 0; b < bits.length; b++) {
+    const f = bits[b] ? F0 + shift : F0;
+    for (let i = 0; i < NS; i++) {
+      const t = b + i/NS; ph += 2*Math.PI*f/NS;
+      const x = Math.sin(ph);
+      // interference: three slow waves of another transmitter on the same band (fixed, so every run is the same)
+      const n = noise*(Math.sin(2*Math.PI*1.3*t+0.4) + Math.sin(2*Math.PI*3.1*t+2.0) + Math.sin(2*Math.PI*5.2*t+4.1))/3*2.4;
+      out.push([x, x + n]);
+    }
+  }
+  return out;
+}
+function crossings(arr, b, k) {                    // sign changes of component k (0 clean, 1 received) inside bit b
+  let c = 0;
+  for (let i = 1; i < NS; i++) if ((arr[b*NS+i-1][k] < 0) !== (arr[b*NS+i][k] < 0)) c++;
+  return c;
+}
+function decode(arr, nb, shift) {                  // reads 1 when there are more crossings than halfway between a 0 and a 1
+  const mid = 2*(F0 + shift/2), res = [];
+  for (let b = 0; b < nb; b++) { const c = crossings(arr, b, 1); res.push({ c, bit: c > mid ? 1 : 0 }); }
+  return res;
+}
+if (typeof module !== "undefined") module.exports = { samples, crossings, decode, F0, NS };
+
+// ---------- page ----------
+if (typeof document !== "undefined") {
+const $ = id => document.getElementById(id), cv = $("cv"), ctx = cv.getContext("2d");
+const COLS = { light:{ ink:"#202e32", motion:"#bc4d2c", hinge:"#096762", soft:"rgba(9,103,98,.15)", bad:"#b00020", mute:"#6b6b6b" },
+               dark: { ink:"#f5f5f5", motion:"#ff8a65", hinge:"#4fc3b5", soft:"rgba(79,195,181,.30)", bad:"#ff6b81", mute:"#bbbbbb" } };
+let dark = false; try { dark = localStorage.getItem("darkCols") === "1"; } catch (e) {}
+const bits = [1,0,1,1,0,0,1,0], NB = bits.length;
+let step = 0, playing = false, W = 0, H = 0, th = 0, prog = NB, wl = 0.3, shift = 2, noise = 0;
+const STEPS = [
+ { t:"A message crosses the room as a wave: the transmitter writes each bit into the wave's frequency, and the receiver reads the bits back out.",
+   x:"<p><b>Plan.</b> 1. This picture. 2. Electrons in an antenna make a wave that travels. 3. A bit is written as a faster or slower oscillation. 4. The receiver counts zero crossings, and interference can fool it. 5. What was done, and who did it first.</p><p>Press &#9654;: the bits are sent, one slot of time each, and read back.</p>", play:1, hint:"Bits sent (top), the wave in the air (middle), bits read (bottom)." },
+ { t:"Electrons pushed back and forth along one antenna make an electric field that oscillates and moves outward, and it pushes the electrons of a second antenna in the same rhythm.",
+   x:"<p>Left: the transmitting antenna. The dots are electrons; they all move up, then down. Middle: the arrows show the electric field at each place, and the crests move to the right. Right: the receiving antenna, whose electrons are pushed by the field that reaches it. No atoms travel between the two.</p><p>The receiver's electrons move later than the sender's: the wave takes time to arrive.</p>", play:1, s1:["wavelength",0.12,0.6,0.01,"wl"], hint:"Press ▶ or the space bar. The scale is not real: the real wavelength is about 12 cm." },
+ { t:"To send a bit, the transmitter makes the oscillation a little faster for a 1 and slower for a 0, so the message is written in the frequency of the wave.",
+   x:"<p>Each box is one slot of time. A 0 is two cycles of the wave; a 1 is more cycles. The wave itself never jumps: only how fast it oscillates changes. Click a bit to flip it.</p><p>With a shift of 0 the two bits look the same, and nothing can be read.</p>", play:1, s1:["extra cycles for a 1",0,4,0.5,"shift"], edit:1, hint:"Click a bit in the top row to flip it." },
+ { t:"The receiver counts how often the wave crosses zero in each slot and reads a 1 when the count is high, but another transmitter's wave on the same band can change the count and flip a bit.",
+   x:"<p>Each number under the wave is the count of zero crossings in that slot. The receiver reads 1 above the halfway count and 0 otherwise. Red bits are read wrongly. The interference is drawn as three slow waves added to the signal (my choice of picture, not a measurement).</p><p>Raise the interference and watch the counts change.</p>", play:1, s1:["extra cycles for a 1",0,4,0.5,"shift"], s2:["interference",0,1.5,0.05,"noise"], edit:1, hint:"Click a bit in the top row to flip it." },
+ { t:"In short: moving electrons in one antenna write bits into a travelling field's frequency, and the electrons in a second antenna let the receiver read them back, unless something else disturbs that frequency.",
+   x:"<p><b>Done:</b> electrons in an antenna, a wave that travels, bits as frequency shifts, reading by counting, interference. <b>Earlier work (from memory, not opened here):</b> Maxwell, 1865, predicted that electric and magnetic fields travel as waves; Hertz, 1887&ndash;88, produced and detected them. Bluetooth uses a smoothed frequency shift (Gaussian FSK) in 79 channels of 1 MHz at 2.4 GHz; I did not check this against the Bluetooth specification.</p>", play:1, hint:"The first picture again." }
+];
+const mulc = () => COLS[dark ? "dark" : "light"];
+function line(pts, col, w) { ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); }
+function drawWaves() {
+  const C = mulc(), x0 = 36, x1 = W-30, bw = (x1-x0)/NB, top = 116, cy = H*0.5+22, A = Math.min(40, H*0.1);
+  const showRead = step === 0 || step === 3 || step === 4, noisy = step === 3, sh = step === 0 || step === 4 ? 2 : shift;
+  const arr = samples(bits, sh, noisy ? noise : 0), dec = decode(arr, NB, sh);
+  ctx.font = "13px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = C.mute; ctx.textAlign = "left"; ctx.fillText("bits sent", x0, top-18); ctx.fillText("the wave in the air", x0, cy-A-22);
+  ctx.textAlign = "center";
+  for (let b = 0; b < NB; b++) {
+    ctx.strokeStyle = C.hinge; ctx.lineWidth = 1.5; ctx.fillStyle = C.soft; ctx.fillRect(x0+b*bw+3, top-12, bw-6, 26); ctx.strokeRect(x0+b*bw+3, top-12, bw-6, 26);
+    ctx.fillStyle = C.ink; ctx.font = "18px Georgia, serif"; ctx.fillText(bits[b], x0+(b+.5)*bw, top+1);
+    ctx.strokeStyle = C.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0+b*bw, cy-A-10); ctx.lineTo(x0+b*bw, cy+A+10); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.strokeStyle = C.soft; ctx.stroke();
+  line(arr.map((s,i) => [x0+i*(x1-x0)/arr.length, cy - A*s[noisy ? 1 : 0]]), C.motion, 2.2);
+  const cur = Math.min(prog, NB);
+  if (playing || cur < NB) { ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0+cur*bw, cy-A-14); ctx.lineTo(x0+cur*bw, cy+A+14); ctx.stroke(); }
+  if (step === 3) { ctx.font = "13px Georgia, serif"; for (let b = 0; b < NB; b++) if (b < cur) { ctx.fillStyle = C.mute; ctx.fillText(dec[b].c + " crossings", x0+(b+.5)*bw, cy+A+24); } }
+  if (showRead) {
+    const ry = H-58; ctx.fillStyle = C.mute; ctx.font = "13px Georgia, serif"; ctx.textAlign = "left"; ctx.fillText("bits read", x0, ry-22); ctx.textAlign = "center";
+    let wrong = 0;
+    for (let b = 0; b < NB; b++) if (b < Math.floor(cur)) { const bad = dec[b].bit !== bits[b]; if (bad) wrong++;
+      ctx.strokeStyle = bad ? C.bad : C.hinge; ctx.lineWidth = 1.5; ctx.strokeRect(x0+b*bw+3, ry-12, bw-6, 26);
+      ctx.fillStyle = bad ? C.bad : C.ink; ctx.font = "18px Georgia, serif"; ctx.fillText(dec[b].bit, x0+(b+.5)*bw, ry+1); }
+    if (step >= 3) { ctx.textAlign = "right"; ctx.font = "13px Georgia, serif"; ctx.fillStyle = wrong ? C.bad : C.mute; ctx.fillText(wrong + " wrong of " + Math.floor(cur), x1, ry-22); }
+  }
+}
+function drawAntennas() {
+  const C = mulc(), cy = H*0.5+14, xs = 70, xr = W-70, L = Math.min(90, H*0.2), x0 = xs+30, x1 = xr-30, lam = wl*(x1-x0);
+  const w = 2*Math.PI;
+  ctx.lineWidth = 4; ctx.strokeStyle = C.ink;
+  [xs, xr].forEach(x => { ctx.beginPath(); ctx.moveTo(x, cy-L); ctx.lineTo(x, cy+L); ctx.stroke(); });
+  ctx.font = "13px Georgia, serif"; ctx.fillStyle = C.mute; ctx.textAlign = "center"; ctx.fillText("transmitting antenna", xs, cy+L+22); ctx.fillText("receiving antenna", xr, cy+L+22);
+  const e = x => Math.sin(w*((x-x0)/lam*-1 + th));            // field at x: crests move to the right
+  for (const [x, ph] of [[xs, e(xs+30)], [xr, e(xr)]]) for (let k = -3; k <= 3; k++) {
+    ctx.beginPath(); ctx.arc(x, cy + k*(L/3.6) - ph*L*0.2, 5, 0, w); ctx.fillStyle = C.motion; ctx.fill(); }
+  ctx.strokeStyle = C.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.stroke();
+  const pts = []; for (let x = x0; x <= x1; x += 3) pts.push([x, cy - L*0.75*e(x)]);
+  for (let x = x0; x <= x1; x += 12) { const v = L*0.75*e(x); if (Math.abs(v) > 3) { ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x, cy-v); ctx.strokeStyle = C.hinge; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, cy-v); ctx.lineTo(x-3, cy-v+Math.sign(v)*6); ctx.lineTo(x+3, cy-v+Math.sign(v)*6); ctx.closePath(); ctx.fillStyle = C.hinge; ctx.fill(); } }
+  line(pts, C.motion, 1.6);
+  ctx.fillStyle = C.mute; ctx.fillText("electric field", (x0+x1)/2, cy+L+22);
+}
+function draw() { if (!W) return; ctx.clearRect(0,0,W,H); (step === 1 ? drawAntennas : drawWaves)(); }
+function setStep(n) {
+  step = Math.max(0, Math.min(STEPS.length-1, n)); const S = STEPS[step]; playing = false; prog = NB; $("play").classList.remove("on"); $("play").innerHTML = "&#9654;";
+  $("title").innerHTML = S.t; $("text").innerHTML = S.x; $("hint").textContent = S.hint; $("count").textContent = (step+1) + " / " + STEPS.length;
+  $("dots").innerHTML = STEPS.map((s,i) => `<i class="${i===step?"cur":""}" data-i="${i}"></i>`).join("");
+  for (const [k, c, id] of [[1,"c0","s1"],[2,"c2","s2"]]) { const d = S["s"+k], r = $(id);
+    if (k === 1) { $("l1").textContent = d ? d[0] : ""; r.style.display = d ? "" : "none"; $("v1").style.display = d ? "" : "none"; }
+    else { $("c2").style.display = d ? "" : "none"; if (d) $("l2").textContent = d[0]; }
+    if (d) { r.min = d[1]; r.max = d[2]; r.step = d[3]; r.value = d[4] === "wl" ? wl : d[4] === "shift" ? shift : noise; } }
+  vals(); history.replaceState(null, "", "#" + (step+1)); draw();
+}
+function vals() { const S = STEPS[step]; for (const k of [1,2]) { const d = S["s"+k]; if (d) $("v"+k).textContent = (d[4]==="wl" ? wl : d[4]==="shift" ? shift : noise).toFixed(2).replace(/\.?0+$/,""); } }
+function setPlay(on) { playing = on; if (on && step !== 1) prog = 0; $("play").classList.toggle("on", on); $("play").innerHTML = on ? "&#10073;&#10073;" : "&#9654;"; }
+function resize() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W*d); cv.height = Math.round(H*d); ctx.setTransform(d,0,0,d,0,0); draw(); }
+window.addEventListener("resize", resize);
+function setDark(on) { dark = on; $("dkL").checked = !on; $("dkD").checked = on; try { localStorage.setItem("darkCols", on ? "1" : "0"); } catch (e) {} draw(); }
+$("dkL").onchange = () => setDark(false); $("dkD").onchange = () => setDark(true);
+$("play").onclick = () => setPlay(!playing);
+function slide(k) { const d = STEPS[step]["s"+k], v = +$(k === 1 ? "s1" : "s2").value; if (d[4]==="wl") wl = v; else if (d[4]==="shift") shift = v; else noise = v; vals(); draw(); }
+$("s1").oninput = () => slide(1); $("s2").oninput = () => slide(2);
+$("back").onclick = () => setStep(step-1); $("next").onclick = () => setStep(step+1);
+$("dots").onclick = e => { if (e.target.dataset.i !== undefined) setStep(+e.target.dataset.i); };
+cv.addEventListener("pointerdown", e => { if (!STEPS[step].edit) return; const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, x0 = 36, bw = (W-30-x0)/NB;
+  if (y > 70 && y < 120 && x > x0 && x < W-30) { const b = Math.floor((x-x0)/bw); bits[b] ^= 1; draw(); } });
+window.addEventListener("keydown", e => { const t = e.target; if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type))) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); setStep(step+1); } else if (e.key === "ArrowLeft") { e.preventDefault(); setStep(step-1); }
+  else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setPlay(!playing); } }, true);
+let then = null;
+function tick(now) { const dt = then === null ? 0 : Math.min(0.05, (now-then)/1000); then = now;
+  if (playing) { if (step === 1) th += 0.35*dt; else { prog += 1.1*dt; if (prog >= NB+1) prog = 0; } draw(); } requestAnimationFrame(tick); }
+const h = parseInt((location.hash.match(/\d+/) || [1])[0], 10) - 1;
+resize(); setDark(dark); setStep(isNaN(h) ? 0 : h); requestAnimationFrame(tick);
+}
+</script>
+<script>
+// ---------- full screen (whole page, so the controls stay; key f, Esc leaves) ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, el = d.documentElement, w = d.getElementById("fsW"), f = d.getElementById("fsF");
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!w || !f) return; if (!req || !exit) { w.closest(".fs").style.display = "none"; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const sync = () => { f.checked = on(); w.checked = !on(); };
+  const set = want => { if (want === on()) return sync(); try { const p = want ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(sync); } catch (e) { sync(); } };
+  f.onchange = () => set(true); w.onchange = () => set(false);
+  d.addEventListener("fullscreenchange", sync); d.addEventListener("webkitfullscreenchange", sync);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "f" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!on()); });
+  sync();
+})();
+</script>
+<script>
+// ---------- toolbox (the panel under the figure) shown or hidden; key t ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, s = d.getElementById("tbS"), h = d.getElementById("tbH"); if (!s || !h) return;
+  const set = hide => { d.body.classList.toggle("notools", hide); h.checked = hide; s.checked = !hide; window.dispatchEvent(new Event("resize")); };
+  s.onchange = () => set(false); h.onchange = () => set(true);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "t" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!d.body.classList.contains("notools")); });
+  if (/(^|[#&])notools\b/.test(location.hash)) set(true);
+})();
+</script>
+</body>
+</html>
