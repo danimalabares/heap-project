@@ -60,7 +60,7 @@ body.notools aside { display:none; }   /* the toolbox can always be hidden: the 
   <div id="stage"><canvas id="cv"></canvas>
     <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
     <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div><nav class="models"><a href="from-a-vertex.html">3D</a><a href="from-a-vertex-4d.html" class="on">4D</a></nav><button id="dk" class="dk" title="Drawing colours for a black background">dark colours</button><h1>3-spheres from a vertex <i>v</i></h1><div id="info"></div>
-    <div class="hint">Drag to rotate. Scroll to change the size.</div></div>
+    <div class="hint">Drag to rotate, or press r. Scroll to change the size.</div></div>
   <aside>
     <div>
       <h2 style="margin-top:0">Regular</h2>
@@ -484,6 +484,11 @@ function draw() {
     }
   }
 }
+// Key r ticks or unticks the box "turn slowly". Inside a slideshow the message live-rotate does the same.
+const toggleSpin = () => { const b = $("spin"); b.checked = !b.checked; };
+window.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+  if (e.key === "r" && !typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && (parent === window || !window.AUTO)) toggleSpin(); });
+window.addEventListener("message", e => { if (e.data === "live-rotate") toggleSpin(); });
 function tick() { if ($("spin").checked && !drag) { R3 = mul(rotY(0.006), R3); draw(); } requestAnimationFrame(tick); }
 choose(); resize(); setDark(darkCols); tick();
 // ---------- automatic animation: only when the page that embeds this one sets window.AUTO = { seq:[...], extra:[...] } ----------

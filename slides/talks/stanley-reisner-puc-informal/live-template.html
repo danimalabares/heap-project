@@ -52,6 +52,7 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 <tr><td><kbd>&larr;</kbd> <kbd>PageUp</kbd> <kbd>h</kbd> <kbd>k</kbd></td><td>Previous slide.</td></tr>
 <tr><td><kbd>space</kbd></td><td>Play or pause the model on the slide. On a slide without a model: next slide.</td></tr>
 <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Previous or next model on the slide.</td></tr>
+<tr><td><kbd>r</kbd></td><td>A model in three dimensions starts or stops turning slowly.</td></tr>
 <tr><td><kbd>t</kbd></td><td>Table of contents, with a search box: type words of a title; <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes.</td></tr>
 <tr><td>click</td><td>A link on the slide (a word that points to another slide, a citation) jumps there.</td></tr>
 <tr><td><kbd>u</kbd> <kbd>i</kbd></td><td>Back to the place before the last jump, and forward again. A jump is the contents, a link, Home or End.</td></tr>
@@ -164,6 +165,9 @@ function model(d){var list=SLOTS[cur]||[],j;
 function space(){var list=SLOTS[cur]||[],j,hit=false;
   for(j=0;j<list.length;j++){if(live&&frames[list[j].id]){hit=true;try{frames[list[j].id].contentWindow.postMessage("live-toggle","*");}catch(e){}}}
   if(!hit){show(cur+1);}}
+// r on a slide with a model: a 3D model starts or stops turning slowly.
+function rot(){var list=SLOTS[cur]||[],j;
+  for(j=0;j<list.length;j++){if(live&&frames[list[j].id]){try{frames[list[j].id].contentWindow.postMessage("live-rotate","*");}catch(e){}}}}
 var tocEl=document.getElementById("toc"),tocL=document.getElementById("tocl"),tocA=[];
 (function(){var i,a;for(i=0;i<N;i++){a=document.createElement("a");var t=(typeof TOC!=="undefined"&&TOC[i])||["",false];
   a.innerHTML="<b>"+(i+1)+"</b>";a.appendChild(document.createTextNode(t[0]||("Slide "+(i+1))));if(t[1]){a.className="part";}
@@ -227,7 +231,7 @@ window.addEventListener("message",function(ev){
     if(kk==="?"){helpShow(!helpOpen());try{window.focus();}catch(e){}return;}
     if(helpOpen()){helpShow(false);if(kk==="Escape"){try{window.focus();}catch(e){}return;}}
     if(tocOpen()&&tocKey(kk)){}
-    else if(kk==="t"||kk==="T"){tocShow(!tocOpen());}else if(kk==="u"){goBack();}else if(kk==="i"){goFwd();}else if(kk==="Escape"){tocShow(false);}else if(kk===" "){space();}else if(kk==="ArrowDown"){model(1);}else if(kk==="ArrowUp"){model(-1);}else if(kk==="ArrowRight"||kk==="PageDown"||kk==="l"||kk==="j"){show(cur+1);}else if(kk==="ArrowLeft"||kk==="PageUp"||kk==="h"||kk==="k"){show(cur-1);}
+    else if(kk==="t"||kk==="T"){tocShow(!tocOpen());}else if(kk==="u"){goBack();}else if(kk==="i"){goFwd();}else if(kk==="Escape"){tocShow(false);}else if(kk===" "){space();}else if(kk==="r"){rot();}else if(kk==="ArrowDown"){model(1);}else if(kk==="ArrowUp"){model(-1);}else if(kk==="ArrowRight"||kk==="PageDown"||kk==="l"||kk==="j"){show(cur+1);}else if(kk==="ArrowLeft"||kk==="PageUp"||kk==="h"||kk==="k"){show(cur-1);}
     try{window.focus();}catch(e){}return;}
   if(m.indexOf("live-ready:")!==0)return;
   var id=m.slice(11);ready[id]=true;
@@ -256,6 +260,7 @@ window.addEventListener("keydown",function(e){
   else if(k==="ArrowLeft"||k==="PageUp"||k==="Left"||k===37||k===33||k==="h"||k==="k"){show(cur-1);e.preventDefault();}
   else if(k==="ArrowDown"||k==="Down"||k===40){model(1);e.preventDefault();}
   else if(k==="ArrowUp"||k==="Up"||k===38){model(-1);e.preventDefault();}
+  else if(k==="r"){rot();}
   else if(k==="Home"||k===36){jump(0);}
   else if(k==="End"||k===35){jump(N-1);}
   else if(k==="u"||k==="U"){goBack();}

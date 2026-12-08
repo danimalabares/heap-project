@@ -52,7 +52,7 @@
     <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
     <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
     <h1>The orange line meets each fibre of the surface <i>xy</i> = <i>t</i> once.</h1>
-    <div class="hint">Drag to rotate. Scroll to change the size. Space pauses or resumes.</div>
+    <div class="hint">Drag to rotate, or press r. Scroll to change the size. Space pauses or resumes.</div>
   </div>
   <aside>
     <div class="actions"><button id="play" aria-pressed="false" title="Play or pause rotation (Space)">Play</button><button id="reset">Reset view</button><span class="drag-hint">Drag to rotate · Space to pause/play</span></div>
@@ -236,12 +236,17 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();e.stopImmediatePropagation();
   if(!e.repeat) setPlaying(!playing);
 },true);
+// Key r, like Space, starts or stops the slow turning. Inside a slideshow the message live-rotate does the same.
+document.addEventListener("keydown",e=>{const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+  if(e.key==="r" && !typing && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) setPlaying(!playing);
+});
 if(embedded) {
   window.addEventListener("message",e=>{
     if(e.source!==parent) return;
     if(e.data==="live-show") setPlaying(true);
     else if(e.data==="live-hide") setPlaying(false);
     else if(e.data==="live-toggle") setPlaying(!playing);
+    else if(e.data==="live-rotate") setPlaying(!playing);
   });
   document.addEventListener("keydown",e=>{
     if(e.metaKey||e.altKey||e.ctrlKey) return;

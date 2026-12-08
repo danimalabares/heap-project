@@ -43,7 +43,7 @@
     <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
     <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
     <h1 id="title"></h1>
-    <div class="hint">Drag to rotate. Scroll to change the size.</div>
+    <div class="hint">Drag to rotate, or press r. Scroll to change the size.</div>
   </div>
   <aside>
     <div><b>Symmetry of <i>M</i>:</b>
@@ -171,9 +171,15 @@ $("s").addEventListener("input", e => { setPlay(false); s = e.target.value/100; 
 $("play").onclick = () => setPlay(!playing);
 function setDark(on) { dark = on; $("dkL").checked = !on; $("dkD").checked = on; try { localStorage.setItem("darkCols", on ? "1" : "0"); } catch (e) {} texts(); draw(); }
 $("dkL").onchange = () => setDark(false); $("dkD").onchange = () => setDark(true);
+let turning = false;
+// Key r starts or stops a slow turning of the picture about its vertical axis. Inside a slideshow the message live-rotate does the same.
+window.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+  if (e.key === "r" && !typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && (parent === window || !window.AUTO)) turning = !turning; });
+window.addEventListener("message", e => { if (e.data === "live-rotate") turning = !turning; });
 let then = null;
 function tick(now) { const dt = then === null ? 0 : Math.min(0.05, (now-then)/1000); then = now;
   if (playing && !window.AUTO) { s += dir*dt/3; if (s >= 1) { s = 1; dir = -1; } if (s <= 0) { s = 0; dir = 1; } draw(); }   // a length: back and forth
+  if (turning && !drag) { R3 = mul(R3, rotY(0.3*dt)); draw(); }   // key r: the picture turns slowly about its vertical axis
   requestAnimationFrame(tick); }
 texts(); resize(); setDark(dark); requestAnimationFrame(tick);
 

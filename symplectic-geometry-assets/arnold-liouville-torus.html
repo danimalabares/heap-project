@@ -63,7 +63,7 @@ body.notools aside { display:none; }   /* the toolbox can always be hidden: the 
     <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
     <div class="dk" title="The page stays white; only the drawing colours change."><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
     <h1 id="title"></h1>
-    <div class="hint" id="hint">Drag to rotate. Scroll to change the size.</div>
+    <div class="hint" id="hint">Drag to rotate, or press r. Scroll to change the size.</div>
   </div>
   <aside>
     <div id="text"></div>
@@ -257,7 +257,7 @@ const ctlList = () => STEPS[cur].controls || [];
 
 function go(i) { cur = Math.max(0, Math.min(STEPS.length-1, i)); playing = {}; phase = {}; zoom = 1;
   const S = STEPS[cur];
-  $("title").innerHTML = S.title; $("text").innerHTML = S.text; $("text").scrollTop = 0; $("hint").textContent = S.hint === undefined ? "Drag to rotate. Scroll to change the size." : S.hint;
+  $("title").innerHTML = S.title; $("text").innerHTML = S.text; $("text").scrollTop = 0; $("hint").textContent = S.hint === undefined ? "Drag to rotate, or press r. Scroll to change the size." : S.hint;
   $("count").textContent = (cur+1) + " / " + STEPS.length; $("back").disabled = cur === 0; $("next").disabled = cur === STEPS.length-1;
   [...$("dots").children].forEach((b,j) => b.className = j === cur ? "on" : "");
   try { history.replaceState(null, "", "#" + (cur+1)); } catch (e) {}
@@ -360,12 +360,18 @@ $("dots").innerHTML = STEPS.map(() => "<b></b>").join(""); [...$("dots").childre
 window.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
   if (typing || e.metaKey || e.ctrlKey || e.altKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
   e.preventDefault(); e.stopPropagation(); go(cur + (e.key === "ArrowRight" ? 1 : -1)); }, true);
+let turning = false;
+// Key r starts or stops a slow turning of the picture about its vertical axis. Inside a slideshow the message live-rotate does the same.
+window.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+  if (e.key === "r" && !typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) turning = !turning; });
+window.addEventListener("message", e => { if (e.data === "live-rotate") turning = !turning; });
 let then = null;
 function tick(now) { const dt = then === null ? 0 : Math.min(0.05, (now-then)/1000); then = now; const st = STEPS[cur].st;
   let any = false; for (const c of ctlList()) if (playing[c.key]) { any = true; const [lo,hi] = c.range(st);
     if (c.kind === "wrap") { let v = st[c.key] + (c.speed || 1)*dt; if (v > hi) v = lo; st[c.key] = v; }      // a time runs on and starts again
     else { let ph = phase[c.key]; if (ph === undefined) ph = Math.acos(Math.max(-1, Math.min(1, 1 - 2*(st[c.key]-lo)/(hi-lo))));   // a length goes back and forth
       ph += 0.5*dt; phase[c.key] = ph; st[c.key] = lo + (hi-lo)*(0.5 - 0.5*Math.cos(ph)); } }
+  if (turning && STEPS[cur].hint === undefined) { const a = 0.3*dt, c = Math.cos(a), s = Math.sin(a); R = mulM(R, [[c,-s,0],[s,c,0],[0,0,1]]); any = true; }   // key r: a picture in space turns slowly about its vertical axis (the flat steps have nothing to turn)
   if (any) draw(); requestAnimationFrame(tick); }
 resize(); setDark(dark); go(Math.max(1, Math.min(STEPS.length, parseInt(new URLSearchParams(location.search).get("step") || location.hash.slice(1)) || 1)) - 1); requestAnimationFrame(tick);
 }

@@ -57,7 +57,7 @@ body.notools aside { display:none; }   /* the toolbox can always be hidden: the 
         <g id="wheelG" fill="none" stroke="currentColor" stroke-linecap="round"><circle r="25" stroke-width="5"/><circle r="5" fill="currentColor" stroke="none"/>
           <path d="M-22 0H22M0 4V23" stroke-width="4"/><circle cy="-25" r="2.6" fill="var(--green)" stroke="none"/></g></svg></div>
     <h1>2-spheres from a vertex <i>v</i></h1><div id="info"></div>
-    <div class="hint">Left: the picture. Right: the solid; drag to turn it.</div></div>
+    <div class="hint">Left: the picture. Right: the solid; drag to turn it, or press r.</div></div>
   <aside>
     <div>
       <h2 style="margin-top:0">Regular</h2>
@@ -336,6 +336,14 @@ function draw() {
   items.sort((a,b) => a[0]-b[0]).forEach(it => it[1]());
 }
 mark(); choose(); resize(); setDark(darkCols);
+// Key r starts or stops a slow turning of the solid about the axis through v. Inside a slideshow the message live-rotate does the same.
+let turning = false, turnOn = false, turnT = null;
+function turnStep(now) { if (!turning) { turnOn = false; return; } const dt = turnT === null ? 0 : Math.min(0.05, (now-turnT)/1000); turnT = now;
+  if (!drag) { R3 = mul(R3, rotZ(0.3*dt)); draw(); } requestAnimationFrame(turnStep); }
+function toggleTurn() { turning = !turning; if (turning && !turnOn) { turnOn = true; turnT = null; requestAnimationFrame(turnStep); } }
+window.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+  if (e.key === "r" && !typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && (parent === window || !window.AUTO)) toggleTurn(); });
+window.addEventListener("message", e => { if (e.data === "live-rotate") toggleTurn(); });
 // ---------- automatic animation: only when the page that embeds this one sets window.AUTO = { seq:[...], extra:[...] } ----------
 // Each solid turns once, then turns so that v points at us, as in the picture on the left; then the next one.
 if (window.AUTO) {
