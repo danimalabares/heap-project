@@ -3075,6 +3075,8 @@ added Examples
 from Sections 1.2, 1.4, 1.6, 2.1, 3.5,
 4.2, 4.6 and 5.2 of \cite{dastoric};
 what is not from there is marked.
+The same day Claude (AI) added Remark
+\ref{remark-how-to-tell-toric}.
 
 \begin{theorem}[Atiyah, Guillemin--Sternberg]
 \label{theorem-convexity-moment-map}
@@ -3615,6 +3617,377 @@ isomorphic to $\mathbb{C}^*$, and a curve
 of genus $1$ has none.
 \end{enumerate}
 \end{example}
+
+\begin{remark}
+\label{remark-how-to-tell-toric}
+Written by Claude (AI) on 8 December 2026,
+answering Daniel's question: they give me a
+variety or a manifold, how do I know if it
+is toric? Being toric means that some torus
+action as in the definitions exists; here
+are conditions that every toric one
+satisfies, so they can rule a space out.
+None of them is sufficient. What has no
+reference is by Claude.
+\begin{enumerate}
+\item A toric variety $X$ of dimension $n$
+has an open dense subset isomorphic to
+$(\mathbb{C}^*)^n$: the open dense orbit is
+the quotient of the torus by the stabilizer
+of a point, and such a quotient is again an
+algebraic torus (not checked against a
+source). So $X$ is birationally equivalent
+to $\mathbb{P}^n$. This is the argument for
+the cubic curve in Example
+\ref{example-singular-toric-varieties}; it
+rules out every curve of genus at least
+$1$.
+
+\item The group of isomorphisms of a toric
+variety of dimension $n$ contains a torus
+of dimension $n$ (divide the acting torus
+by the elements that act trivially). From
+memory, not checked against a source: a
+smooth cubic surface in $\mathbb{P}^3$ has
+a finite group of isomorphisms, so it is
+not toric, although it is birationally
+equivalent to $\mathbb{P}^2$; the group of
+the Grassmannian of planes in
+$\mathbb{C}^4$ has $PGL_4(\mathbb{C})$ as
+its identity component, whose tori have
+dimension at most $3$, while the
+Grassmannian has dimension $4$, so it is
+not toric.
+
+\item For a symplectic toric manifold
+$M^{2n}$ all homology groups of odd degree
+are zero \cite[Theorem 3.3.1]{dastoric}. By
+the same theorem the Euler characteristic
+of $M$ is the number of vertices of the
+moment polytope, which is at least $n+1$
+(this is \cite[Exercise 26]{dastoric}; the
+answer is by Claude). So the torus
+$\mathbb{T}^{2n}$ and the surfaces of
+genus at least $1$ are not symplectic
+toric manifolds for any action; item 2 of
+Example \ref{example-not-symplectic-toric}
+shows it for one action.
+
+\item A symplectic toric manifold is simply
+connected: the function used in the proof
+of \cite[Theorem 3.3.1]{dastoric} is a
+Morse function whose critical points all
+have even index, so by
+\cite[Theorem 3.2.1]{dastoric} $M$ has the
+homotopy type of a CW-complex with no
+cells of dimension $1$.
+
+\item In dimension $2$ the moment polytope
+is an interval, so by Theorem
+\ref{theorem-delzant} and Example
+\ref{example-moment-polytope-sphere-plane}
+the only symplectic toric manifolds are
+spheres.
+\end{enumerate}
+\end{remark}
+
+\section{Parallel transport in a toric
+degeneration}
+\label{section-transport-toric-degeneration}
+
+\noindent
+This section was written by Claude (AI) on
+8 December 2026, at Daniel's request, while
+reading how a toric degeneration gives an
+integrable system and Lagrangian tori. It
+follows \cite{haradakaveh}, Introduction
+and Sections 2 to 5 (arXiv version 5), and
+uses the words of Section
+\ref{differential-geometry-section-ehresmann-connections}
+of Differential geometry. What is not from
+the source is marked ``Claude''. Nothing
+here is proved beyond what is written.
+
+\begin{definition}
+\label{definition-toric-degeneration}
+\cite[Definition 2]{haradakaveh}
+Let $X$ be a projective variety of
+dimension $n$. An algebraic family
+$\pi:\mathfrak{X}\to\mathbb{C}$ is a
+{\it toric degeneration} of $X$ if:
+\begin{enumerate}
+\item $\pi$ is a flat family of irreducible
+varieties;
+
+\item the family is trivial over
+$\mathbb{C}^*$ with fibre $X$: there is a
+fibre-preserving isomorphism from
+$X\times\mathbb{C}^*$ to
+$\pi^{-1}(\mathbb{C}^*)$;
+
+\item there is an action of
+$(\mathbb{C}^*)^n$ on the fibre
+$X_0=\pi^{-1}(0)$ giving it the structure
+of a toric variety.
+\end{enumerate}
+\end{definition}
+
+\noindent
+We write $X_t=\pi^{-1}(t)$. The further
+assumptions of \cite{haradakaveh}, called
+(a) to (d) there, are: (a)
+$\mathfrak{X}$ is smooth away from the
+singular locus of $X_0$; (b)
+$\mathfrak{X}$ is a subvariety of
+$\mathbb{P}^N\times\mathbb{C}$, $\pi$ is
+the second projection, and the action on
+$X_0$ extends to a linear action on
+$\mathbb{P}^N\times\{0\}$; (c) the K\"ahler
+form $\tilde{\omega}$ on the smooth locus
+of $\mathfrak{X}$ is the restriction of the
+product of a multiple $\Omega$ of the
+Fubini--Study form with the standard form
+of $\mathbb{C}$, and its restriction
+$\omega_1$ to $X_1$ is the given K\"ahler
+form $\omega$ of $X$; (d) $\Omega$ is
+invariant under the compact torus
+$(S^1)^n$. Since $\mathbb{P}^N$ is compact,
+(b) makes $\pi$ proper.
+
+\medskip\noindent
+{\bf The vector field.}
+Let $Z\subset\mathfrak{X}$ be the union of
+the singular locus of $\mathfrak{X}$ and
+the critical set of the real part of
+$\pi$; it is closed.
+
+\begin{definition}
+\label{definition-gradient-hamiltonian}
+\cite[Section 2]{haradakaveh}, following
+Ruan. The {\it gradient-Hamiltonian vector
+field} of $\pi$ is the vector field on
+$\mathfrak{X}\setminus Z$
+$$
+V=-\frac{\nabla(\mathrm{Re}\,\pi)}
+{\|\nabla(\mathrm{Re}\,\pi)\|^2},
+$$
+where the gradient is taken for the
+K\"ahler metric.
+\end{definition}
+
+\noindent
+By the Cauchy--Riemann equations
+$\nabla(\mathrm{Re}\,\pi)$ is minus the
+Hamiltonian vector field of
+$\mathrm{Im}\,\pi$
+\cite[(2.1)]{haradakaveh}; hence the name.
+So
+$$
+V(\mathrm{Re}\,\pi)=-1,\qquad
+V(\mathrm{Im}\,\pi)=0.
+$$
+The first is \cite[(2.3)]{haradakaveh}. The
+same field is used in
+\cite[Section 7]{nnu}.
+
+\begin{remark}
+\label{remark-gradient-hamiltonian-is-horizontal-lift}
+(Claude.) On $\mathfrak{X}\setminus Z$ the
+map $\pi$ is a submersion, because a
+critical point of the holomorphic function
+$\pi$ is a critical point of its real
+part. Take on it the connection of Example
+\ref{differential-geometry-example-orthogonal-connection}
+of Differential geometry: the horizontal
+vectors are those orthogonal to the fibres
+for the K\"ahler metric. Then $V$ is
+horizontal: it is a multiple of the
+gradient of $\mathrm{Re}\,\pi$, which is
+orthogonal to the level sets of
+$\mathrm{Re}\,\pi$, and these contain the
+fibres. And $d\pi(V)=-1$ by the two
+formulas above. So the integral curves of
+$V$ are the horizontal lifts of the paths
+$t\mapsto s-t$ in $\mathbb{C}$, and the
+flow of $V$ is the parallel transport along
+the real axis. This is what is called
+symplectic parallel transport, because of
+part (b) of the next proposition. The
+horizontal vectors are also the vectors
+that are orthogonal to the fibres for the
+symplectic form: the tangent spaces of the
+fibres are complex subspaces.
+\end{remark}
+
+\noindent
+Let $\phi_t$ be the flow of $V$ for time
+$t$. ``Since $V_\pi$ may not be complete,
+$\phi_t$ for a given $t$ is not necessarily
+defined on all of
+$\mathfrak{X}\setminus Z$''
+\cite[Section 2]{haradakaveh}.
+
+\begin{proposition}
+\label{proposition-gradient-hamiltonian-flow}
+\cite[Proposition 2.1]{haradakaveh}
+\begin{enumerate}
+\item Where defined, $\phi_t$ takes points
+of $X_s$ to $X_{s-t}$, for real numbers
+$s\geq t>0$.
+
+\item Where defined, $\phi_t$ preserves the
+symplectic structures: it pulls the
+restriction of $\tilde{\omega}$ to
+$X_{s-t}$ back to its restriction to
+$X_s$.
+\end{enumerate}
+\end{proposition}
+
+\medskip\noindent
+{\bf Why the transport exists.}
+The submersion
+$\pi:\mathfrak{X}\setminus Z\to\mathbb{C}$
+is not proper, since points have been
+removed, so Proposition
+\ref{differential-geometry-proposition-proper-complete}
+of Differential geometry does not apply as
+it stands. Put
+$$
+U_0=X_0\setminus(X_0\cap Z).
+$$
+
+\begin{lemma}
+\label{lemma-harada-kaveh-flow-exists}
+\cite[Lemma 2.5]{haradakaveh}
+Assume that $\mathfrak{X}$ is smooth away
+from $X_0$, that
+$\pi:\mathfrak{X}\to\mathbb{C}$ is proper,
+and that there are no critical values of
+$\pi$ in $(0,\epsilon]$. Then
+$\phi_{-\epsilon}$ is defined at every
+point of $U_0$.
+\end{lemma}
+
+\begin{proof}
+From \cite{haradakaveh}, shortened. Let
+$x_0\in U_0$ and suppose
+$\phi_{-t}(x_0)$ is defined only for
+$t\in[0,b)$ with $b<\epsilon$. By
+Proposition
+\ref{proposition-gradient-hamiltonian-flow}
+$\phi_{-t}(x_0)\in X_t$. Since $\pi$ is
+proper, $\pi^{-1}([0,b])$ is compact, so
+there is a point $x_b\in X_b$ to which
+$\phi_{-t}(x_0)$ converges as $t\to b$. The
+fibre $X_b$ lies in the smooth locus of
+$\mathfrak{X}$ and has no critical points
+of $\pi$, so $x_b\notin Z$ and the flow is
+defined at $t=b$ and beyond. Repeating the
+argument, the flow is defined at
+$t=\epsilon$.
+\end{proof}
+
+\noindent
+(Claude.) Compare with the proof of
+Proposition
+\ref{differential-geometry-proposition-proper-complete}
+of Differential geometry. The compactness
+is that of $\mathfrak{X}$, not of
+$\mathfrak{X}\setminus Z$; and the removed
+points are all in the fibre over $0$, which
+the trajectory leaves at once.
+
+\begin{proposition}
+\label{proposition-harada-kaveh-open-dense}
+Let $\pi:\mathfrak{X}\to\mathbb{C}$ be a
+flat family of varieties, with the K\"ahler
+structure of assumption (c) and
+$\epsilon$ as in Lemma
+\ref{lemma-harada-kaveh-flow-exists}.
+\begin{enumerate}
+\item $\pi$ has no critical points on the
+smooth locus of $X_0$; so $U_0$ is the
+smooth locus of $X_0$, and it is dense in
+$X_0$ \cite[Corollary 3.3]{haradakaveh}.
+
+\item The image
+$U_\epsilon=\phi_{-\epsilon}(U_0)$ is an
+open dense subset of $X_\epsilon$
+\cite[Corollary 3.4]{haradakaveh}.
+
+\item The flow $\phi_\epsilon$, a priori
+defined only on $U_\epsilon$, extends to a
+continuous map defined on all of
+$X_\epsilon$ with image in $X_0$
+\cite[Theorem 4.1]{haradakaveh}.
+\end{enumerate}
+\end{proposition}
+
+\noindent
+The proof of the third item uses a
+generalization of the \L ojasiewicz
+gradient inequality;
+\cite[Remark 4.2]{haradakaveh} says that
+the extension is possible because the
+setting is algebraic, hence real analytic.
+
+\begin{theorem}
+\label{theorem-harada-kaveh}
+\cite[Theorem (A), Theorem 5.2]{haradakaveh}
+Let $X$ be a smooth $n$-dimensional
+projective variety and let $\omega$ be a
+K\"ahler structure on $X$. Suppose that
+there exists a toric degeneration
+$\pi:\mathfrak{X}\to\mathbb{C}$ of $X$
+satisfying conditions (a) to (d). Then:
+\begin{enumerate}
+\item There exists a surjective continuous
+map $\phi:X\to X_0$ which is a
+symplectomorphism restricted to a dense
+open subset $U\subset X$.
+
+\item There exists a completely integrable
+system $\mu=(F_1,\ldots,F_n)$ on
+$(X,\omega)$, in the sense of
+\cite{haradakaveh}, such that its moment
+image $\Delta$ coincides with the moment
+image of $(X_0,\omega_0)$, which is a
+polytope.
+
+\item The integrable system generates a
+torus action on $U$, and the inverse image
+under $\mu$ of the interior of $\Delta$
+lies in $U$.
+\end{enumerate}
+\end{theorem}
+
+\noindent
+In the proof, $\epsilon=1$, the map
+$\phi$ is the extension of
+$\phi_1:U_1\to U_0$, and $X$ is identified
+with $X_1$. The integrable system of
+\cite{haradakaveh} is a collection of
+continuous functions on $X$ that are
+smooth, independent and Poisson-commuting
+on an open dense subset; this is weaker
+than Definition
+\ref{definition-compl-integ-syste}.
+
+\begin{remark}
+\label{remark-moral-parallel-transport}
+(Claude.) The moral. The parallel transport
+is the way the family compares its fibres
+$X$ and $X_0$. It says that the smooth part
+of the toric variety $X_0$ is an open dense
+piece $U$ of $X$, as a symplectic manifold.
+So what the toric variety has on its smooth
+part, namely the torus action, the moment
+map and the Lagrangian tori over the
+interior of the polytope, the manifold $X$
+has on $U$. The two differ only in the
+rest: the complement of $U$ in $X$ is sent
+onto the singular points of $X_0$.
+\end{remark}
 
 \section{(Completely) integrable systems}
 \label{section-completely-integrable-systems}

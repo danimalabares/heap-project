@@ -794,6 +794,392 @@ An interesting thought is: given a subbundle,
 is there a manifold whose tangent
 bundle is that subbundle?
 
+\section{Ehresmann connections and parallel
+transport}
+\label{section-ehresmann-connections}
+
+\noindent
+This section was written by Claude (AI) on
+8 December 2026, at Daniel's request, to
+gather the discussion of parallel transport
+for a submersion and its comparison with
+Riemannian parallel transport, which came up
+while reading about toric degenerations. The
+definitions and theorems are from
+\cite{michor}, Sections 17.2, 17.3, 17.8,
+17.9, 22.8, 22.9 and 24.1 (numbering of the
+version on the author's web page, read that
+day). What is not from there is marked
+``Claude''. The application to toric
+degenerations is in Symplectic geometry,
+Section
+\ref{symplectic-geometry-section-transport-toric-degeneration}.
+
+\medskip\noindent
+{\bf The general notion.}
+Let $\pi:E\to M$ be a submersion. Recall from
+Section \ref{section-riema-subme-immer} the
+vertical bundle, the kernel of $d\pi$:
+$$
+VE=\ker d\pi\subset TE.
+$$
+Its fibre at $u\in E$ is the tangent space
+at $u$ of the fibre of $\pi$ through $u$.
+
+\begin{definition}
+\label{definition-ehresmann-connection}
+Let $\pi:E\to M$ be a submersion. A
+{\it connection} on $\pi$, or
+{\it Ehresmann connection}, is a subbundle
+$HE\subset TE$ such that
+$$
+TE=HE\oplus VE.
+$$
+The vectors of $HE$ are called
+{\it horizontal}.
+\end{definition}
+
+\noindent
+This is \cite[Section 17.3]{michor}, stated
+there for a fibre bundle and through the
+projection $\Phi:TE\to VE$ with kernel $HE$;
+giving $\Phi$ and giving $HE$ is the same.
+Two warnings about words. First, the
+decomposition
+(\ref{equation-subme-bundl-decom}) is this
+one: $d\pi$ identifies $HE$ with
+$\pi^*TM$, so a connection is a choice of
+that isomorphism. The vertical bundle is
+given by $\pi$; the horizontal bundle is a
+choice. Second, \cite[Section 17.9]{michor}
+keeps the name ``Ehresmann connection'' for
+a complete connection (defined below),
+following Greub, Halperin and Vanstone;
+many authors, and these notes, use it for
+any connection.
+
+\begin{example}
+\label{example-orthogonal-connection}
+(Claude.) If $E$ has a Riemannian metric,
+the orthogonal complement of $VE$ is a
+connection. This is the connection used
+for Riemannian submersions, and in the
+proof in \cite[Section 17.9]{michor} that
+every fibre bundle has a complete
+connection.
+\end{example}
+
+\begin{definition}
+\label{definition-horizontal-lift}
+Let $HE$ be a connection on $\pi:E\to M$
+and $c:I\to M$ a curve. A {\it horizontal
+lift} of $c$ is a curve $\tilde{c}:I\to E$
+with
+$$
+\pi\circ\tilde{c}=c
+$$
+whose velocity is horizontal at every time.
+\end{definition}
+
+\begin{theorem}
+\label{theorem-ehresmann-parallel-transport}
+Let $HE$ be a connection on $\pi:E\to M$,
+let $c:(a,b)\to M$ be a curve with
+$0\in(a,b)$ and $u$ a point of the fibre
+over $c(0)$. Then there is a unique
+horizontal lift of $c$ through $u$, defined
+on a maximal interval around $0$, which may
+be smaller than $(a,b)$. It depends
+smoothly on $u$.
+\end{theorem}
+
+\begin{proof}
+\cite[Theorem 17.8]{michor}: in local
+coordinates the condition is an ordinary
+differential equation of first order with
+initial condition $u$.
+\end{proof}
+
+\begin{definition}
+\label{definition-ehresmann-parallel-transport}
+When the horizontal lifts of $c$ through
+all points of the fibre over $c(0)$ are
+defined up to time $t$, the {\it parallel
+transport} along $c$ is the map
+$$
+V_t:\pi^{-1}(c(0))\longrightarrow
+\pi^{-1}(c(t))
+$$
+that sends $u$ to the value at $t$ of the
+horizontal lift through $u$. It is a
+diffeomorphism: its inverse is the parallel
+transport along $c$ run backwards. A
+connection is {\it complete} if this
+happens for every curve and every time
+\cite[Section 17.9]{michor}.
+\end{definition}
+
+\noindent
+So parallel transport is a smoothly varying
+family of diffeomorphisms between the
+fibres, whose trajectories
+$t\mapsto V_t(u)$ are tangent to $HE$.
+
+\begin{proposition}
+\label{proposition-proper-complete}
+If $\pi:E\to M$ is proper, every connection
+on it is complete: parallel transport
+exists along every curve defined on a
+compact interval.
+\end{proposition}
+
+\begin{proof}
+(Claude; \cite[Section 17.9]{michor} proves
+it for a fibre bundle with compact fibre.)
+Let $c:[0,a]\to M$ and suppose the
+horizontal lift through $u$ is defined only
+on $[0,b)$ with $b\leq a$. It stays in
+$\pi^{-1}(c([0,a]))$, which is compact
+because $\pi$ is proper. So there are times
+$t_k\to b$ at which the lift converges to a
+point $u_b$ of the fibre over $c(b)$. Near
+$u_b$ the horizontal lifts of $c$ starting
+at times near $b$ are defined for a time
+that does not depend on the starting point.
+So the lift through $u$ continues past $b$:
+a contradiction. In short, the horizontal
+lift solves an ordinary differential
+equation, and compactness of the inverse
+image of the path prevents the solution
+from escaping in finite time.
+\end{proof}
+
+\begin{theorem}[Ehresmann]
+\label{theorem-ehresmann-proper-submersion}
+A proper surjective submersion onto a
+connected manifold is a locally trivial
+fibration. In particular this holds for a
+surjective submersion between compact
+manifolds.
+\end{theorem}
+
+\begin{proof}
+\cite[Lemma 17.2]{michor}. In the words of
+this section (Claude): choose a connection,
+for instance that of Example
+\ref{example-orthogonal-connection}. By
+Proposition
+\ref{proposition-proper-complete} parallel
+transport along the rays of a coordinate
+ball of $M$ is defined, and it trivializes
+$\pi$ over that ball.
+\end{proof}
+
+\begin{remark}
+\label{remark-not-proper-transport}
+(Claude.) Without properness a horizontal
+lift can leave $E$ in finite time: take
+the first projection of the plane without
+one point, with the horizontal lines as
+connection; the lift of a path through the
+missing point's abscissa stops there.
+Properness is sufficient but not necessary:
+the next paragraphs give a connection on
+$TM\to M$ that is complete although the
+fibres are not compact, and Section
+\ref{symplectic-geometry-section-transport-toric-degeneration}
+of Symplectic geometry has a case where
+points are removed and the transport still
+exists.
+\end{remark}
+
+\medskip\noindent
+{\bf The Riemannian case.}
+Let $M$ be a Riemannian manifold with its
+Riemannian connection $\nabla$ (any
+covariant derivative on $TM$ would do). The
+submersion is now the tangent bundle
+$$
+\pi:TM\longrightarrow M,\qquad
+(p,v)\longmapsto p.
+$$
+A tangent vector $\xi$ of $TM$ at $(p,v)$
+is the velocity at $0$ of a curve
+$t\mapsto(p(t),v(t))$ in $TM$; here $v$ is
+a vector field along the curve $p$ in $M$.
+
+\begin{definition}
+\label{definition-connector}
+The {\it connector} of $\nabla$ is the map
+$K$ that sends $\xi\in T_{(p,v)}(TM)$ to
+$$
+K(\xi)=\frac{Dv}{dt}(0)\in T_pM,
+$$
+for any curve $t\mapsto(p(t),v(t))$ with
+velocity $\xi$ at $0$.
+\end{definition}
+
+\noindent
+This is \cite[Section 22.8]{michor}; the
+formula above is (1) of
+\cite[Section 22.9]{michor}, which reads
+$\nabla_Xs=K\circ Ts\circ X$. That $K(\xi)$
+does not depend on the curve is seen in
+coordinates:
+$$
+\frac{Dv}{dt}=\sum_k\Big(\frac{dv^k}{dt}
++\sum_{i,j}\Gamma^k_{ij}\frac{dp^i}{dt}v^j
+\Big)\partial_k,
+$$
+and the right hand side at $0$ uses only
+$p(0)$, $v(0)$ and the first derivatives of
+$p$ and $v$ at $0$, that is, only $\xi$. It
+is linear in $\xi$. It is also part 1 of
+Exercise
+\ref{exercise-geodesics-tangent-bundle}.
+
+There are then two linear maps from
+$T_{(p,v)}(TM)$ to $T_pM$:
+$$
+d\pi(\xi)=p'(0),\qquad
+K(\xi)=\frac{Dv}{dt}(0).
+$$
+
+\begin{proposition}
+\label{proposition-tangent-bundle-splitting}
+At every point $(p,v)$ of $TM$,
+$$
+T_{(p,v)}(TM)=\ker K\oplus\ker d\pi,
+$$
+and
+$$
+\xi\longmapsto(d\pi(\xi),K(\xi))
+$$
+is an isomorphism from $T_{(p,v)}(TM)$ to
+$T_pM\oplus T_pM$. So $\ker K$ is a
+connection on $\pi:TM\to M$ in the sense of
+Definition
+\ref{definition-ehresmann-connection}.
+\end{proposition}
+
+\begin{proof}
+(Claude; the statement is in
+\cite[Section 22.8]{michor}, where the
+connection is recovered from $K$ as the
+inverse of $d\pi$ on $\ker K$.) A vector of
+$\ker d\pi$ is the velocity of a curve
+$t\mapsto(p,v+tw)$ with $w\in T_pM$: the
+point $p$ does not move. Along a constant
+curve the covariant derivative is the
+ordinary derivative, so $K$ of this vector
+is $w$. Hence $K$ restricted to
+$\ker d\pi$ is an isomorphism onto $T_pM$.
+It follows that $K$ is surjective, that
+$\ker K$ has dimension
+$2n-n=n$, where $n$ is the dimension of
+$M$, and that
+$\ker K\cap\ker d\pi=0$. Since
+$\ker d\pi$ also has dimension $n$, the sum
+is direct and is the whole space. The map
+$(d\pi,K)$ is then injective between spaces
+of dimension $2n$.
+\end{proof}
+
+\noindent
+So in both cases the vertical part is
+$\ker d\pi$. For a general submersion the
+horizontal part is a chosen complement. In
+the Riemannian case the complement is a
+kernel too: of the map $K$, which is made
+from $\nabla$. Both summands are copies of
+$T_pM$.
+
+\begin{proposition}
+\label{proposition-riemannian-transport-is-ehresmann}
+A curve $t\mapsto(p(t),v(t))$ in $TM$ is
+horizontal for the connection $\ker K$ if
+and only if $v$ is parallel along $p$:
+$$
+\frac{Dv}{dt}=0.
+$$
+So the horizontal lift of a curve $c$ in
+$M$ through $(c(t_0),v)$ is the parallel
+vector field $V$ along $c$ with
+$V(t_0)=v$, and the parallel transport of
+Definition
+\ref{definition-ehresmann-parallel-transport}
+is the Riemannian parallel transport
+$$
+P_{c;t_0;t}:T_{c(t_0)}M\longrightarrow
+T_{c(t)}M
+$$
+of Exercise
+\ref{exercise-paral-trans-deter-conne}.
+\end{proposition}
+
+\begin{proof}
+(Claude.) By Definition
+\ref{definition-connector} applied at each
+time, $K$ of the velocity of the curve at
+time $t$ is $\frac{Dv}{dt}(t)$.
+\cite[Section 24.1]{michor} says the same:
+after defining parallel vector fields and
+their transport it notes that the notion
+is treated for general fibre bundles in
+17.8 and that ``this is a special case
+here''.
+\end{proof}
+
+\begin{remark}
+\label{remark-riemannian-versus-ehresmann}
+What is special about the Riemannian case,
+from \cite[Section 24.1]{michor}:
+\begin{enumerate}
+\item The equation $\frac{Dv}{dt}=0$ is a
+linear ordinary differential equation, so
+the parallel field exists along the whole
+curve. The connection $\ker K$ is complete,
+although $\pi:TM\to M$ is not proper.
+
+\item The fibres are vector spaces and the
+transport is a linear isomorphism; for the
+Riemannian connection it keeps the inner
+product. For a general submersion the
+fibres are manifolds and the transport is
+only a diffeomorphism.
+\end{enumerate}
+(Claude.) One can say it this way: the
+Riemannian definition is at the level of
+tangent spaces, a linear isomorphism
+between two of them; the Ehresmann
+definition is at the level of the
+manifold, and applied to the manifold $TM$
+it gives the Riemannian one back.
+\end{remark}
+
+\begin{remark}
+\label{remark-tangent-bundle-metric-connector}
+(Claude.) The inner product
+(\ref{equation-tangent-bundle-metric}) of
+Exercise
+\ref{exercise-geodesics-tangent-bundle} is
+$$
+\langle\xi,\eta\rangle=\langle
+d\pi(\xi),d\pi(\eta)\rangle+\langle
+K(\xi),K(\eta)\rangle.
+$$
+For it $\ker K$ and $\ker d\pi$ are
+orthogonal, and each is isometric to
+$T_pM$. So the horizontal vectors of that
+exercise, those orthogonal to the fibre,
+are the vectors of $\ker K$: the
+connection $\ker K$ is the one of Example
+\ref{example-orthogonal-connection} for
+this metric, and part 2 of the exercise is
+Proposition
+\ref{proposition-riemannian-transport-is-ehresmann}.
+\end{remark}
+
 \section{Geodesics}
 \label{section-geodesics}
 
