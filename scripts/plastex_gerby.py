@@ -5,6 +5,7 @@ import shutil
 import sys
 import base64
 import html
+import json
 import re
 from pathlib import Path
 
@@ -14,11 +15,63 @@ from plasTeX.Packages import fancyvrb
 from plasTeX.Renderers import Gerby
 
 
+def render_map(jsonpath):
+  """An interactive map beside a static PNG.
+
+  <name>.map.json next to <name>.png holds
+  pins, lines and polygons; the site shows a
+  Leaflet map of OpenStreetMap in an iframe,
+  the PDF keeps the PNG.
+  """
+  d = json.loads(
+      jsonpath.read_text(encoding="utf-8")
+  )
+  page = (
+      "<!DOCTYPE html><html><head>"
+      "<meta charset=utf-8>"
+      "<meta name=viewport content=\"width=device-width,initial-scale=1\">"
+      "<link rel=stylesheet href=https://unpkg.com/leaflet@1.9.4/dist/leaflet.css>"
+      "<script src=https://unpkg.com/leaflet@1.9.4/dist/leaflet.js></script>"
+      "<style>html,body,#m{height:100%;margin:0}</style>"
+      "</head><body><div id=m></div><script>"
+      "var P=" + json.dumps(d.get("pins", [])) + ";"
+      "var m=L.map(\"m\");"
+      "L.tileLayer(\"https://tile.openstreetmap.org/{z}/{x}/{y}.png\","
+      "{maxZoom:19,attribution:\"&copy; OpenStreetMap contributors\"}).addTo(m);"
+      "var b=[];P.forEach(function(p,i){"
+      "L.marker([p[0],p[1]]).addTo(m).bindPopup((i+1)+\" \"+p[2]);"
+      "b.push([p[0],p[1]]);});"
+      "var G=" + json.dumps(d.get("polygons", [])) + ";"
+      "G.forEach(function(g){L.polygon(g.coords,"
+      "{color:g.color,weight:2,fillOpacity:0.35}).addTo(m).bindPopup(g.name);});"
+      "var Ln=" + json.dumps(d.get("lines", [])) + ";"
+      "Ln.forEach(function(g){L.polyline(g.coords,"
+      "{color:g.color,weight:4,opacity:0.7}).addTo(m).bindPopup(g.name);"
+      "g.coords.forEach(function(c){b.push(c);});});"
+      "var V=" + json.dumps(d.get("view")) + ";"
+      "if(V){m.setView([V[0],V[1]],V[2]);}"
+      "else{m.fitBounds(b,{padding:[30,30],maxZoom:12});}"
+      "</script></body></html>"
+  )
+  return (
+      '<iframe srcdoc="'
+      + html.escape(page, quote=True) + '" '
+      'style="width:100%;height:340px;'
+      'border:1px solid #ccc" loading="lazy" '
+      'title="'
+      + html.escape(d.get("title", "Map"), quote=True)
+      + '"></iframe>'
+  )
+
+
 def render_source_image(node):
   """Keep supplied PNGs visible in standalone tag HTML."""
   path = Path(node.imageoverride)
   if path.suffix.lower() != ".png":
     raise ValueError("Expected a PNG source figure")
+  mapjson = path.with_suffix(".map.json")
+  if mapjson.exists():
+    return render_map(mapjson)
   data = base64.b64encode(path.read_bytes()).decode("ascii")
   options = node.attributes.get("options") or {}
   width = str(options.get("width", ""))
