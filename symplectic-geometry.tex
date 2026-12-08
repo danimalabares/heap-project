@@ -4151,6 +4151,274 @@ rest: the complement of $U$ in $X$ is sent
 onto the singular points of $X_0$.
 \end{remark}
 
+\section{The disc potential of a Lagrangian
+torus}
+\label{section-disc-potential}
+
+\noindent
+This section was written by Claude (AI) on
+8 December 2026, at Daniel's request, as
+the general part of the talk ``Affine
+reconstruction of trivalent multigraphs''
+(Part 5 of the slides). It follows
+\cite{bgm22}, Section 4, and one sentence
+of \cite{bgmlattice}. What is not from the
+sources is marked ``Claude''. Nothing here
+is proved: the section says what the
+objects are and which statements are used.
+
+The plan. A Lagrangian torus $L$ in a
+symplectic manifold $M$ gives a Laurent
+polynomial, by counting the holomorphic
+discs in $M$ with boundary on $L$. A
+Laurent polynomial gives a polytope. The
+polytope does not change when $L$ is moved
+by a Hamiltonian isotopy. And for the torus
+that a toric degeneration gives (Section
+\ref{section-transport-toric-degeneration}),
+the polytope is computed from the moment
+polytope.
+
+\begin{definition}
+\label{definition-tame-almost-complex}
+\cite[Section 4]{bgm22}
+Let $(M,\omega)$ be a symplectic manifold.
+An almost complex structure $J$ on $M$ is
+{\it $\omega$-tame} if $\omega(v,Jv)>0$ for
+all non-zero tangent vectors $v$.
+\end{definition}
+
+\begin{definition}
+\label{definition-disc-potential}
+\cite[Definition 4.1]{bgm22}
+Let $L$ be a Lagrangian torus in
+$(M,\omega)$. ``For a $J$ fixed the
+{\it disk/Floer potential} of $L$, denoted
+$m_0(L)$ (or $\mathfrak{PO}$ or $W_L$) is
+the generating function for the
+$J$-holomorphic disks
+$(D,\partial D,p)\subset(M,L,P)$ of Maslov
+index 2, whose boundary passes through a
+specified point $P$ on $L$.''
+\end{definition}
+
+\begin{remark}
+\label{remark-disc-potential-laurent}
+(Claude.) How to read the definition as a
+Laurent polynomial. Let $n$ be the
+dimension of $L$, so that
+$H_1(L,\mathbb{Z})\cong\mathbb{Z}^n$. The
+boundary of a disc $D$ is a loop on $L$.
+Its class is a vector
+$$
+p(D)=(p_1,\ldots,p_n)\in
+H_1(L,\mathbb{Z})=\mathbb{Z}^n,
+$$
+which says how many times the loop winds
+in each direction of the torus. Each disc
+gives the monomial
+$x^{p(D)}=x_1^{p_1}\cdots x_n^{p_n}$, and
+the potential is the sum over the discs of
+Maslov index 2 through the point $P$:
+$$
+W_L(x_1,\ldots,x_n)=\sum_{D} x^{p(D)}.
+$$
+In \cite[Equation (45)]{bgm22} each term is
+$\exp(\langle[\partial D],x\rangle)\,
+T^{\int_D\omega}$: it also carries the
+symplectic area of the disc, as a power of
+a formal variable $T$. The formula above
+leaves the area out. This is harmless when
+all the discs of Maslov index 2 have the
+same area, which is what is expected for a
+monotone torus; this last claim was not
+checked in a source. The Maslov index, the
+word monotone and the count of the discs
+(with which signs or multiplicities) are
+not explained here.
+\end{remark}
+
+\noindent
+\cite[Section 4]{bgm22}: ``For generic
+$\omega$-tame $J$ the potential gives a
+well-defined element in the Novikov ring
+thanks to the Gromov compactness
+theorem.''
+
+\begin{definition}
+\label{definition-newton-polytope}
+(Claude; the usual definition, no source
+opened.) The {\it Newton polytope} of a
+Laurent polynomial
+$W=\sum_{p\in\mathbb{Z}^n}c_px^p$ is the
+convex hull in $\mathbb{R}^n$ of the
+exponents $p$ with $c_p\neq0$.
+\end{definition}
+
+\begin{example}
+\label{example-disc-potential-equator}
+(Claude; the standard example, not checked
+in a source.) Let $M$ be the sphere $S^2$
+with its area form and $L$ the equator, a
+Lagrangian torus of dimension 1. The
+equator bounds two discs, the two
+hemispheres. Their boundaries go once
+around the equator, in opposite
+directions. So
+$$
+W_L(x)=x+\frac{1}{x},
+$$
+one term for each disc, and the Newton
+polytope is the segment $[-1,1]$. Compare
+with the moment polytope of the rotation
+of the sphere (the height function): it
+is also a segment, and the equator is the
+fibre over its middle point. See Theorem
+\ref{theorem-newton-polytope-polar-dual}.
+\end{example}
+
+\begin{definition}
+\label{definition-hamiltonian-isotopy}
+(Claude; the usual definition, no source
+opened.) Let $H_t:M\to\mathbb{R}$,
+$t\in[0,1]$, be a smooth family of
+functions on a symplectic manifold
+$(M,\omega)$. Let $X_t$ be the vector field
+with $\omega(X_t,\cdot)=dH_t$ and
+$\varphi_t$ its flow, that is,
+$\varphi_0$ is the identity and
+$$
+\frac{d}{dt}\varphi_t=X_t\circ\varphi_t.
+$$
+Each $\varphi_t$ is a symplectomorphism.
+Two Lagrangian submanifolds $L$ and $L'$
+of $M$ are {\it Hamiltonian isotopic} if
+$\varphi_1(L)=L'$ for some such family
+$H_t$.
+\end{definition}
+
+\begin{theorem}
+\label{theorem-disc-potential-invariant}
+\cite[Introduction, before Theorem F]{bgmlattice}
+``Floer potentials are invariants of
+monotone Lagrangian tori up to Hamiltonian
+isotopy.''
+\end{theorem}
+
+\noindent
+This is quoted as it is used; the source
+gives it without proof or reference in
+that sentence.
+
+\begin{remark}
+\label{remark-newton-polytope-invariant}
+(Claude; not checked in a source.) What
+the theorem gives for polytopes. If
+$\varphi_1(L)=L'$, then $\varphi_1$
+identifies $H_1(L,\mathbb{Z})$ with
+$H_1(L',\mathbb{Z})$. After choosing bases
+this is a matrix in
+$GL_n(\mathbb{Z})$, and it takes the
+exponents of $W_L$ to those of $W_{L'}$.
+So the Newton polytopes of $W_L$ and
+$W_{L'}$ are taken one to the other by a
+matrix in $GL_n(\mathbb{Z})$. This is how
+one shows that two tori are not
+Hamiltonian isotopic: their polytopes are
+not related in this way.
+\end{remark}
+
+\medskip\noindent
+{\bf The torus of a toric degeneration.}
+Let $\pi:\mathfrak{X}\to B$ be a toric
+degeneration of $X_1$ to the toric variety
+$X_0$, with moment polytope $P$. The
+parallel transport of Theorem
+\ref{theorem-parallel-transport-toric-degeneration}
+takes the torus of $X_0$ over a point $u$
+in the interior of $P$ to a Lagrangian
+torus in $X_1$. In \cite{bgm22} these tori
+are called $L_0(u)$ and $L_t(u)$.
+
+\begin{definition}
+\label{definition-polar-dual-polytope}
+(Claude; the usual definition, no source
+opened.) Let $P\subset\mathbb{R}^n$ be a
+polytope with $0$ in its interior, written
+by its facets as
+$$
+P=\{x:\langle p_i,x\rangle\geq-1,\
+i=1,\ldots,m\}.
+$$
+The {\it polar dual} $P^\circ$ of $P$ is
+the convex hull of $p_1,\ldots,p_m$: one
+point for each facet of $P$.
+\end{definition}
+
+\begin{theorem}
+\label{theorem-newton-polytope-polar-dual}
+\cite[Theorem 4.4]{bgm22}
+``Let $X_1$ be a smooth projective Fano
+variety and let $\mathfrak{X}\to B$ be a
+degeneration of $X_1$ into a Gorenstein
+Fano toric variety $X_0$ such that $X_t$ is
+smooth for $t\neq0$. Moreover assume that
+the degeneration preserves the second
+Betti number. Let $L_t(u)$ be a monotone
+Lagrangian torus obtained by the
+symplectic parallel transport of a
+Lagrangian torus $L_0(u)$ in
+$X_0^{\mathrm{reg}}$ for some point
+$u\in P^{\mathrm{int}}$.
+
+Then the Newton polytope of the disk
+potential $m_0(L_0(u))$ equals the fan
+polytope $P^\circ$ of the toric variety
+$X_0$. Moreover the coefficients of
+$m_0(L_0(u))$ corresponding to the rays of
+$P^\circ$ are one.''
+\end{theorem}
+
+\begin{remark}
+\label{remark-fan-polytope-polar-dual}
+(Claude.) The words. The fan polytope
+$P^\circ$ of \cite{bgm22} is the polar
+dual of the moment polytope: before the
+theorem, in their Theorem 4.2 (attributed
+to Nishinou, Nohara and Ueda, for the case
+when $X_0$ has a small resolution), the
+potential is a sum of $m$ terms with
+exponents $v_1,\ldots,v_m$, ``the
+generators of the polar dual $P^\circ$''.
+That this agrees with Definition
+\ref{definition-polar-dual-polytope},
+after moving $u$ to $0$ and scaling, was
+not checked. In the example of the
+equator the two agree: the moment
+polytope is $[-1,1]$, its facets are the
+two end points, and the polar dual is
+again $[-1,1]$.
+\end{remark}
+
+\begin{remark}
+\label{remark-disc-potential-summary}
+(Claude.) What the section gives, in one
+line: a toric degeneration of $X_1$ with
+moment polytope $P$ gives a Lagrangian
+torus in $X_1$, and the polar dual
+$P^\circ$ is an invariant of this torus up
+to Hamiltonian isotopy and up to
+$GL_n(\mathbb{Z})$. So two toric
+degenerations of the same $X_1$ whose
+polytopes $P^\circ$ are not related by
+$GL_n(\mathbb{Z})$ give tori that are not
+Hamiltonian isotopic. This is how
+\cite{bgm22} and \cite{bgmlattice} use
+it, for the moduli space of rank 2
+bundles on a curve and the degenerations
+given by trivalent graphs.
+\end{remark}
+
 \section{(Completely) integrable systems}
 \label{section-completely-integrable-systems}
 
