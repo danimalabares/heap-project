@@ -2,7 +2,7 @@
 
 Draft talk deck by Daniel, written with Claude Code on 7-9 December 2026.
 Copied on 9 December 2026 from the repository `danimalabares/daniel`, branch
-`torelli`, folder `torelli/talk-affine-reconstruction/`, commit `be1169e`.
+`torelli`, folder `torelli/talk-affine-reconstruction/`, commit `c9769f1`.
 That folder is the working copy: edit there and copy here again.
 
 - `affine-reconstruction.tex`: the Beamer deck (91 pages); `fig/` holds its
