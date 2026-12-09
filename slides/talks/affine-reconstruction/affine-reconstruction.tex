@@ -30,8 +30,8 @@
 \newcommand{\hp}[1]{\href{https://www.heap-project.org/tag/#1}{tag #1}}
 \newcommand{\unv}{\textcolor{red}{I did not check this against the source.}}
 \author{Daniel Gonz\'alez Casanova Azuela}
-\title{Affine reconstruction of trivalent multigraphs}
-\subtitle{Graph, polytope, torus}
+\title[Symplectic application]{Symplectic application: corollary of\\ ``Affine reconstruction of trivalent multigraphs''}
+\subtitle{What I think the symplectic corollary is}
 \date{Draft of 9 December 2026}
 % A picture placed on the page: left, top, width, height as fractions of the page, file.
 \newcommand{\placefig}[5]{\begin{tikzpicture}[remember picture,overlay]
@@ -57,12 +57,57 @@
 \newcommand{\gkfour}[1][1]{\begin{tikzpicture}[scale=#1]\coordinate (o) at (0,0);\foreach \i/\a in {1/90,2/210,3/330}{\coordinate (p\i) at (\a:0.55);}
 \draw[ge] (p1)--(p2)--(p3)--cycle (o)--(p1) (o)--(p2) (o)--(p3);\foreach \p in {o,p1,p2,p3}{\node[gv] at (\p){};}\end{tikzpicture}}
 \usetikzlibrary{cd}
+% Pictures of the graph H on the corners of one vertex (as in the paper).
+\tikzset{hray/.style={circle,fill,inner sep=1pt}}
+\newcommand{\quadnodes}{\node[hray] (A) at (0,0.9) {};\node[hray] (B) at (0.9,0.9) {};\node[hray] (C) at (0,0) {};\node[hray] (D) at (0.9,0) {};}
+\newcommand{\Hpic}[1]{\tikz[scale=0.52]{#1 \path ([yshift=3pt]current bounding box.north) ([yshift=-3pt]current bounding box.south);}}
 \begin{document}
 \begin{frame}\titlepage
 \vfill\centering{\footnotesize The file \texttt{live.html} beside this PDF is the same talk with moving models.}
 \end{frame}
 
+\begin{frame}[t,label=claim]{The theorem and its symplectic corollary}
+\textbf{What these slides do.} They state the theorem of the paper and what I think its symplectic corollary is, and prove the corollary on the \hyperlink{corproof}{next slide}. All the rest is background.
+
+\fbox{\begin{minipage}{0.96\linewidth}
+\textcolor{mine}{\textbf{Theorem}} (the paper). Let \(G\) and \(G'\) be nonempty connected trivalent graphs. Then \(P(G)\) and \(P(G')\) are isomorphic as real affine polytopes if and only if \(G\cong G'\), or \(\{G,G'\}\) consists of the three-leaf corolla and the three-edge theta graph.
+\end{minipage}}
+
+\textcolor{mine}{\textbf{Corollary (in progress).}} Let \(G\not\cong G'\) be connected trivalent graphs of genus \(g\ge2\) without leaves (loops and multiple edges allowed). Then the monotone Lagrangian tori \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic in \(\Ng\).
+
+\textbf{Status.} Announced for all graphs \cite[Cor.~3.10]{BGM22}; proved without loops or multiple edges \cite[Thm.~F]{BGM}. The rest needs the theorem and \hyperlink{sign}{one more step}.
+\src{\(P(G)\): \hyperlink{polytope}{Part 5}. \(\Ng\) and \(L(G)\): \hyperlink{moduli}{Part 4}. Hamiltonian isotopic: \hyperlink{floer}{Part 3}.}
+\end{frame}
+
+\begin{frame}[t,label=corproof]{Proof of the corollary}
+Suppose that \(L(G)\) and \(L(G')\) are Hamiltonian isotopic in \(\Ng\).
+\begin{enumerate}\setlength{\itemsep}{5pt}
+\item The polytope of \hyperlink{LG}{\(L(G)\)} is isomorphic to the polar dual of \(\Delta_G\), the moment polytope of the toric fibre \(Y_G\) of the degeneration given by \(G\) \cite[Theorem~4.4]{BGM22} (\hyperlink{potential}{Part 3}).
+\item That polar dual is \hyperlink{walls}{\(P(G)\)} (Part 5), up to \hyperlink{sign}{one sign}, which is not done.
+\item The same for \(G'\): the polytope of \(L(G')\) is \(P(G')\).
+\item By the \hyperlink{floerinv}{invariance of the disc potential}, Hamiltonian isotopic tori have isomorphic polytopes. So \(P(G)\cong P(G')\).
+\item By \hyperlink{thm}{our theorem}, \(G\cong G'\). The exception of the theorem does not occur: the corolla has leaves.
+\end{enumerate}
+\textbf{So} if \(G\not\cong G'\), the tori \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic.
+\src{The polytope of a torus: the Newton polytope of its \hyperlink{disc}{disc potential}. Isomorphic in step 4: by a matrix in \(GL_n(\mathbb Z)\), in particular as real affine polytopes, which is what the theorem needs.}
+\end{frame}
+
 \begin{frame}[t,label=plan]{The plan}
+\textbf{The claim is made:} the \hyperlink{claim}{theorem and the corollary} on slide 2, the \hyperlink{corproof}{proof of the corollary} on slide 3. The parts give what that proof uses.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textcolor{cited}{\hyperlink{part1}{Toric geometry}}: a polytope \(\Delta\) gives a toric variety with a moment map.
+\item \textcolor{cited}{\hyperlink{part2}{Toric degenerations}}: a space that is not toric gets Lagrangian tori from a toric one.
+\item \textcolor{cited}{\hyperlink{part3}{The disc potential}}: a Lagrangian torus gives a polytope, the polar dual of \(\Delta\).
+\item \textcolor{cited}{\hyperlink{part4}{The moduli space of a curve}}: Parts 2 and 3 for one space; a graph \(G\) appears.
+\item \textcolor{cited}{\hyperlink{part5}{The polar dual of \(\Delta_G\) is \(P(G)\)}}: the polytope of the torus, written from the graph.
+\item \textcolor{mine}{\hyperlink{part6}{The theorem}}: a reminder of how the proof goes.
+\item \textcolor{mine}{\hyperlink{part7}{The corollary}}: slide 3 again.
+\item \hyperlink{part8}{Next steps}: what is missing.
+\end{enumerate}
+\textcolor{mine}{Green: this work.}\quad \textcolor{cited}{Orange: review. I go over the background of the paper.}
+\end{frame}
+\iffalse % 2026-12-09: the plan before the deck became "Symplectic application" for S. Galkin (Daniel)
+\begin{frame}[t,label=planOLDk]{The plan}
 \textbf{The chain.} A graph \(G\) gives a torus \(L(G)\); the torus gives a polytope \(P(G)\); the polytope gives the graph back. So the tori of two different graphs cannot be moved onto each other.
 \begin{enumerate}\setlength{\itemsep}{3pt}
 \item \textcolor{cited}{\hyperlink{part1}{Toric geometry}}: a polytope \(\Delta\) gives a toric variety with a moment map.
@@ -75,6 +120,7 @@
 \end{enumerate}
 \textcolor{mine}{Green: this work.}\quad \textcolor{cited}{Orange: earlier work, which I cite.}
 \end{frame}
+\fi
 \iffalse % 2026-12-09: the plan before the restructuring into toric geometry first (Daniel)
 \begin{frame}[t,label=planOLDf]{The plan}
 \textbf{The chain.} A graph \(G\) gives a torus \(L(G)\); the torus gives a polytope \(P(G)\); the polytope gives the graph back. So the tori of two different graphs cannot be moved onto each other.
@@ -1321,13 +1367,15 @@ A \emph{trivalent graph} \(G\) has a finite set of vertices and a finite set of 
 \end{frame}
 \fi
 
-\partslide{6}{The theorem}{The polytope, known only up to affine maps, gives the graph back.}
+\partslide{6}{The theorem}{The polytope, known only up to affine maps, gives the graph back. A reminder of how the proof goes.}
 
 \begin{frame}[t,label=steps5]{What Part 6 does}
 \begin{enumerate}\setlength{\itemsep}{9pt}
 \item \hyperlink{thm}{The theorem.}
-\item The idea: an edge of the graph is a \hyperlink{midpoint}{repeated midpoint}.
-\item \hyperlink{outline}{Outline of the proof.}
+\item An edge of the graph is a \hyperlink{midpoint}{repeated midpoint}.
+\item \hyperlink{Hgraph}{An auxiliary graph \(H\)} on the corners of the polytope, and \hyperlink{Htable}{the table} of its connected components.
+\item From \(H\) to the graph: first \hyperlink{Hrecover}{the vertices}, then \hyperlink{Hedges}{the edges}.
+\item \hyperlink{special}{Two cases} outside the general argument. The exception is in one of them.
 \end{enumerate}
 \end{frame}
 
@@ -1360,7 +1408,80 @@ Affine maps keep midpoints. If the edge \(a\) joins ordinary vertices \(u\) and 
 \slot{mid}
 \end{frame}
 
-\begin{frame}[t,label=outline]{Outline of the proof}
+\begin{frame}[t,label=Hgraph]{An auxiliary graph \(H\) on the corners}
+\textbf{Definition.} The vertices of \(H\) are the corners of \(P(G)\). Two corners are joined in \(H\) when their midpoint is \hyperlink{midpoint}{repeated}.
+
+Affine maps keep midpoints. So \(H\) is read from the polytope alone, with no origin and no coordinates.
+
+\textbf{What \(H\) sees.} By the \hyperlink{midpoint}{proposition}, an edge of \(H\) joins two corners that come from the same vertex of \(G\), or from the two ends of a double edge of \(G\). So:
+
+\fbox{\begin{minipage}{0.96\linewidth}
+Every connected component of \(H\) lies in the corners of one vertex of \(G\), or of the two ends of a double edge.
+\end{minipage}}
+
+\textbf{The idea.} The components of \(H\) give the vertices of \(G\). The edges of \(G\) come after, from the midpoints. The \hyperlink{Htable}{next slide} lists the components.
+\src{Section ``The graph \(H\)'' of the paper (draft v6). Corners of one vertex: four for an ordinary vertex, two for a vertex with a loop.}
+\end{frame}
+
+\begin{frame}[t,label=Htable]{The connected components of \(H\)}
+\small\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.58\textwidth}>{\centering\arraybackslash}m{0.26\textwidth}>{\centering\arraybackslash}m{0.10\textwidth}@{}}
+\textbf{Corners of} & \textbf{\(H\) on them} & \textbf{Sizes}\\\hline
+a vertex with a loop & \Hpic{\node[hray] (P) at (0,0) {}; \node[hray] (M) at (0.9,0) {};\draw (P)--(M);} & \(2\)\\
+a vertex with no leaf & \Hpic{\quadnodes \draw (A)--(B) (A)--(C) (A)--(D);\draw[dashed] (C)--(D) (B)--(D) (B)--(C);} & \(4\)\\
+a vertex with one leaf, no neighbour with a loop & \Hpic{\quadnodes \draw (A)--(B)--(D)--(C)--(A);} & \(4\)\\
+a vertex with one leaf, one neighbour with a loop & \Hpic{\quadnodes \draw (D)--(C)--(A)--(B);} & \(4\)\\
+a vertex with one leaf, two neighbours with a loop & \Hpic{\quadnodes \draw (B)--(A)--(C);} & \(3+1\)\\
+a vertex with two leaves & \Hpic{\quadnodes \draw (A)--(B) (C)--(D);} & \(2+2\)\\
+the two ends \(u,v\) of a double edge & \Hpic{%
+  \node[hray] (Au) at (0,0.9) {}; \node[hray] (Bu) at (0.9,0.9) {};
+  \node[hray] (Cu) at (0,0) {};   \node[hray] (Du) at (0.9,0) {};
+  \node[hray] (Cv) at (2.1,0.9) {}; \node[hray] (Dv) at (3,0.9) {};
+  \node[hray] (Av) at (2.1,0) {};   \node[hray] (Bv) at (3,0) {};
+  \draw (Au)--(Bu)--(Du)--(Cu)--(Au);
+  \draw (Av)--(Bv)--(Dv)--(Cv)--(Av);
+  \draw[dashed] (Au)--(Du) (Bu)--(Cu) (Av)--(Dv) (Bv)--(Cv);
+  \draw (Bu)--(Cv) (Du)--(Av);
+  \draw (Au) to[bend left=40] (Dv);
+  \draw (Cu) to[bend right=40] (Bv);} & \(8\)\\
+\end{tabular}
+\src{Table 1 of the paper (draft v6). Solid: always in \(H\). Dashed: in \(H\) or not, depending on where an edge of \(G\) goes. Rows 2 to 6: a vertex not on a double edge. Row 5 happens in one graph only.}
+\end{frame}
+
+\begin{frame}[t,label=Hrecover]{From \(H\) to the vertices of the graph}
+\textbf{Vertices of \(G\).} We want the corners sorted by the vertex of \(G\) they come from.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item A component with \(4\) corners is one vertex.
+\item A component with \(8\) corners is the two ends of a double edge. They are separated by counting edges of \(H\) (Lemma~8).
+\item A component with \(2\) corners is a vertex with a loop, or half of a vertex with two leaves. Remove these components: the centroid of the other corners is the origin. Two halves of one vertex are reflections of each other through the origin; a loop has no partner (Lemmas 6 and 7).
+\end{itemize}
+\textbf{So} the polytope alone gives the corners sorted by vertex, and says which vertices have a loop.
+\src{Lemma numbers of the draft v6. A component with \(3\) corners happens in one graph only, recognized \hyperlink{special}{separately}.}
+\end{frame}
+
+\begin{frame}[t,label=Hedges]{From the midpoints to the edges of the graph}
+\textbf{Edges of \(G\).} The four corners of a vertex give three pairs of midpoints \(\{e_a,-e_a\}\), one for each edge \(a\) at the vertex.
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item The same pair at two vertices: an edge between them. Two shared pairs: a double edge.
+\item A pair at one vertex only, containing the midpoint of the two corners of a loop: the edge to that loop.
+\item A pair at one vertex only, otherwise: a leaf.
+\end{itemize}
+Finally a loop is added at every vertex found to have one. The graph built this way is isomorphic to \(G\).
+\src{The first rule is the one of \cite[\S4]{BGM}; the other two are needed for loops and leaves.}
+\end{frame}
+
+\begin{frame}[t,label=special]{Two cases outside the general argument}
+The argument needs: \(G\) has more than two vertices, and \(G\) is not a graph with four vertices, no leaves and no loops. The other graphs are recognized one by one.
+\begin{enumerate}\setlength{\itemsep}{6pt}
+\item \textbf{At most \(8\) corners.} Then \(G\) is one of eight graphs: the seven with one or two vertices, and one with three vertices (Table~2, Lemma~9). The dimension, the number of corners and the sizes of the components of \(H\) tell them apart, except for two of them:
+
+\textcolor{mine}{\textbf{the exception.}} In the theta graph both vertices have the same three edges, so they give the same four points as the corolla. The two polytopes are the same tetrahedron.
+\item \textbf{Four vertices, no leaves, no loops.} Two graphs: \(K_4\), and two double edges joined by two edges. Both have dimension \(6\) and \(16\) corners. In the second graph one midpoint is repeated four times; in \(K_4\) no midpoint is repeated more than twice (Lemma~10).
+\end{enumerate}
+\src{Section ``The special cases'' of the paper (draft v6). Not proved in this talk.}
+\end{frame}
+\iffalse % 2026-12-09: the five-line outline of the proof, replaced by the reminder of the proof for S. Galkin: the graph H, its table, the two cases (Daniel)
+\begin{frame}[t,label=outlineOLDk]{Outline of the proof}
 \begin{enumerate}
 \item \textbf{Corners.} The corners of \(P(G)\) are the four points of every ordinary vertex and the two points \(e_a\pm2e_\ell\) of every loop vertex (Proposition~2).
 \item \textbf{A graph \(H\) on the corners.} Join two corners when their midpoint is \hyperlink{midpoint}{repeated}. Every component of \(H\) lies in the corners of one vertex, or of the two ends of a double edge.
@@ -1370,10 +1491,13 @@ Affine maps keep midpoints. If the edge \(a\) joins ordinary vertices \(u\) and 
 \end{enumerate}
 \src{Not proved in this talk. Everything is in the paper (draft v6); the numbers are the ones of that draft.}
 \end{frame}
+\fi
 
-\partslide{7}{The corollary}{Why anyone asked: Lagrangian tori in a moduli space. Parts 1 to 6 put together.}
+\partslide{7}{The corollary}{This part repeats \hyperlink{claim}{slides 2} and \hyperlink{corproof}{3}: the corollary and its proof. Here is the proof again.}
+\againframe{corproof}
 
-\begin{frame}[t,label=steps6]{What Part 7 does}
+\iffalse % 2026-12-09: the four steps of Part 7; the part now repeats the proof of slide 3 (Daniel)
+\begin{frame}[t,label=steps6OLDk]{What Part 7 does}
 \begin{enumerate}\setlength{\itemsep}{6pt}
 \item Take a curve \(C\) of genus \(g\ge2\). \bb The moduli space \(\Ng\) exists \cite[\S1]{BGM22}: a smooth projective Fano variety, and a monotone symplectic manifold of dimension \(6g-6\).
 \item Choose a pants decomposition of \(C\), which in turn gives a graph \(G\). \bb For every such choice there is a \hyperlink{degeneration}{toric degeneration} of \(\Ng\) (Manon; \cite[Theorem~2.4]{BGM22}), to a toric variety \(Y_G\) with moment polytope \(\Delta_G\subset\R^{E(G)}\).
@@ -1382,6 +1506,7 @@ Affine maps keep midpoints. If the edge \(a\) joins ordinary vertices \(u\) and 
 \end{enumerate}
 \src{Pants and graph: \cite[\S8.3.1]{FM}, \cite[\S2]{BGMT}. \(\Delta_G\): \cite[Definition~2.5]{BGM22}. \(\Ng\): rank \(2\) bundles on \(C\), fixed determinant of odd degree. The name \(Y_G\) is mine.}
 \end{frame}
+\fi
 
 \iffalse % 2026-12-09: the list of Part 6 and the setup slide, replaced by one slide with Daniel's four steps
 \begin{frame}[t,label=steps6OLDe]{What Part 6 does}
@@ -1855,25 +1980,27 @@ The torus lies over \(u=0\), at the same distance from every wall. Heuristic: on
 \end{frame}
 \fi
 
-\begin{frame}[t,label=cor]{The corollary}
+\iffalse % 2026-12-09: the corollary slide; its statement and status are now on slide 2, label claim (Daniel)
+\begin{frame}[t,label=corOLDk]{The corollary}
 \textbf{Corollary (in progress).} Let \(G\not\cong G'\) be connected trivalent graphs of genus \(g\ge2\) without leaves (loops and multiple edges allowed). Then \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic in \(\Ng\).
 
 \textbf{Proof:} \hyperlink{corproof}{next slide}.
 
 \textbf{Status.} Announced for all graphs \cite[Cor.~3.10]{BGM22}; proved without loops or multiple edges \cite[Thm.~F]{BGM}. The rest needs the theorem and \hyperlink{sign}{one more step}.
 \end{frame}
+\fi
 
-\begin{frame}[t,label=corproof]{Proof of the corollary}
-Suppose that \(L(G)\) and \(L(G')\) are Hamiltonian isotopic in \(\Ng\).
+
+\partslide{8}{Next steps}{What is missing from the current development.}
+
+\begin{frame}[t,label=next]{What is missing}
 \begin{enumerate}\setlength{\itemsep}{5pt}
-\item The polytope of \hyperlink{LG}{\(L(G)\)} is isomorphic to the polar dual of \(\Delta_G\), the moment polytope of the toric fibre \(Y_G\) of the degeneration given by \(G\) \cite[Theorem~4.4]{BGM22} (\hyperlink{potential}{Part 3}).
-\item That polar dual is \hyperlink{walls}{\(P(G)\)} (Part 5), up to \hyperlink{sign}{one sign}, which is not done.
-\item The same for \(G'\): the polytope of \(L(G')\) is \(P(G')\).
-\item By the \hyperlink{floerinv}{invariance of the disc potential}, Hamiltonian isotopic tori have isomorphic polytopes. So \(P(G)\cong P(G')\).
-\item By \hyperlink{thm}{our theorem}, \(G\cong G'\). The exception of the theorem does not occur: the corolla has leaves.
+\item \textbf{The sign.} The polytope of \(L(G)\) is not exactly \(P(G)\): at one vertex of \(G\) the sign product is \(-1\) (\hyperlink{sign}{next slide}). The theorem is stated with \(+1\) at every vertex. Until this is settled, the corollary is not proved for graphs with loops or multiple edges.
+\item \textbf{The exception of the theorem.} The corolla and the theta graph have the same polytope. The corolla has leaves, so it is not in the corollary. Not checked: whether, with the sign of item~1, there are other exceptions.
+\item \textbf{A question ``dual'' to the theorem} (S.~Galkin). Can one reconstruct a graph from the dual polytope, as affine data? In symplectic geometry the dual is the moment polytope \(\Delta_G\) (\hyperlink{deltaG}{Part 5}).
+\item \textbf{The combinatorial type} (S.~Galkin). Can one reconstruct the graph from the combinatorial type of the polytope, with no affine data? A yes here gives a yes in item~3.
 \end{enumerate}
-\textbf{So} if \(G\not\cong G'\), the tori \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic.
-\src{The polytope of a torus: the Newton polytope of its \hyperlink{disc}{disc potential}. Isomorphic in step 4: by a matrix in \(GL_n(\mathbb Z)\), in particular as real affine polytopes, which is what the theorem needs.}
+\src{Items 3 and 4: S.~Galkin, messages of 13 October 2026, shortened.}
 \end{frame}
 
 \begin{frame}[t,label=sign]{Not done: one sign}
@@ -1891,7 +2018,8 @@ Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
 \src[0.40]{\unv}
 \end{frame}
 
-\begin{frame}[t,label=history]{Earlier work}
+\iffalse % 2026-12-09: taken off at Daniel's request ("Remove slides 85 and 83")
+\begin{frame}[t,label=historyOLDk]{Earlier work}
 \renewcommand{\arraystretch}{1.45}
 \begin{tabular}{@{}r@{\quad}p{0.80\textwidth}@{}}
 & Liouville, Arnold: commuting functions, all fixed, leave a \hyperlink{lagrangian}{torus}.\\
@@ -1904,8 +2032,10 @@ Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
 \end{tabular}
 \src{Years and attributions as in my notes. \unv}
 \end{frame}
+\fi
 
-\begin{frame}[t,label=open]{Open questions}
+\iffalse % 2026-12-09: replaced by the slide "What is missing" of Part 8 (Daniel)
+\begin{frame}[t,label=openOLDk]{Open questions}
 \begin{enumerate}
 \item Finish the \hyperlink{sign}{sign step}, and with it the \hyperlink{cor}{corollary} for graphs with loops and multiple edges.
 \item Does the polar dual of \(P(G)\), up to affine maps, give the graph back?
@@ -1913,12 +2043,15 @@ Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
 \end{enumerate}
 \src{Questions 2 and 3 were asked by S.~Galkin. To confirm with him before this slide is shown.}
 \end{frame}
+\fi
 
-\begin{frame}[t,label=summary]{Summary}
+\iffalse % 2026-12-09: taken off at Daniel's request ("Remove slides 85 and 83")
+\begin{frame}[t,label=summaryOLDk]{Summary}
 \slot{summary}
 \at{0.5}{0.885}{\parbox{0.9\paperwidth}{\centering \hyperlink{part5}{Dictionary}: four points for each vertex.\quad \hyperlink{part6}{Theorem}: an edge is a repeated midpoint.\par
 \hyperlink{part7}{Corollary}: two arrows cited, \hyperlink{sign}{one sign} left.}}
 \end{frame}
+\fi
 
 \begin{frame}[t,label=refs]{References}
 \scriptsize
@@ -1926,7 +2059,6 @@ Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
 \bibitem[BGM]{BGM} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Can one hear the shape of a lattice random walk?}, arXiv:2610.08348v1 (2026).
 \bibitem[BGM22]{BGM22} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and symplectic geometry of moduli spaces of vector bundles}, arXiv:2206.11584v1 (2022).
 \bibitem[BGMT]{BGMT} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and topological quantum field theories}, Proc. Lond. Math. Soc. (2026); arXiv:2205.07244.
-\bibitem[BGM20]{BGM20} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and moduli spaces of rank two bundles on a curve}, arXiv:2009.05568v1 (2020).
 \bibitem[CaT]{CaT} A.~Cannas da Silva, \emph{Symplectic toric manifolds}, lecture notes, CRM Barcelona, July 2001.
 \bibitem[FM]{FM} B.~Farb, D.~Margalit, \emph{A Primer on Mapping Class Groups}, Princeton University Press (2012), \S8.3.1, pp.~248--249.
 \end{thebibliography}
@@ -1939,8 +2071,6 @@ Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
 \bibitem[HP]{HP} The Heap Project, chapter \emph{Symplectic geometry}, \url{https://www.heap-project.org}.
 \bibitem[NNU]{NNU} T.~Nishinou, Y.~Nohara, K.~Ueda, \emph{Toric degenerations of Gelfand--Cetlin systems and potential functions}, Adv. Math. 224 (2010), 648--706; arXiv:0810.3470.
 \bibitem[Stacks]{Stacks} The Stacks project, \url{https://stacks.math.columbia.edu}, Tag 01U3 (flat morphisms).
-\bibitem[KM]{KM} M.~Kapovich, J.~J.~Millson, \emph{The symplectic geometry of polygons in Euclidean space}, J. Differential Geom. 44 (1996), 479--513.
-\bibitem[Tr]{Tr} T.~Treloar, \emph{The symplectic geometry of polygons in the 3-sphere}, Canad. J. Math. 54 (2002), 30--54.
 \end{thebibliography}
 \end{frame}
 \end{document}
