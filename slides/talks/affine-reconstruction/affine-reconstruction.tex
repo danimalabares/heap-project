@@ -1,0 +1,1946 @@
+% Talk: Affine reconstruction of trivalent multigraphs. Draft of 7 December 2026 (written with Claude Code).
+% Build: see README.md. The figures are fig/*.png, drawn by make-figs.py from scene.html; \slot{name} places one.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,graphicx,tikz,array}
+\usetikzlibrary{arrows.meta,calc}
+\usetheme{default}
+\usefonttheme{serif}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setlength{\parskip}{5pt}
+\definecolor{mine}{HTML}{096762}
+\definecolor{cited}{HTML}{BC4D2C}
+\definecolor{gblue}{HTML}{2C4FBB}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Ng}{\mathcal N_g}
+\newcommand{\conv}{\operatorname{conv}}
+% The small line of sources and status, at the bottom left of the page: [width as a fraction of the page]{text}.
+\newcommand{\src}[2][0.84]{\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0,text width=#1\paperwidth,align=left,font=\scriptsize] at ([xshift=8mm,yshift=4.5mm]current page.south west){#2};\end{tikzpicture}}
+\newcommand{\bb}{\textcolor{cited}{\textbf{Black box.}}\ }
+\newcommand{\hp}[1]{\href{https://www.heap-project.org/tag/#1}{tag #1}}
+\newcommand{\unv}{\textcolor{red}{I did not check this against the source.}}
+\author{Daniel Gonz\'alez Casanova Azuela}
+\title{Affine reconstruction of trivalent multigraphs}
+\subtitle{Graph, polytope, torus}
+\date{Draft of 9 December 2026}
+% A picture placed on the page: left, top, width, height as fractions of the page, file.
+\newcommand{\placefig}[5]{\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,inner sep=0,outer sep=0] at ([xshift=#1\paperwidth,yshift=-#2\paperheight]current page.north west)
+{\includegraphics[width=#3\paperwidth,height=#4\paperheight]{#5}};\end{tikzpicture}}
+\input{fig/slots}
+\newcommand{\slot}[1]{\csname slot@#1\endcsname}
+% Something centred at a point of the page: x, y as fractions of the page, content.
+\newcommand{\at}[3]{\begin{tikzpicture}[remember picture,overlay]
+\node[inner sep=0] at ([xshift=#1\paperwidth,yshift=-#2\paperheight]current page.north west){#3};\end{tikzpicture}}
+% The text beside a figure on the right: width as a fraction of the page.
+\newenvironment{lefttext}[1][0.46]{\begin{minipage}[t]{#1\paperwidth}\raggedright\setlength{\parskip}{5pt}}{\end{minipage}}
+% Divider of a part: number, title, what the part does. build-live.py reads it for the contents.
+\newcommand{\partslide}[3]{\begin{frame}[label=part#1]\centering
+\vspace*{12mm}{\large Part #1}\par\medskip{\huge #2\par}\par\vspace{6mm}
+\begin{minipage}{0.78\textwidth}\centering #3\end{minipage}\end{frame}}
+% The small graphs.
+\tikzset{gv/.style={circle,fill=gblue,inner sep=1.3pt},ge/.style={gblue,line width=0.9pt}}
+\newcommand{\gcorolla}[1][1]{\begin{tikzpicture}[scale=#1]\draw[ge] (0,0)--(90:0.5) (0,0)--(210:0.5) (0,0)--(330:0.5);\node[gv] at (0,0){};\end{tikzpicture}}
+\newcommand{\gtheta}[1][1]{\begin{tikzpicture}[scale=#1]\draw[ge] (0,0) ellipse (0.5 and 0.4);\draw[ge] (-0.5,0)--(0.5,0);\node[gv] at (-0.5,0){};\node[gv] at (0.5,0){};\end{tikzpicture}}
+\newcommand{\gloopleaf}[1][1]{\begin{tikzpicture}[scale=#1]\draw[ge] (-0.3,0) circle (0.3);\draw[ge] (0,0)--(0.6,0);\node[gv] at (0,0){};\end{tikzpicture}}
+\newcommand{\gdumbbell}[1][1]{\begin{tikzpicture}[scale=#1]\draw[ge] (-0.55,0) circle (0.3);\draw[ge] (0.55,0) circle (0.3);\draw[ge] (-0.25,0)--(0.25,0);\node[gv] at (-0.25,0){};\node[gv] at (0.25,0){};\end{tikzpicture}}
+\newcommand{\gkfour}[1][1]{\begin{tikzpicture}[scale=#1]\coordinate (o) at (0,0);\foreach \i/\a in {1/90,2/210,3/330}{\coordinate (p\i) at (\a:0.55);}
+\draw[ge] (p1)--(p2)--(p3)--cycle (o)--(p1) (o)--(p2) (o)--(p3);\foreach \p in {o,p1,p2,p3}{\node[gv] at (\p){};}\end{tikzpicture}}
+\usetikzlibrary{cd}
+\begin{document}
+\begin{frame}\titlepage
+\vfill\centering{\footnotesize The file \texttt{live.html} beside this PDF is the same talk with moving models.}
+\end{frame}
+
+\begin{frame}[t,label=plan]{The plan}
+\textbf{The chain.} A graph \(G\) gives a torus \(L(G)\); the torus gives a polytope \(P(G)\); the polytope gives the graph back. So the tori of two different graphs cannot be moved onto each other.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textcolor{cited}{\hyperlink{part1}{Toric geometry}}: a polytope \(\Delta\) gives a toric variety with a moment map.
+\item \textcolor{cited}{\hyperlink{part2}{Toric degenerations}}: a space that is not toric gets Lagrangian tori from a toric one.
+\item \textcolor{cited}{\hyperlink{part3}{The disc potential}}: a Lagrangian torus gives a polytope, the polar dual of \(\Delta\).
+\item \textcolor{cited}{\hyperlink{part4}{The moduli space of a curve}}: Parts 2 and 3 for one space; a graph \(G\) appears.
+\item \textcolor{cited}{\hyperlink{part5}{The polar dual of \(\Delta_G\) is \(P(G)\)}}: the polytope of the torus, written from the graph.
+\item \textcolor{mine}{\hyperlink{part6}{The theorem}}: the polytope \(P(G)\), known only up to affine maps, gives the graph back.
+\item \textcolor{cited}{\hyperlink{part7}{The corollary}}: the chain is closed.
+\end{enumerate}
+\textcolor{mine}{Green: this work.}\quad \textcolor{cited}{Orange: earlier work, which I cite.}
+\end{frame}
+\iffalse % 2026-12-09: the plan before the restructuring into toric geometry first (Daniel)
+\begin{frame}[t,label=planOLDf]{The plan}
+\textbf{The chain.} A graph \(G\) gives a torus \(L(G)\); the torus gives a polytope \(P(G)\); the polytope gives the graph back. So the tori of two different graphs cannot be moved onto each other.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textcolor{mine}{\hyperlink{part4}{The dictionary}}: a trivalent graph \(G\) gives a polytope \(P(G)\).
+\item \textcolor{mine}{\hyperlink{part5}{The theorem}}: the polytope, known only up to affine maps, gives the graph back.
+\item \textcolor{cited}{\hyperlink{part1}{Toric geometry}}: a polytope \(\Delta\) gives a toric variety with a moment map.
+\item \textcolor{cited}{\hyperlink{part2}{Toric degenerations}}: a space that is not toric still gets Lagrangian tori, from a toric variety in the same family.
+\item \textcolor{cited}{\hyperlink{part3}{The disc potential}}: a Lagrangian torus gives a polytope, the polar dual of \(\Delta\).
+\item \textcolor{cited}{\hyperlink{part6}{The corollary}}: Parts 1, 2 and 3 for a moduli space give graph \(\to\) torus \(\to\) polytope; Part 5 closes the chain.
+\end{enumerate}
+\textcolor{mine}{Green: this work.}\quad \textcolor{cited}{Orange: earlier work, which I cite.}\quad Symplectic geometry enters in Part 1.
+\end{frame}
+\fi
+\iffalse % 2026-12-09: the plan with the chain picture, replaced at Daniel's request ("The Plan slide is terrible. No figure.")
+\begin{frame}[t,label=planOLD]{The plan}
+\slot{plan}
+\at{0.5}{0.885}{\parbox{0.9\paperwidth}{\centering \textcolor{mine}{Green: this work.}\quad \textcolor{cited}{Orange: earlier work, which I cite.}\par
+\hyperlink{part1}{Parts 1} and \hyperlink{part2}{2} are combinatorics; symplectic geometry enters in \hyperlink{part3}{Parts 3}, \hyperlink{part4}{4}, \hyperlink{part5}{5} and \hyperlink{part6}{6}.}}
+\end{frame}
+\fi
+
+\partslide{1}{Toric geometry}{A reminder, with no graph and no moduli space: only a polytope \(\Delta\).}
+
+\begin{frame}[t,label=steps1]{What Part 1 does}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{generator}{Moment maps}: Hamiltonian actions, the moment map of a torus action and its moment polytope. Three examples, then \hyperlink{toricmanifoldexamples}{more}.
+\item \hyperlink{toricvariety}{Toric varieties}, with \hyperlink{toricvarietyexamples}{examples}: from a polytope \(\Delta\) to a space \(X_A\) whose moment polytope is \(\Delta\).
+\item \hyperlink{intsystem}{Integrable systems}: the moment map of \(X_A\) \hyperlink{toricsystem}{is one}.
+\item How to tell whether a \hyperlink{howtoric}{variety} or a \hyperlink{howtoricmanifold}{manifold} is toric.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=generator]{The infinitesimal generator of a torus action}
+\begin{lefttext}[0.60]\small
+Let \(G=T^n=(S^1)^n\) act on a symplectic manifold \((M,\omega)\), keeping \(\omega\). Its Lie algebra is \(\mathfrak g=\R^n\).
+
+\textbf{Definition.} The \emph{infinitesimal generator} of \(u\in\mathfrak g\) is the vector field
+\[u_M(x)=\frac{d}{dt}\Big|_{t=0}\exp(tu)\cdot x,\qquad \exp(tu)=(e^{itu_1},\dots,e^{itu_n}).\]
+
+To define moment map suppose there exists a map \(\hat\mu\) such that the diagram commutes.
+
+It's equivalent to define \(\hat\mu\colon\mathfrak g\to C^\infty(M)\) or \(\mu\colon M\to\mathfrak g^*\), with \(\hat\mu(u)(x)=\langle\mu(x),u\rangle\).
+\src[0.60]{\cite{HP}, Symplectic geometry, section on Hamiltonian actions, the text with no tag between \hp{0636} and \hp{0637}: the last two paragraphs and the diagram are copied from there.}
+\end{lefttext}
+\at{0.81}{0.42}{\begin{tikzcd}[ampersand replacement=\&,column sep=2.2em,row sep=0.9em]
+ \& C^\infty(M)\arrow[dd] \& H\arrow[dd,mapsto]\\
+\mathfrak g\arrow[ur,"\hat\mu"]\arrow[dr] \& \& \\
+ u\arrow[dr,mapsto] \& \mathfrak X(M) \& X_H\\
+ \& u_M=X_u\arrow[ur,equal] \&
+\end{tikzcd}}
+\end{frame}
+
+\begin{frame}[t,label=hamiltonian]{Hamiltonian actions and the moment map}
+\textbf{Definition} \cite{HP}. Let a Lie group \(G\) act on \((M,\omega)\) via \(\psi\colon G\to\mathrm{Dif}(M)\).
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item A \(G\)-action is \emph{symplectic} if \(\psi_g^*\omega=\omega\) for all \(g\in G\).
+\item A symplectic action of \(G\) on \((M,\omega)\) via \(\psi\) is \emph{weakly Hamiltonian} if there exists a map \(\mu\colon M\to\mathfrak g^*\) (or equivalently, \(\hat\mu\colon\mathfrak g\to C^\infty(M)\) linear) such that
+\[i_{u_M}\omega=d\langle\mu(p),u\rangle,\qquad(\text{resp. } u_M=X_{\hat\mu(u)}).\]
+\item A weakly Hamiltonian action is \emph{Hamiltonian} if it is also \(\mu\)-equivariant for the action of \(G\) on \(M\) and the coadjoint action on \(\mathfrak g^*\), that is,
+\(\mu\circ\psi_g=(\mathrm{Ad}^*)_g(\mu).\)
+In this case we call \(\mu\) a \emph{moment map}.
+\end{itemize}
+\textbf{For a torus} \(G=T^n\), \(\mathfrak g^*=\R^n\) and the coadjoint action is trivial (\(T^n\) is commutative): the last condition is \(\mu\circ\psi_g=\mu\). In words: the \(i\)-th coordinate \(\mu_i\) is a function whose Hamiltonian flow is the \(i\)-th circle of the torus.
+\src{Definition copied from \cite{HP}, \hp{0637}. \(u_M\): \hyperlink{generator}{last slide}. Last paragraph: mine.}
+\end{frame}
+
+\begin{frame}[t,label=momentmap]{The convexity theorem and the moment polytope}
+\bb\textbf{Theorem} (Atiyah; Guillemin--Sternberg). Let \((M,\omega)\) be a compact connected symplectic manifold, and let \(T^m\) act on it with \hyperlink{hamiltonian}{moment map} \(\mu\colon M\to\R^m\). Then
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item the levels of \(\mu\) are connected;
+\item the image of \(\mu\) is convex;
+\item the image of \(\mu\) is the convex hull of the images of the fixed points of the action.
+\end{enumerate}
+
+\medskip
+\textbf{Definition.} The image \(\mu(M)\) is called the \emph{moment polytope}.
+
+\medskip
+A fixed point of the action is a point that no element of the torus moves. By 3, to find the moment polytope it is enough to find the fixed points and the values of \(\mu\) there.
+
+\medskip
+The next three slides are examples: the plane, the projective plane, the sphere.
+\src{\cite[Theorem~1.5.1]{CaT}, stated there without proof. The paragraph after the definition is mine.}
+\end{frame}
+
+\begin{frame}[t,label=circle]{Example: the circle turning the plane}
+\begin{lefttext}\small
+\textbf{The action.} \(S^1\) acts on \(\mathbb C=\R^2\), with \(\omega=dx\wedge dy\), by \(e^{it}\cdot z=e^{it}z\).
+
+\textbf{The generator} of \(u=1\):
+\[u_M(z)=\frac{d}{dt}\Big|_{t=0}e^{it}z=iz,\quad u_M=-y\,\partial_x+x\,\partial_y .\]
+
+\textbf{The moment map} is \(\mu(z)=-\tfrac12|z|^2\):
+\[i_{u_M}\omega=-x\,dx-y\,dy=d\bigl(-\tfrac12(x^2+y^2)\bigr).\]
+
+\textbf{The picture.} Each orbit is a circle about \(0\) and one level set of \(\mu\). The image is the half-line \((-\infty,0]\): the plane is not compact, so the \hyperlink{momentmap}{theorem} does not apply.
+\src[0.44]{\cite{HP}, \hp{0638}; \cite[\S1.4]{CaT}. Space: turn.}
+\end{lefttext}
+\slot{circle}
+\end{frame}
+
+\begin{frame}[t,label=polytopemu]{Example: the torus acting on the projective plane}
+\begin{lefttext}[0.45]\small
+\textbf{The action} of \(T^2\) on the projective plane:
+\[(t_1,t_2)\cdot[z_0:z_1:z_2]=[z_0:t_1z_1:t_2z_2].\]
+
+\textbf{The moment map.}
+\[\mu[z]=-\frac12\,\frac{(|z_1|^2,\ |z_2|^2)}{|z_0|^2+|z_1|^2+|z_2|^2}.\]
+
+\textbf{The picture.} Where \(z_0=1\), an orbit is a circle in the \(z_1\)-plane times a circle in the \(z_2\)-plane. Blue: a torus, over a point inside. Green (\(z_2=0\)): a circle, over an edge. The corners are the images of the three fixed points, so by the \hyperlink{momentmap}{theorem} the moment polytope is the triangle.
+\src[0.45]{\cite[\S1.6]{CaT}, for the Fubini--Study form. Space: turn.}
+\end{lefttext}
+\slot{p2}
+\end{frame}
+
+\begin{frame}[t,label=height]{Example: the circle turning the sphere}
+\begin{lefttext}\small
+\textbf{The action.} On the sphere \(S^2\) take the angle \(\theta\) about the vertical axis and the height \(h\in[-1,1]\), with \(\omega=d\theta\wedge dh\). The circle acts by
+\[e^{it}\cdot(\theta,h)=(\theta+t,\ h).\]
+
+\textbf{The generator} of \(u=1\) is \(u_M=\partial_\theta\).
+
+\textbf{The moment map} is the height, \(\mu=h\):
+\[i_{\partial_\theta}(d\theta\wedge dh)=dh .\]
+
+\textbf{The picture.} Each orbit is a parallel and one level set of \(\mu\). The fixed points are the two poles, with values \(1\) and \(-1\). By the \hyperlink{momentmap}{theorem} the moment polytope is \([-1,1]\).
+\src[0.44]{\cite[\S1.6, Example 1]{CaT}. Space: turn.}
+\end{lefttext}
+\slot{height}
+\end{frame}
+
+\begin{frame}[t,label=toricmanifold]{Symplectic toric manifolds}
+In the last two examples the manifold is compact and the torus has half its dimension: \(T^2\) on the \hyperlink{polytopemu}{projective plane}, \(T^1\) on the \hyperlink{height}{sphere}. This is the case we need.
+
+\textbf{Definition} \cite[Definition~1.6.1]{CaT}. A \emph{symplectic toric manifold} is a compact connected symplectic manifold \((M^{2n},\omega)\) with an action of \(T^n\) that has a \hyperlink{hamiltonian}{moment map} \(\mu\), and such that only the identity of \(T^n\) fixes every point of \(M\).
+
+\textbf{Theorem} \cite[Theorem~2.6.2]{CaT}. For every point \(x\) of the moment polytope, the fibre \(\mu^{-1}(x)\) is one orbit of \(T^n\).
+
+In the examples: every parallel of the sphere is one orbit, and so is each pole.
+
+\textbf{Why we need it.} After four slides of examples come toric varieties. They will be this situation, sometimes with singular points: \(T^n\) acts on a space of real dimension \(2n\), and the orbits over the inside of the polytope are the tori we are looking for.
+\src{\cite{CaT} calls the last condition an effective action. Theorem 2.6.2 is stated there for the manifolds built from Delzant polytopes. The last paragraph is mine.}
+\end{frame}
+
+\begin{frame}[t,label=toricmanifoldexamples]{Examples of symplectic toric manifolds}
+Each picture is the moment polytope of a \hyperlink{toricmanifold}{symplectic toric manifold}, up to a translation and a constant factor.
+
+\at{0.5}{0.52}{\begin{tikzpicture}[x=0.82cm,y=0.82cm,font=\scriptsize,
+ pt/.style={mine,line width=1pt,fill=mine!14}]
+% row 1
+\begin{scope}[shift={(0,2.9)}]
+\draw[mine,line width=1.4pt] (0,0.5)--(1,0.5);\fill[mine] (0,0.5) circle (0.07) (1,0.5) circle (0.07);
+\node[align=center,anchor=north] at (0.5,-0.25) {sphere \(S^2=\mathbb P^1\)\\ \(T^1\)};
+\end{scope}
+\begin{scope}[shift={(3.4,2.9)}]
+\draw[pt] (0,0)--(1,0)--(0,1)--cycle;
+\node[align=center,anchor=north] at (0.5,-0.25) {\(\mathbb P^2\)\\ \(T^2\)};
+\end{scope}
+\begin{scope}[shift={(6.8,2.9)}]
+\draw[pt] (0,0)--(1,0)--(1,1)--(0,1)--cycle;
+\node[align=center,anchor=north] at (0.5,-0.25) {\(\mathbb P^1\times\mathbb P^1\)\\ \(T^2\)};
+\end{scope}
+\begin{scope}[shift={(10.2,2.9)}]
+\coordinate (A) at (-0.2,0.1);\coordinate (B) at (1.0,-0.2);\coordinate (C) at (1.55,0.45);\coordinate (D) at (0.65,1.45);
+\fill[mine!10] (A)--(B)--(D)--cycle;
+\fill[mine!24] (B)--(C)--(D)--cycle;
+\draw[mine,line width=0.7pt,dashed] (A)--(C);
+\draw[mine,line width=1pt,line join=round] (A)--(B)--(C)--(D)--cycle (B)--(D);
+\foreach \q in {A,B,C,D}{\fill[mine] (\q) circle (0.06);}
+\node[align=center,anchor=north] at (0.65,-0.25) {\(\mathbb P^3\)\\ \(T^3\)};
+\end{scope}
+% row 2
+\begin{scope}[shift={(0,0)}]
+\draw[pt] (0,0)--(2,0)--(1,1)--(0,1)--cycle;
+\node[align=center,anchor=north] at (1,-0.25) {\(\mathbb P^2\) blown up at a point\\ (Hirzebruch surface \(H_1\))};
+\end{scope}
+\begin{scope}[shift={(4.6,0)}]
+\draw[pt] (0,0)--(3,0)--(1,1)--(0,1)--cycle;
+\node[align=center,anchor=north] at (1.5,-0.25) {Hirzebruch surface \(H_2\)};
+\end{scope}
+\begin{scope}[shift={(9.6,0)}]
+\draw[pt] (0.6,0)--(1.2,0)--(1.2,0.6)--(0.6,1.2)--(0,1.2)--(0,0.6)--cycle;
+\node[align=center,anchor=north] at (0.6,-0.25) {\(\mathbb P^2\) blown up at\\ its three fixed points};
+\end{scope}
+\end{tikzpicture}}
+\src{Sphere, \(\mathbb P^2\): \hyperlink{height}{earlier} \hyperlink{polytopemu}{examples}. \(H_n\) has corners \((0,0),(n+1,0),(1,1),(0,1)\); \(H_0=S^2\times S^2\), \(H_1\) is the blow-up \cite[Exercise~30]{CaT}. Three points: \cite[\S3.5]{CaT}. The square and the tetrahedron are my answers to Exercises 12 and 11 of \cite{CaT}.}
+\end{frame}
+
+\begin{frame}[t,label=delzant]{Delzant polytopes}
+\begin{lefttext}[0.62]
+\textbf{Definition} \cite[Definition~2.1.1]{CaT}. ``A \emph{Delzant polytope} \(\Delta\) in \(\R^n\) is a polytope satisfying:
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item simplicity, i.e., there are \(n\) edges meeting at each vertex;
+\item rationality, i.e., the edges meeting at the vertex \(p\) are rational in the sense that each edge is of the form \(p+tu_i\), \(t\ge0\), where \(u_i\in\mathbb Z^n\);
+\item smoothness, i.e., for each vertex, the corresponding \(u_1,\dots,u_n\) can be chosen to be a \(\mathbb Z\)-basis of \(\mathbb Z^n\).''
+\end{itemize}
+\textbf{Not Delzant:} the triangle on the right. At the corner \((0,1)\) the edges have directions \((0,-1)\) and \((2,-1)\), with determinant \(2\): not a basis of \(\mathbb Z^2\).
+\end{lefttext}
+\at{0.85}{0.45}{\begin{tikzpicture}[scale=1.05]
+\foreach \x in {-1,0,1,2,3}{\foreach \y in {-1,0,1,2}{\fill[black!30] (\x,\y) circle (0.035);}}
+\fill[cited!12] (0,0)--(2,0)--(0,1)--cycle;
+\draw[cited,line width=1pt] (0,0)--(2,0)--(0,1)--cycle;
+\foreach \x/\y in {0/0,2/0,0/1}{\fill[cited] (\x,\y) circle (0.07);}
+\node[below left,font=\scriptsize] at (0,0) {\((0,0)\)};
+\node[below right,font=\scriptsize] at (2,0) {\((2,0)\)};
+\node[above left,font=\scriptsize] at (0,1) {\((0,1)\)};
+\end{tikzpicture}}
+\src[0.62]{Polytope: the convex hull of a finite number of points \cite[\S2.1]{CaT}. The example is mine.}
+\end{frame}
+
+\begin{frame}[t,label=delzantthm]{Delzant's theorem: the polytope is the manifold}
+\bb\textbf{Theorem} (Delzant; \cite[Theorem~2.1.2]{CaT}). ``Toric manifolds are classified by \hyperlink{delzant}{Delzant polytopes}. More specifically, the bijective correspondence between these two sets is given by the moment map:''
+\[(M^{2n},\omega,T^n,\mu)\ \longmapsto\ \mu(M).\]
+
+\textbf{What it says for the examples.}
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item All the polytopes of the \hyperlink{toricmanifoldexamples}{examples} are Delzant.
+\item Each of them is the moment polytope of only one symplectic toric manifold.
+\item The \hyperlink{delzant}{triangle that is not Delzant} is the moment polytope of no symplectic toric manifold.
+\end{itemize}
+\src{The three items are mine, from the theorem. Toric manifolds are taken up to the equivalence of \cite[Definition~1.6.2]{CaT}.}
+\end{frame}
+
+\begin{frame}[t,label=nottoricmanifold]{Three actions that are not symplectic toric manifolds}
+Each one fails one condition of the \hyperlink{toricmanifold}{definition}.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textbf{Not compact.} The \hyperlink{circle}{circle turning the plane}. It has a moment map and the circle has half the dimension, but the plane is not compact. Its moment polytope is a half-line, not a polytope.
+\item \textbf{No moment map.} The torus \(T^2\) with \(\omega=d\theta_1\wedge d\theta_2\), acting on itself by translations. The action keeps \(\omega\), and its generators are \(\partial_{\theta_1}\) and \(\partial_{\theta_2}\). They ``are symplectic but not hamiltonian'' \cite[\S1.2]{CaT}: the forms \(d\theta_1\) and \(d\theta_2\) are not exact \cite[\S1.4]{CaT}.
+\item \textbf{The torus is too small.} The circle acting on \(\mathbb P^2\) by
+\[e^{it}\cdot[z_0:z_1:z_2]=[z_0:e^{it}z_1:z_2].\]
+It has a moment map, the first coordinate of the \hyperlink{polytopemu}{moment map of \(T^2\)}, but \(1\) is not half of \(4\).
+\end{enumerate}
+\src{Items 1 and 3 are mine, from the definition and the slides they link to.}
+\end{frame}
+
+\begin{frame}[t,label=howtoricmanifold]{How to tell whether a symplectic manifold is toric}
+\textbf{A \hyperlink{toricmanifold}{symplectic toric manifold} \(M^{2n}\):}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item has no homology in odd degrees \cite[Theorem~3.3.1]{CaT};
+\item has Euler characteristic the number of vertices of the moment polytope, which is at least \(n+1\) (from the same theorem);
+\item is simply connected.
+\end{itemize}
+\textbf{So} the torus \(T^{2n}\) and the surfaces of genus \(\ge1\) are not symplectic toric manifolds, for any action. In dimension \(2\) only the spheres are left.
+
+\textbf{What comes next.} A space that is not toric can still \emph{degenerate} to a toric variety: \hyperlink{part2}{Part 2}.
+\src{\cite{HP}, \hp{0J26}, with the arguments. The second and third items are my deductions from \cite[Theorems 3.2.1, 3.3.1]{CaT}.}
+\end{frame}
+
+\begin{frame}[t,label=toricvariety]{Toric varieties}
+So far: a compact torus \(T^n\) acting on a symplectic manifold. Now the algebraic side.
+
+\medskip
+\textbf{Definition} \cite[Definition~4.6.1]{CaT}. The \emph{algebraic torus} is the group \((\mathbb C^\times)^n\) under multiplication. A \emph{toric variety} is ``an irreducible variety \(X\) equipped with an action of an algebraic torus having an open dense orbit''.
+
+\medskip
+\textbf{Example.} \(\mathbb C^\times\) acts on \(\mathbb P^1\) by \(w\cdot[z_0:z_1]=[z_0:wz_1]\). The orbit of \([1:1]\) is \(\mathbb P^1\) without the two points \([1:0]\) and \([0:1]\): open and dense. So \(\mathbb P^1\) is a toric variety.
+
+\medskip
+\textbf{The two tori.} \(T^n\) is inside \((\mathbb C^\times)^n\): the \(w\) with \(|w_1|=\dots=|w_n|=1\). In the example it is the circle that \hyperlink{height}{turns the sphere}.
+
+\medskip
+The next three slides give examples. After them, a toric variety is built from any polytope with corners in \(\mathbb Z^n\).
+\src{The example is mine. A footnote in \cite{CaT} says that toric varieties are usually required to be normal, and that this is not assumed there.}
+\end{frame}
+
+\begin{frame}[t,label=toricvarietyexamples]{Examples of toric varieties}
+\begin{lefttext}[0.62]
+In each one the open dense orbit is the set of points with all coordinates different from \(0\).
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \textbf{The torus} \((\mathbb C^\times)^n\) acting on itself by multiplication: one orbit.
+\item \textbf{Affine space} \(\mathbb C^n\), with \(w\cdot z=(w_1z_1,\dots,w_nz_n)\). The picture shows the four orbits for \(n=2\).
+\item \textbf{Projective space} \(\mathbb P^n\), with
+\(w\cdot[z_0:\dots:z_n]=[z_0:w_1z_1:\dots:w_nz_n].\)
+\item \textbf{Products.} \(\mathbb P^1\times\mathbb P^1\) with \((\mathbb C^\times)^2\), one factor on each \hyperlink{toricvariety}{\(\mathbb P^1\)}. In general the product of two toric varieties is a toric variety, for the product of the tori.
+\end{enumerate}
+\end{lefttext}
+\at{0.85}{0.42}{\begin{tikzpicture}[scale=1.1,font=\scriptsize]
+\fill[mine!12] (-1.3,-1.3) rectangle (1.3,1.3);
+\draw[gblue,line width=1.2pt] (-1.3,0)--(1.3,0);
+\draw[cited,line width=1.2pt] (0,-1.3)--(0,1.3);
+\fill[white] (0,0) circle (0.11);\fill[black] (0,0) circle (0.07);
+\node[mine] at (0.75,0.8) {\(z_1,z_2\ne0\)};
+\node[gblue,below] at (0.85,0) {\(z_2=0\)};
+\node[cited,left] at (0,-0.9) {\(z_1=0\)};
+\node[below left] at (0,0) {\(0\)};
+\end{tikzpicture}}
+\src[0.62]{The examples are mine, from the \hyperlink{toricvariety}{definition}. The picture shows only the real points of \(\mathbb C^2\); each axis is an orbit without the origin.}
+\end{frame}
+
+\begin{frame}[t,label=toricvarietysingular]{Toric varieties with a singular point}
+\begin{lefttext}[0.62]
+\textbf{A curve with a cusp} \cite[\S5.2, Example]{CaT}. The curve \(y^2=x^3\) in \(\mathbb C^2\), with the action \(t\cdot(x,y)=(t^2x,\ t^3y)\) of \(\mathbb C^\times\).
+The orbit of \((1,1)\) is the curve without the origin. The origin is a singular point. This toric variety is not normal \cite[Exercise~51]{CaT}.
+
+\textbf{A cone.} The surface \(xy=z^2\) in \(\mathbb C^3\), with the action of \((\mathbb C^\times)^2\)
+\[w\cdot(x,y,z)=(w_1^2x,\ w_2^2y,\ w_1w_2z).\]
+The orbit of \((1,1,1)\) is the set of points of the cone with \(x\ne0\) and \(y\ne0\). The origin is a singular point. This one is normal.
+\end{lefttext}
+\at{0.85}{0.30}{\begin{tikzpicture}[scale=0.9,font=\scriptsize]
+\draw[black!35,->] (-0.3,0)--(1.9,0) node[right]{\(x\)};
+\draw[black!35,->] (0,-1.5)--(0,1.5) node[above]{\(y\)};
+\draw[mine,line width=1.2pt,domain=0:1.25,samples=60,smooth,variable=\t] plot ({\t*\t},{\t*\t*\t*0.7});
+\draw[mine,line width=1.2pt,domain=0:1.25,samples=60,smooth,variable=\t] plot ({\t*\t},{-\t*\t*\t*0.7});
+\fill[black] (0,0) circle (0.06);
+\end{tikzpicture}}
+\at{0.85}{0.68}{\begin{tikzpicture}[scale=0.9,font=\scriptsize]
+\draw[mine,line width=1pt] (-1,1.1)--(1,-1.1) (1,1.1)--(-1,-1.1);
+\draw[mine,line width=1pt,fill=mine!12] (0,1.1) ellipse (1 and 0.25);
+\draw[mine,line width=1pt] (-1,-1.1) arc (180:360:1 and 0.25);
+\draw[mine,line width=0.6pt,dashed] (1,-1.1) arc (0:180:1 and 0.25);
+\fill[black] (0,0) circle (0.06);
+\end{tikzpicture}}
+\src[0.62]{The cone and its action are mine. Normal: \cite[\S4.2]{CaT}, for \(x^2+y^2=z^2\), the same surface in other coordinates. Pictures: real points.}
+\end{frame}
+
+\begin{frame}[t,label=orbitclosure]{Orbit closures, and a curve that is not toric}
+\textbf{A way to make toric varieties} \cite[\S4.6, Example~3]{CaT}. ``Suppose that we have an action of a torus \((\mathbb C^*)^n\) on some variety \(V\). Let \(v\in V\). The closure of the \((\mathbb C^*)^n\)-orbit through \(v\) is a toric variety.''
+
+\textbf{The last two examples are of this kind.}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item The \hyperlink{toricvarietysingular}{curve with a cusp} is the closure of the orbit of \((1,1)\) for the action \(t\cdot(x,y)=(t^2x,t^3y)\) of \(\mathbb C^\times\) on \(V=\mathbb C^2\).
+\item The \hyperlink{toricvarietysingular}{cone} is the closure of the orbit of \((1,1,1)\) for the action of \((\mathbb C^\times)^2\) on \(V=\mathbb C^3\).
+\end{itemize}
+The next slide uses the same recipe in \(V=\mathbb P^k\).
+
+\textbf{Not a toric variety:} a smooth cubic curve in \(\mathbb P^2\). A toric curve has a dense open subset isomorphic to \(\mathbb C^\times\), and a curve of genus \(1\) has none.
+\src{The two items and the cubic are mine.}
+\end{frame}
+
+\begin{frame}[t,label=howtoric]{How to tell whether a variety is toric}
+Being toric means that \emph{some} torus action as in the \hyperlink{toricvariety}{definition} exists. Here are conditions that every toric variety satisfies; they can rule a variety out. None is sufficient.
+
+\textbf{A toric variety \(X\) of dimension \(n\):}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item contains \((\mathbb C^\times)^n\) as a dense open subset: the open orbit.
+
+So a curve of genus \(\ge1\) is not toric, as the \hyperlink{orbitclosure}{cubic curve}.
+\item has a torus of dimension \(n\) among its automorphisms.
+
+A smooth cubic surface has finitely many automorphisms: not toric.
+
+The Grassmannian of planes in \(\mathbb C^4\) has dimension \(4\) and only tori of dimension \(\le3\): not toric.
+\end{itemize}
+\src{\cite{HP}, \hp{0J26}, with the arguments; written by me, with no source opened for the two examples of the second item. \unv}
+\end{frame}
+
+\begin{frame}[t,label=lattice]{From a polytope to a toric variety}
+\begin{lefttext}[0.60]
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textbf{Start with a polytope} \(\Delta\subset\R^n\), corners in \(\mathbb Z^n\).
+\item \textbf{Read its lattice points as weights:}
+\(A=\Delta\cap\mathbb Z^n=\{\lambda_0,\dots,\lambda_k\}\): the corners and any other lattice points.
+\item \textbf{Define an action on \(\mathbb P^k\)}, one weight for each coordinate. For \(w=(w_1,\dots,w_n)\) in \((\mathbb C^\times)^n\) and a lattice point \(\lambda=(a_1,\dots,a_n)\), write \(w^\lambda\) for the number \(w_1^{a_1}\cdots w_n^{a_n}\). Then
+\[w\cdot[z_0:\dots:z_k]=[w^{\lambda_0}z_0:\dots:w^{\lambda_k}z_k].\]
+\item \textbf{Take the orbit} of the point \([1:\dots:1]\). Its closure is \(X_A\), a \hyperlink{toricvariety}{toric variety}.
+\end{enumerate}
+\src[0.60]{\cite[\S4.6, Example~1; \S6.1; \S6.6]{CaT}. The picture is my example.}
+\end{lefttext}
+\at{0.83}{0.40}{\begin{tikzpicture}[scale=1.35]
+\foreach \x in {-1,0,1,2,3}{\foreach \y in {-1,0,1,2}{\fill[black!28] (\x,\y) circle (0.03);}}
+\fill[mine!14] (0,0)--(2,0)--(1,1)--(0,1)--cycle;
+\draw[mine,line width=1pt] (0,0)--(2,0)--(1,1)--(0,1)--cycle;
+\foreach \x/\y in {0/0,1/0,2/0,0/1,1/1}{\fill[mine] (\x,\y) circle (0.065);}
+\node[below,font=\scriptsize] at (0,-0.08) {\(\lambda_0\)};
+\node[below,font=\scriptsize] at (1,-0.08) {\(\lambda_1\)};
+\node[below,font=\scriptsize] at (2,-0.08) {\(\lambda_2\)};
+\node[above,font=\scriptsize] at (0,1.08) {\(\lambda_3\)};
+\node[above,font=\scriptsize] at (1,1.08) {\(\lambda_4\)};
+\node[font=\small,mine] at (0.55,0.45) {\(\Delta\)};
+\end{tikzpicture}}
+\at{0.83}{0.74}{\footnotesize\parbox{0.33\paperwidth}{\centering In \(\mathbb Z^2\): four corners and one more lattice point, \(\lambda_1=(1,0)\). So \(k=4\), and the action on \(\mathbb P^4\) is\\[3pt]
+\([z_0:w_1z_1:w_1^2z_2:w_2z_3:w_1w_2z_4]\).}}
+\end{frame}
+
+% 2026-12-07: examples moved before the moment polytope of X_A (Daniel)
+\begin{frame}[t,label=latticeexamples]{Two examples: the triangle and the interval}
+\begin{lefttext}[0.60]
+\textbf{The \hyperlink{lattice}{four steps} for the projective plane.} \(\Delta\) is the triangle, \(A=\{(0,0),(1,0),(0,1)\}\). The action on \(\mathbb P^2\) is
+\[w\cdot[z_0:z_1:z_2]=[z_0:w_1z_1:w_2z_2],\]
+for \(w\in(\mathbb C^\times)^2\). For \(|w_1|=|w_2|=1\) it is the action of \(T^2\) of the \hyperlink{polytopemu}{example}. The orbit of \([1:1:1]\) is dense, so \(X_A=\mathbb P^2\).
+
+\textbf{The sphere.} \(\Delta=[0,1]\), \(A=\{0,1\}\). The action on \(\mathbb P^1\) is \(w\cdot[z_0:z_1]=[z_0:wz_1]\), so \(X_A=\mathbb P^1\), the \hyperlink{height}{sphere}.
+
+\textbf{In fact}, up to a constant factor and a translation, these are the moment polytopes of the earlier examples: the \hyperlink{polytopemu}{triangle} of \(\mathbb P^2\) and the \hyperlink{height}{segment} of the sphere. The next two slides explain how.
+\src[0.90]{The two computations are mine, from the \hyperlink{lattice}{construction}. \(\mathbb P^1\) as the sphere: \cite[\S1.6]{CaT}.}
+\end{lefttext}
+\at{0.85}{0.36}{\begin{tikzpicture}[scale=1.05]
+\foreach \x in {-1,0,1,2}{\foreach \y in {-1,0,1,2}{\fill[black!30] (\x,\y) circle (0.035);}}
+\fill[mine!14] (0,0)--(1,0)--(0,1)--cycle;
+\draw[mine,line width=1pt] (0,0)--(1,0)--(0,1)--cycle;
+\foreach \x/\y in {0/0,1/0,0/1}{\fill[mine] (\x,\y) circle (0.07);}
+\node[below left,font=\scriptsize] at (0,0) {\((0,0)\)};
+\node[below right,font=\scriptsize] at (1,0) {\((1,0)\)};
+\node[above left,font=\scriptsize] at (0,1) {\((0,1)\)};
+\end{tikzpicture}}
+\at{0.85}{0.72}{\begin{tikzpicture}[scale=1.05]
+\foreach \x in {-1,0,1,2}{\fill[black!30] (\x,0) circle (0.035);}
+\draw[mine,line width=1.4pt] (0,0)--(1,0);
+\foreach \x in {0,1}{\fill[mine] (\x,0) circle (0.07);}
+\node[below,font=\scriptsize] at (0,-0.05) {\(0\)};
+\node[below,font=\scriptsize] at (1,-0.05) {\(1\)};
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}[t,label=xamoment]{A symplectic form, a torus and a moment map for \(X_A\)}
+So far \(X_A\) has an action of \((\mathbb C^\times)^n\), but no symplectic form and no moment map. We need three things.
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \textbf{A symplectic form.} On \(\mathbb P^k\) take \(-2\,\omega_{FS}\), a multiple of the Fubini--Study form.
+\item \textbf{A torus.} From the \hyperlink{lattice}{action} of \((\mathbb C^\times)^n\) on \(\mathbb P^k\) keep only the \(w\) in \(T^n=\{|w_1|=\dots=|w_n|=1\}\). They multiply each coordinate \(z_j\) by a number of absolute value \(1\), so they keep the form; and they take \(X_A\) to itself.
+\item \textbf{A moment map.} \bb This action of \(T^n\) on \(\mathbb P^k\) has the \hyperlink{hamiltonian}{moment map}
+\[\mu[z_0:\dots:z_k]=\frac{\sum_j \lambda_j\,|z_j|^2}{\sum_j |z_j|^2}\ \in\R^n.\]
+\end{enumerate}
+\src{\cite[\S6.6]{CaT}. The reason in item 2 is mine.}
+\end{frame}
+
+\begin{frame}[t,label=toricpolytope]{The moment polytope of \(X_A\) is the polytope we started from}
+By \hyperlink{momentmap}{definition}, the moment polytope of \(X_A\) is the set of values on \(X_A\) of the \hyperlink{xamoment}{moment map}
+\[\mu[z_0:\dots:z_k]=\frac{\sum_j \lambda_j\,|z_j|^2}{\sum_j |z_j|^2}.\]
+
+\textbf{Claim.} This set is \(\Delta\), the \hyperlink{lattice}{polytope we started from}.
+
+\medskip
+\textbf{Half of it, proved here: the values lie in \(\Delta\).} Put \(c_j=|z_j|^2/\sum_i|z_i|^2\). Then \(\mu=\sum_j c_j\lambda_j\), with \(c_j\ge 0\) and \(\sum_j c_j=1\). So \(\mu\) is a weighted average of the points \(\lambda_j\). These are points of \(\Delta\), and \(\Delta\) is convex, so the average is in \(\Delta\).
+
+\medskip
+\bb \textbf{The other half: every point of \(\Delta\) is a value of \(\mu\) on \(X_A\).}
+\src{\cite[\S6.6]{CaT}; the image is proved there for \(\Delta\) a Delzant polytope and \(A\) all its lattice points.}
+\end{frame}
+
+\begin{frame}[t,label=intsystem]{Integrable systems}
+Let \((M,\omega)\) be a symplectic manifold.
+
+\textbf{Definition} \cite{HP}. For \(f\in C^\infty(M)\), the \emph{Hamiltonian vector field} \(X_f\) is the vector field with \(i_{X_f}\omega=df\). For \(f,g\in C^\infty(M)\),
+\[\{f,g\}=\omega(X_f,X_g)=X_g(f)=-X_f(g)\]
+is the \emph{Poisson bracket}. We say that \(f\) and \(g\) \emph{Poisson-commute} if \(\{f,g\}=0\).
+
+\textbf{Definition} \cite[Definition~3.1]{BGM22}. An \emph{integrable system} on a symplectic manifold \((M^{2n},\omega)\) is a map \(\Phi=(f_1,\dots,f_n)\colon M\to\R^n\) of functionally independent smooth functions with \(\{f_i,f_j\}=0\) for all \(i,j\).
+
+\textbf{Functionally independent:} the differentials \(df_1,\dots,df_n\) are linearly independent at every point of \(M\).
+\src{Bracket: \cite{HP}, \hp{062N} (\(X_f\) is in the line before it). \cite{BGM22} do not say what functionally independent means; the last line is the meaning in the definition of \cite{HP}, \hp{063M}.}
+\end{frame}
+
+\begin{frame}[t,label=toricsystem]{The moment map of a toric variety is an integrable system}
+\textbf{What this slide does.} We have the \hyperlink{xamoment}{moment map} \(\mu=(\mu_1,\dots,\mu_n)\colon X_A\to\Delta\subset\R^n\) of \(T^n\). We check that it is an \hyperlink{intsystem}{integrable system}. No new object is built, and no graph is used.
+
+\textbf{Two things to check}, with \(f_i=\mu_i\) and \(M\) the open orbit of \((\mathbb C^\times)^n\) in \(X_A\):
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{They commute.} Each coordinate of a moment map is unchanged by the flows of the others, so \(\{\mu_i,\mu_j\}=0\) \cite[Exercise~10]{CaT}.
+\item \emph{They are independent}, when \(\Delta\) has dimension \(n\). On the open orbit the \(n\) \hyperlink{generator}{generators} of the action are independent, and \(d\mu_i\) is \(\omega\) applied to the \(i\)-th one.
+\end{enumerate}
+\textbf{Elsewhere} 2 fails: at a corner of the \hyperlink{polytopemu}{triangle} all \(d\mu_i\) are \(0\).
+\src{Item 2 and the last line are mine. Singular \(X_A\): \cite[\S3.1]{BGM22}.}
+\end{frame}
+
+\partslide{2}{Toric degenerations}{A space \(X\) that is not toric, in a family with a toric variety. The moment map is carried from the toric variety to \(X\).}
+
+\begin{frame}[t,label=steps2]{What Part 2 does}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{words}{Three words}: flat, regular, K\"ahler.
+\item \hyperlink{degeneration}{Toric degenerations}: a family whose fibre over \(0\) is a toric variety \(X_A\) and whose other fibres are \(X\). \hyperlink{cone}{One example}.
+\item \hyperlink{transportplain}{What goes in and what comes out}. A \hyperlink{connection}{connection} on the family; \hyperlink{transport}{parallel transport} from \(X_A\) to \(X\) exists, and it is a \hyperlink{transportsymp}{symplectomorphism} between open dense subsets.
+\item \hyperlink{system}{Carrying the system}: the moment map of \(X_A\) becomes an integrable system on \(X\).
+\item The \hyperlink{lagrangian}{Lagrangian torus} over a point of \(\Delta\), and \hyperlink{degenmodel}{the whole degeneration in one picture}.
+\item \hyperlink{summary4}{What Part 2 leaves us with}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=words]{Flat families and regular points}
+The slide after the next defines a toric degeneration. Its definition uses three words: flat, regular, K\"ahler.
+
+\textbf{Flat} \cite[Tag 01U3]{Stacks}. A morphism of schemes \(f\colon X\to S\) is \emph{flat} if for every point \(x\in X\) ``the local ring \(\mathcal O_{X,x}\) is flat over the local ring \(\mathcal O_{S,f(x)}\)''.
+
+A \emph{flat family} over \(B\) is a flat morphism \(\pi\colon\mathfrak X\to B\). Its \emph{fibres} are the \(X_t=\pi^{-1}(t)\), for \(t\in B\), and \(\mathfrak X\) is its \emph{total space}.
+
+\textbf{Regular.} A point of a complex variety is \emph{regular} if near it the variety is a complex manifold, and \emph{singular} if not. The regular points of a variety \(Y\) form its \emph{regular part} \(Y^{\mathrm{reg}}\), an open subset and a complex manifold. \(Y\) is \emph{smooth} if \(Y^{\mathrm{reg}}=Y\).
+\src{The paragraph on regular points is the standard meaning in my words, with no source opened.}
+\end{frame}
+
+\begin{frame}[t,label=kahler]{K\"ahler forms}
+\textbf{Definition} \cite{HP}. Let \(M\) be a complex manifold with complex structure \(I\), and \(g\) a Riemannian metric on it with \(g(IX,IY)=g(X,Y)\). Its \emph{Hermitian form} is
+\[\omega(X,Y)=g(X,IY).\]
+The manifold ``is K\"ahler if its Hermitian form is closed. In this case \(\omega\) is the K\"ahler form''.
+
+\textbf{What we use.}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item A K\"ahler form is a symplectic form.
+\item The form on \(\mathbb P^k\) used for \hyperlink{xamoment}{\(X_A\)} is a K\"ahler form.
+\item Restricted to a complex submanifold, a K\"ahler form is a K\"ahler form. So the \hyperlink{words}{regular part} of any variety in \(\mathbb P^k\) has one.
+\end{itemize}
+\src{\cite{HP}, Hodge theory, \hp{08UR} (Hermitian form) and \hp{08US} (K\"ahler manifold). The three items are standard facts in my words, with no source opened.}
+\end{frame}
+
+\begin{frame}[t,label=degeneration]{Toric degenerations}
+\textbf{Definition} \cite[\S3.1]{BGM22}. ``Let \(B\) be a manifold containing two points \(0\) and \(1\) and let \(\pi\colon\mathfrak X\to B\) be a \hyperlink{words}{flat} family of complex projective varieties of dimension \(n\), such that \(X_0:=\pi^{-1}(0)\) is a \hyperlink{toricvariety}{toric variety}, whilst the general fiber \(X_t:=\pi^{-1}(t)\) for \(t\neq 0\) is smooth. Assume moreover that
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item the singular locus of the total space \(\mathfrak X\) is contained in the singular locus of \(X_0\);
+\item the \hyperlink{words}{regular} part of \(\mathfrak X\) has a \hyperlink{kahler}{K\"ahler} form which restrict to a torus-invariant K\"ahler form on the regular part \(X_0^{\mathrm{reg}}\) of \(X_0\).''
+\end{itemize}
+This is a \emph{toric degeneration} of \(X:=X_1\), with the two conditions that \cite{BGM22} need.
+
+\textbf{Torus-invariant:} the torus \(T^n\) inside \((\mathbb C^\times)^n\) keeps the form: \(\psi_g^*\omega=\omega\) for \(g\in T^n\).
+\src{\cite{BGM22} give this setting without a number and without the name; the name is used for it in their text. The line on torus-invariant is the meaning in my words.}
+\end{frame}
+
+\begin{frame}[t,label=degenerationwords]{Toric degenerations: a remark and the notation}
+\textbf{In the words of deformation theory.} The family \(\mathfrak X\) is a deformation of the toric variety \(X_0\) over \(B\) whose other fibres are smooth: \(X\) is a smoothing of \(X_0\).
+
+% 2026-12-08: paragraph "Another definition" (NNU, Definition 1.1: toric degeneration of an integrable system) removed: Daniel asked whether it is needed; nothing later uses it.
+\textbf{What is not given.} No integrable system is given on \(X\): the next slides build it.
+
+\textbf{Notation from now on.} \(X_A:=X_0\), with \hyperlink{toricpolytope}{moment polytope} \(\Delta\), and \(X:=X_1\).
+\src{The remark is mine.}
+\end{frame}
+
+\begin{frame}[t,label=cone]{Example: a quadric surface degenerates to a cone}
+\begin{lefttext}[0.66]
+\textbf{The family.} \(B=\mathbb C\), and \(\pi\) is the coordinate \(t\) on
+\[\mathfrak X=\{\,([x:y:z:w],t)\ :\ xy-z^2=t\,w^2\,\}\subset\mathbb P^3\times\mathbb C.\]
+\textbf{For \(t\ne0\)}, \(X_t\) is a smooth quadric surface.
+
+\textbf{For \(t=0\)}, \(X_0\) is the cone \(xy=z^2\). Its only singular point is \([0:0:0:1]\). Where \(w=1\) it is the \hyperlink{toricvarietysingular}{cone seen before}.
+
+\textbf{The cone is a toric variety}: it is the \(X_A\) of the \hyperlink{lattice}{four steps} for the triangle \(\Delta\) on the right (the one that is \hyperlink{delzant}{not Delzant}), with
+\[A=\{(0,0),\ (2,0),\ (1,0),\ (0,1)\}.\]
+\textbf{This is a \hyperlink{degeneration}{toric degeneration}}: see \cite{HP}, \hp{0J2J}.
+\end{lefttext}
+\at{0.86}{0.40}{\begin{tikzpicture}[scale=1.05]
+\foreach \x in {-1,0,1,2,3}{\foreach \y in {-1,0,1,2}{\fill[black!30] (\x,\y) circle (0.035);}}
+\fill[mine!14] (0,0)--(2,0)--(0,1)--cycle;
+\draw[mine,line width=1pt] (0,0)--(2,0)--(0,1)--cycle;
+\foreach \x/\y in {0/0,1/0,2/0,0/1}{\fill[mine] (\x,\y) circle (0.07);}
+\node[below left,font=\scriptsize] at (0,0) {\((0,0)\)};
+\node[below,font=\scriptsize] at (1,-0.05) {\((1,0)\)};
+\node[below right,font=\scriptsize] at (2,0) {\((2,0)\)};
+\node[above left,font=\scriptsize] at (0,1) {\((0,1)\)};
+\end{tikzpicture}}
+\src{Mine, with no source. Not settled: flatness; and for the definition of \cite{HK} one replaces \(t\) by \(u^2\) (\hp{0J2J}).}
+\end{frame}
+
+\begin{frame}[t,label=conemodel]{The quadric surfaces become the cone}
+\begin{lefttext}
+\textbf{Drawn:} the points of \hyperlink{cone}{\(X_t\)} with \(w=1\), \(x\) and \(y\) real and \(z=is\), \(s\) real: the surface \(xy+s^2=t\) in space. This real slice is my choice.
+
+\textbf{For \(t>0\)}: a hyperboloid. Blue and green are the two families of lines on the quadric surface. The red circle is \(x=y\), of radius \(\sqrt t\).
+
+\textbf{For \(t=0\)}: the cone. The two families are one, through the singular point, and the red circle has shrunk to that point.
+\src[0.44]{Mine, with no source. Space: \(t\) goes from \(1\) to \(0\) and back. Drag to rotate.}
+\end{lefttext}
+\slot{quadric}
+\end{frame}
+
+\iffalse % 2026-12-08: removed at Daniel's request ("can we skip slide 47? just say ...and it's a toric degeneration, see [reference]"); the checks are in the Heap, tag 0J2J
+\begin{frame}[t,label=conechecksOLD]{The example is a toric degeneration}
+We check the \hyperlink{degeneration}{definition} for the \hyperlink{cone}{family} \(xy-z^2=t\,w^2\).
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \textbf{Flat.} Not checked here. I use that a family of surfaces of the same degree in \(\mathbb P^3\) is flat.
+\item \textbf{Fibres.} \(X_0\) is a toric variety and the \(X_t\), \(t\ne0\), are smooth: last slide.
+\item \textbf{Singular points of \(\mathfrak X\).} There are none. The derivatives of \(xy-z^2-t\,w^2\) in \(x,y,z,w,t\) are
+\[y,\quad x,\quad -2z,\quad -2tw,\quad -w^2,\]
+and they vanish together only for \(x=y=z=w=0\), which is not a point of \(\mathbb P^3\).
+\item \textbf{K\"ahler form.} The form of \(\mathbb P^3\) plus the standard form of \(\mathbb C\) is \hyperlink{kahler}{K\"ahler} on \(\mathbb P^3\times\mathbb C\), so on \(\mathfrak X\). On \(X_0\) it is the form of \hyperlink{xamoment}{\(X_A\)}, and \(T^2\) keeps it.
+\end{itemize}
+\src{The checks are mine. Flatness: Hartshorne, \emph{Algebraic Geometry}, III.9.9, from memory. \unv}
+\end{frame}
+\fi
+
+\iffalse % 2026-12-08: the Riemannian and Ehresmann slides, the proof of existence and the moral were taken off at Daniel's request ("just put the necessary content for our development"); the whole discussion is now in the Heap, tags 0J1S and 0J27
+\begin{frame}[t,label=transportriemOLDc]{Parallel transport in Riemannian geometry}
+Let \(M\) be a Riemannian manifold, \(\nabla\) its Riemannian connection, and \(c\colon I\to M\) a curve.
+
+\textbf{Definition.} A vector field \(V\) along \(c\) is \emph{parallel} if its covariant derivative along \(c\) vanishes: \(\frac{DV}{dt}=0\).
+
+\textbf{Fact.} For every \(v\in T_{c(t_0)}M\) there is exactly one parallel vector field \(V\) along \(c\) with \(V(t_0)=v\).
+
+\textbf{Definition.} The \emph{parallel transport} along \(c\) from \(t_0\) to \(t\) is the map
+\[P_{c;t_0;t}\colon T_{c(t_0)}M\longrightarrow T_{c(t)}M,\qquad v\longmapsto V(t).\]
+It is linear and keeps the inner product.
+
+\textbf{Read it this way.} \(T_{c(t_0)}M\) and \(T_{c(t)}M\) are two fibres of the map \(TM\to M\), and \(c\) is a path in the base \(M\). Parallel transport takes one fibre to the other, above the path.
+\src{Notation \(P_{c;t_0;t}\): \cite{HP}, \hp{05PS}. The rest: do Carmo, \emph{Riemannian Geometry}, Ch.~2, from memory. \unv}
+\end{frame}
+
+\begin{frame}[t,label=transportehresmannOLDc]{The same for any submersion: Ehresmann connections}
+\textbf{Definition} \cite{HP}. ``The \emph{vertical tangent bundle} of a submersion \(\pi\colon M\to M'\) is \(T_\pi M=\ker d\pi\).''
+
+\textbf{Definition} \cite{HP}. ``Let \(\pi\colon M\to Z\) be a smooth submersion. An \emph{Ehresmann connection} is a subbundle \(T_{\mathrm{hor}}M\subset TM\) such that \(TM=T_{\mathrm{hor}}M\oplus T_\pi M\).''
+
+\textbf{Definition} \cite{HP}. ``Given a path \(\gamma\colon[0,a]\to Z\), parallel transport for an Ehresmann connection is a smoothly varying family of diffeomorphisms
+\[V_t\colon\pi^{-1}(\gamma(0))\longrightarrow\pi^{-1}(\gamma(t))\]
+whose trajectories are tangent to \(T_{\mathrm{hor}}M\).''
+The trajectory \(t\mapsto V_t(x)\) is the \emph{horizontal lift} of \(\gamma\) through \(x\).
+
+\textbf{Proposition} \cite{HP}. ``If \(\pi\) is proper, parallel transport exists along every compact path.''
+\src{\cite{HP}, Hodge theory (M.~Verbitsky's course, IMPA 2026), Lecture 2 bis: \hp{08TD}, \hp{08TH}, the paragraph after it (no tag of its own), \hp{08TJ} with proof. Horizontal lift: mine.}
+\end{frame}
+
+% (was iffalse) % 2026-12-08: removed at Daniel's request ("is it safe to remove slide 45? if so, please do"); the horizontal lift went to the frame transportehresmann, the link with the Riemannian transport to transportsplitparts
+\begin{frame}[t,label=transporthowOLDOLDc]{How the two parallel transports are related}
+\textbf{A trajectory} of the \hyperlink{transportehresmann}{parallel transport} \(V_t\) is the curve \(t\mapsto V_t(x)\), for a point \(x\) of the fibre over \(\gamma(0)\). It starts at \(x\), it is above \(\gamma\) (that is, \(\pi(V_t(x))=\gamma(t)\)), and its velocity is in \(T_{\mathrm{hor}}M\). It is called the \emph{horizontal lift} of \(\gamma\) through \(x\).
+
+\textbf{The Riemannian case is one of these.} Take the submersion \(TM\to M\), \((p,v)\mapsto p\). The connection \(\nabla\) gives the horizontal directions in \(TM\), and
+\begin{quote}
+``the curve \(t\to(p(t),v(t))\) is horizontal if and only if the vector field \(v(t)\) is parallel along \(p(t)\) in \(M\)'' \cite{HP}.
+\end{quote}
+So the horizontal lift of a path \(c\) through \((c(t_0),v)\) is the \hyperlink{transportriem}{parallel vector field} \(V\) with \(V(t_0)=v\), and \(V_t\) is \(P_{c;t_0;t}\).
+
+\textbf{The difference.} In the Riemannian case the fibres are vector spaces and the transport is linear. For a general submersion the fibres are manifolds and the transport is only a diffeomorphism.
+\src{The quotation is part 2 of \cite{HP}, \hp{05PW} (from do Carmo, \emph{Riemannian Geometry}; there the horizontal vectors of \(TM\) are those orthogonal to the fibres for a metric on \(TM\) built from \(\nabla\)). The rest is mine.}
+\end{frame}
+% (was fi)
+
+\begin{frame}[t,label=transportsplitOLDc]{The direct sum in the Riemannian case}
+\textbf{Ehresmann.} \(TM=T_{\mathrm{hor}}M\oplus T_\pi M\), where \(T_\pi M=\ker d\pi\) is given by \(\pi\) and \(T_{\mathrm{hor}}M\) is a chosen complement: \hyperlink{transportehresmann}{the connection} is this choice.
+
+\textbf{Riemannian.} The submersion is \(\pi\colon TM\to M\). A tangent vector \(\xi\) of \(TM\) at \((p,v)\) is the velocity at \(0\) of a curve \(t\mapsto(p(t),v(t))\). There are two linear maps from \(T_{(p,v)}(TM)\) to \(T_pM\):
+\[d\pi(\xi)=p'(0),\qquad K(\xi)=\frac{Dv}{dt}(0).\]
+\textbf{The direct sum.}
+\[T_{(p,v)}(TM)=\ker K\oplus\ker d\pi .\]
+The vertical part is \(\ker d\pi\), as for Ehresmann. The horizontal part \(\ker K\) is a kernel too: of the map \(K\), which is made from \(\nabla\). The next slide says what they are.
+\src{Mine. That \(K(\xi)\) depends only on \(\xi\) and not on the curve is part 1 of the exercise \cite{HP}, \hp{05PW} (from do Carmo, \emph{Riemannian Geometry}). \unv}
+\end{frame}
+
+\begin{frame}[t,label=transportsplitpartsOLDc]{The two summands}
+\textbf{Vertical,} \(\ker d\pi\): the velocities of the curves \(t\mapsto(p,v+tw)\), for \(w\in T_pM\). The point \(p\) does not move. On such a velocity \(K(\xi)=w\).
+
+\textbf{Horizontal,} \(\ker K\): the velocities with \(\frac{Dv}{dt}(0)=0\). On \(\ker K\) the map \(d\pi\) is an isomorphism onto \(T_pM\): a vector \(u\in T_pM\) comes from the \hyperlink{transportriem}{parallel field} with value \(v\) along a curve with \(p'(0)=u\).
+
+\textbf{So} both summands are copies of \(T_pM\), and
+\[T_{(p,v)}(TM)\cong T_pM\oplus T_pM,\qquad \xi\longmapsto(d\pi(\xi),K(\xi)).\]
+
+\textbf{The transport.} A curve \(t\mapsto(p(t),v(t))\) has its velocity in \(\ker K\) at every time exactly when \(\frac{Dv}{dt}=0\): when \(v\) is \hyperlink{transportriem}{parallel} along \(p\). So the \hyperlink{transportehresmann}{horizontal lift} of a path \(c\) through \((c(t_0),v)\) is the parallel field \(V\) with \(V(t_0)=v\), and \(V_t\) is \(P_{c;t_0;t}\). It is linear; for a general submersion \(V_t\) is only a diffeomorphism.
+\src{Mine. The metric of \cite{HP}, \hp{05PW}, is \(\langle d\pi\,\xi,d\pi\,\eta\rangle+\langle K\xi,K\eta\rangle\): for it the two summands are orthogonal. \unv}
+\end{frame}
+
+\begin{frame}[t,label=transportOLDc]{Parallel transport in a toric degeneration}
+Let \(\pi\colon\mathfrak X\to B\) be a \hyperlink{degeneration}{toric degeneration}, with K\"ahler form \(\tilde\omega\) and metric \(g\) on \(\mathfrak X^{\mathrm{reg}}\).
+
+\textbf{The submersion.} Let \(\mathfrak X^\circ\subset\mathfrak X^{\mathrm{reg}}\) be the open set of points \(x\) where \(d\pi_x\) is surjective. Then \(\pi\colon\mathfrak X^\circ\to B\) is a submersion, and \(T_\pi\mathfrak X^\circ=\ker d\pi\) is the tangent space of the fibres.
+
+\textbf{The connection.} Let \(T_{\mathrm{hor}}\mathfrak X^\circ\) be the vectors orthogonal to \(T_\pi\mathfrak X^\circ\) for \(g\). Then \(T\mathfrak X^\circ=T_{\mathrm{hor}}\mathfrak X^\circ\oplus T_\pi\mathfrak X^\circ\): an \hyperlink{transportehresmann}{Ehresmann connection}.
+
+\textbf{The transport.} For a path \(\gamma\) in \(B\) from \(0\) to \(1\), its parallel transport goes from the fibre of \(\mathfrak X^\circ\) over \(0\), inside \(X_A\), to the fibre over \(1\), inside \(X\).
+
+\textbf{Careful.} \(\pi\colon\mathfrak X^\circ\to B\) is not proper when points have been taken out, so the \hyperlink{transportehresmann}{proposition on existence} (\cite{HP}, \hp{08TJ}) does not apply as it stands: a horizontal lift could leave \(\mathfrak X^\circ\) before the end of the path. \hyperlink{transportexists}{Why it does not}: two slides ahead.
+\src{This slide is mine: \cite[\S3.1]{BGM22} use ``symplectic parallel transport'' without defining it. What they claim about it: \hyperlink{system}{Carrying the system}.}
+\end{frame}
+
+% (was iffalse) % 2026-12-08: replaced by the frames transportriem, transportehresmann, transporthow, transport (Daniel: present parallel transport as in any Riemannian geometry course, then take it where we need)
+\begin{frame}[t,label=transportOLDOLDc]{Parallel transport}
+Let \(\pi\colon\mathfrak X\to B\) be a \hyperlink{degeneration}{toric degeneration}, with K\"ahler form \(\tilde\omega\) and metric \(g\) on \(\mathfrak X^{\mathrm{reg}}\).
+
+\textbf{Horizontal directions.} At a point \(x\) of \(\mathfrak X^{\mathrm{reg}}\) with \(d\pi_x\ne0\), the tangent space of the fibre is \(\ker d\pi_x\). Let \(H_x\) be the space of vectors orthogonal to it for \(g\). Then
+\[d\pi_x\colon H_x\longrightarrow T_{\pi(x)}B\quad\text{is an isomorphism.}\]
+
+\textbf{Lift.} So a path \(\gamma\) in \(B\) has, through \(x\), one path in \(\mathfrak X\) above it with velocity in \(H\).
+
+\textbf{Definition.} \emph{Parallel transport} along \(\gamma\) takes \(x\) to the end of this path, when the path exists up to the end.
+
+\textbf{Definition.} A \emph{symplectomorphism} from \((M,\omega)\) to \((M',\omega')\) is a diffeomorphism \(\varphi\colon M\to M'\) with \(\varphi^*\omega'=\omega\).
+\src{The usual definitions, in my words. \cite[\S3.1]{BGM22} use ``symplectic parallel transport'' without defining it.}
+\end{frame}
+
+% (was fi)
+
+\begin{frame}[t,label=transportformulaOLDc]{Parallel transport keeps the symplectic forms of the fibres}
+\textbf{A formula} \cite[\S7]{NNU}. Take \(B=\mathbb C\) and \(\gamma\) the segment from \(1\) to \(0\). The \emph{gradient-Hamiltonian vector field} of Ruan is
+\[V=-\frac{\nabla(\operatorname{Re}\pi)}{|\nabla(\operatorname{Re}\pi)|^2},\qquad\text{with}\quad V(\operatorname{Re}\pi)=-1,\quad V(\operatorname{Im}\pi)=0.\]
+So its flow for time \(s\) sends \(X_1\) to \(X_{1-s}\). It is the \hyperlink{transportehresmann}{horizontal lift} of \(\gamma\) for the \hyperlink{transport}{connection of the last slide}: the gradient of \(\operatorname{Re}\pi\) is orthogonal to the fibres.
+
+\bb \cite[\S7]{NNU}: the flow of \(V\) keeps the restrictions \(\tilde\omega|_{X_t}\) of the K\"ahler form to the fibres.
+
+\src{That the flow of \(V\) is the lift is my remark. \cite{NNU} go from \(X_1\) to \(X_0\); \cite{BGM22} and the next slide, from \(X_0\) to \(X_1\).}
+\end{frame}
+
+\begin{frame}[t,label=transportexistsOLDc]{Why the transport exists}
+\textbf{Setting} \cite[\S2]{HK}. \(B=\mathbb C\), the path is the segment from \(0\) to \(1\), \(X_0=X_A\), \(X_1=X\). Let \(Z\subset\mathfrak X\) be the singular points of \(\mathfrak X\) together with the critical points of \(\pi\); so \(\mathfrak X^\circ=\mathfrak X\setminus Z\), and \(V\) lives there. Put \(U_0=X_0\setminus Z\).
+
+\textbf{Lemma} \cite[Lemma 2.5]{HK}. Assume \(\mathfrak X\) is smooth away from \(X_0\), \(\pi\colon\mathfrak X\to\mathbb C\) is proper, and \(\pi\) has no critical values in \((0,1]\). Then from every point of \(U_0\) the flow of \(-V\) is defined up to time \(1\).
+
+\textbf{Proof,} as for the \hyperlink{transportehresmann}{proposition}, with one change. The trajectory is at time \(t\) in \(X_t\). If it stops at a time \(b\le1\): \(\pi\) is proper on all of \(\mathfrak X\), so \(\pi^{-1}([0,b])\) is compact and the trajectory has a limit point \(x_b\in X_b\). Since \(b>0\), \(x_b\) is not in \(Z\): the flow goes on from \(x_b\).
+
+\textbf{In words.} The compactness is that of \(\mathfrak X\), not of \(\mathfrak X^\circ\); and the points taken out are all in the fibre over \(0\), which the trajectory leaves at once.
+\src{\cite{HK}, Lemma 2.5 and its proof, shortened by me; there \(\phi_t\) is the flow of \(V\) and the lemma is about \(\phi_{-\epsilon}\). Their assumptions on the family are (a)--(d) of their \S5; I did not compare them with those of \cite{BGM22}.}
+\end{frame}
+
+\begin{frame}[t,label=transportmoralOLDc]{What the transport is}
+Let \(U_1\subset X\) be the image of \(U_0\) under the \hyperlink{transportexists}{flow for time \(1\)}.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item \(U_0\) is the smooth locus of \(X_0\) \cite[Cor.~3.3]{HK}.
+\item \(U_1\) is open and dense in \(X\) \cite[Cor.~3.4]{HK}.
+\item The flow keeps the symplectic forms of the fibres \cite[Prop.~2.1(b)]{HK}.
+\item The flow back \(U_1\to U_0\) extends to a continuous map \(X\to X_0\) \cite[Thm.~4.1]{HK}.
+\end{itemize}
+\textbf{Theorem} \cite[Theorem (A)(1)]{HK}. ``There exists a surjective continuous map \(\phi\colon X\to X_0\) which is a symplectomorphism restricted to a dense open subset \(U\subset X\).''
+
+\textbf{The moral.} The transport is the way the family compares its fibres \(X\) and \(X_0\). It says: the smooth part of \(X_0\) \emph{is} an open dense piece \(U\) of \(X\), as a symplectic manifold. So what the toric variety has on its smooth part (torus action, moment map, Lagrangian tori) the manifold \(X\) has on \(U\). The two differ only in the rest: \(X\setminus U\) is squeezed onto the singular points of \(X_0\).
+\src{\cite{HK}: not proved here (the last item uses the \L ojasiewicz gradient inequality). The moral is mine.}
+\end{frame}
+\fi
+
+\begin{frame}[t,label=transportplain]{Parallel transport: what goes in and what comes out}
+\textbf{Input.}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item A \hyperlink{degeneration}{toric degeneration}: a family \(\pi\colon\mathfrak X\to\mathbb C\) whose fibre over \(0\) is the toric variety \(X_A\) and whose fibre over \(1\) is the smooth variety \(X\).
+\item Its K\"ahler form. It gives each fibre a symplectic form, and it says which directions are orthogonal to the fibres.
+\end{itemize}
+\textbf{Output.} A map \(\tilde\gamma\) from the smooth points of \(X_A\) into \(X\): slide each point along the family from \(t=0\) to \(t=1\), moving orthogonally to the fibres.
+
+\textbf{What the theorem says about \(\tilde\gamma\).}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item The slide never gets stuck: every smooth point of \(X_A\) arrives in \(X\).
+\item \(\tilde\gamma\) is a diffeomorphism onto its image \(U\), and \(U\) is open and dense in \(X\).
+\item It respects the symplectic forms.
+\end{enumerate}
+\src{In my words. The precise statements are on the four slides after the next; the theorem is \hyperlink{transport}{Parallel transport exists}.}
+\end{frame}
+
+\begin{frame}[t,label=transportsentence]{Parallel transport in one sentence}
+\vspace{6mm}
+\textbf{The smooth part of \(X_A\) and an open dense part of \(X\) are the same symplectic manifold, and \(\tilde\gamma\) is the identification.}
+
+\vspace{5mm}
+So whatever the toric variety has on its smooth part, \(X\) has on that open dense part: the torus action, the moment map, the Lagrangian tori.
+
+\vspace{5mm}
+\textbf{What is not said.} Nothing about the singular points of \(X_A\), and nothing about the points of \(X\) outside \(U\).
+\src{In my words; in \cite{HP}: \hp{0J2F}.}
+\end{frame}
+
+\begin{frame}[t,label=connection]{A connection on the family}
+Let \(\pi\colon\mathfrak X\to B\) be a \hyperlink{degeneration}{toric degeneration}, with K\"ahler form \(\tilde\omega\) and its metric. Take \(B=\mathbb C\).
+
+\textbf{The submersion.} Let \(\mathfrak X^\circ\subset\mathfrak X\) be the set of smooth points of \(\mathfrak X\) where \(d\pi\neq0\). Then \(\pi\colon\mathfrak X^\circ\to\mathbb C\) is a submersion.
+
+\textbf{Definition.} A \emph{connection} on a submersion \(\pi\colon E\to M\) (or Ehresmann connection) is a subbundle \(H\subset TE\) with \(TE=H\oplus\ker d\pi\). Its vectors are called \emph{horizontal}.
+
+\textbf{Our connection} on \(\pi\colon\mathfrak X^\circ\to\mathbb C\): \(H\) is the set of vectors orthogonal to the fibres.
+
+\textbf{Definition.} A \emph{horizontal lift} of a path \(c\) in \(M\) is a path in \(E\) above \(c\) whose velocity is horizontal. \emph{Parallel transport} along \(c\) sends a point of the fibre over the start of \(c\) to the end of the horizontal lift through it, when that lift exists up to the end.
+\src{The two definitions: \cite{HP}, \hp{0J1T}, \hp{0J1V}, \hp{0J1X} (from Michor, \emph{Topics in Differential Geometry}, 17.3 and 17.8). The orthogonal complement as a connection: \cite{HP}, \hp{0J1U}.}
+\end{frame}
+
+\begin{frame}[t,label=gradham]{The horizontal lifts are the flow lines of a vector field}
+\textbf{Definition} \cite[\S2]{HK}. The \emph{gradient-Hamiltonian vector field} (of Ruan) is the vector field on \(\mathfrak X^\circ\)
+\[V=-\frac{\nabla(\operatorname{Re}\pi)}{\|\nabla(\operatorname{Re}\pi)\|^2}.\]
+
+\textbf{Lemma.} \(V\) is \hyperlink{connection}{horizontal}, and \(d\pi(V)=-1\).
+
+\textbf{Proof.} \(V\) is a multiple of the gradient of \(\operatorname{Re}\pi\), which is orthogonal to the level sets of \(\operatorname{Re}\pi\); these contain the fibres. And \(V(\operatorname{Re}\pi)=-1\), \(V(\operatorname{Im}\pi)=0\) \cite[(2.1), (2.3)]{HK}.
+
+\textbf{So} the horizontal lifts of the path \(c(t)=t\), \(t\in[0,1]\), are the flow lines of \(-V\): at time \(t\) they are in the fibre \(X_t\).
+\src{Definition: \cite{HK}, \S2; the same field is in \cite[\S7]{NNU}. The lemma is mine: \cite{HP}, \hp{0J2A}; there \hp{0J29} is the definition.}
+\end{frame}
+
+\begin{frame}[t,label=transport]{Parallel transport exists}
+\textbf{Theorem} (\cite{HK}; \cite{HP}, \hp{0J2G}). Let \(\pi\colon\mathfrak X\to\mathbb C\) be a toric degeneration of \(X\) with the assumptions of \cite{HK}. Take the \hyperlink{connection}{connection} of orthogonal vectors on \(\pi\colon\mathfrak X^\circ\to\mathbb C\), the path \(c(t)=t\), \(t\in[0,1]\), and the set \(U_0\) of smooth points of \(X_A=X_0\).
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item The \hyperlink{gradham}{horizontal lift} of \(c\) through every point of \(U_0\) is defined on all of \([0,1]\).
+\item So parallel transport along \(c\) is defined on \(U_0\). It is a diffeomorphism
+\(\tilde\gamma\colon U_0\to U\) onto an open dense subset \(U\) of \(X=X_1\).
+\item \(\tilde\gamma^*\omega_1=\omega_0\), where \(\omega_t\) is the restriction of \(\tilde\omega\) to the smooth points of \(X_t\).
+\end{enumerate}
+\textbf{Why 1 holds,} in one line: \(\mathfrak X\) is compact above \([0,1]\), and the points taken out of \(\mathfrak X\) are all in the fibre over \(0\), which the lift leaves at once.
+
+\textbf{Careful.} Only this path, and only from the points of \(U_0\): from a point of \(X\) outside \(U\) the lift of the path backwards does not reach \(X_0\).
+\src{\cite{HK}: Lemma 2.5, Cor.~3.3; Cor.~3.4; Prop.~2.1(b); assumptions (a)--(d) of \S5. Proof in \cite{HP}, \hp{0J2G}; ``careful'': \hp{0J2H}, mine.}
+\end{frame}
+
+\begin{frame}[t,label=transportsymp]{Parallel transport is a symplectomorphism}
+\textbf{Definition.} A \emph{symplectomorphism} from \((M,\omega)\) to \((M',\omega')\) is a diffeomorphism \(\varphi\colon M\to M'\) with \(\varphi^*\omega'=\omega\).
+
+\textbf{Recall:} \(X=X_1\) is the fibre over \(1\), the smooth variety that we degenerate; \(X_A=X_0\).
+
+\textbf{Corollary.} By the \hyperlink{transport}{theorem}, parallel transport is a symplectomorphism
+\[\tilde\gamma\colon\ \{\text{smooth points of }X_A\}\ \longrightarrow\ U\subset X .\]
+\textbf{Backwards, on all of \(X\)} \cite[Theorem (A)(1)]{HK}: ``There exists a surjective continuous map \(\phi\colon X\to X_0\) which is a symplectomorphism restricted to a dense open subset \(U\subset X\).'' On \(U\) it is \(\tilde\gamma^{-1}\); that it extends continuously to \(X\) is one more step \cite[Thm.~4.1]{HK}.
+
+This is the \hyperlink{transportsentence}{one sentence} of before, now with its sources.
+\src{In \cite{HP}: \hp{0J2E}. Assumptions of \cite{HK} not compared with \cite{BGM22}.}
+\end{frame}
+
+\begin{frame}[t,label=system]{Carrying the system to another space}
+We have the \hyperlink{xamoment}{moment map} \(\mu\colon X_A\to\Delta\subset\R^n\) and a \hyperlink{degeneration}{toric degeneration} of \(X\) to \(X_A\).
+
+\textbf{We have also} the \hyperlink{transportsymp}{symplectomorphism} given by \hyperlink{transport}{parallel transport},
+\[\tilde\gamma\colon X_A^{\mathrm{reg}}\longrightarrow U,\qquad U\subset X\ \text{open and dense},\]
+where \(X_A^{\mathrm{reg}}\) is the \hyperlink{words}{regular part} of \(X_A\): its smooth points.
+
+\textbf{Definition} \cite[(25)]{BGM22}. The moment map carried to \(X\) is
+\[\Phi:=\mu\circ\tilde\gamma^{-1}\colon U\longrightarrow\R^{n}.\]
+
+\textbf{One notation we do not follow.} \cite{BGM22} write \(X_1^{\mathrm{reg}}\) for our \(U\). But \(X\) is smooth, so its regular part is all of \(X\), and \(U\) is smaller. In these slides \({}^{\mathrm{reg}}\) always means the regular part, and the image of \(\tilde\gamma\) is always called \(U\).
+\src{\cite{BGM22} attribute the construction to Nishinou--Nohara--Ueda \cite{NNU} and Harada--Kaveh \cite{HK}.}
+\end{frame}
+
+\begin{frame}[t,label=systemwhere]{Where the carried system is an integrable system}
+\textbf{Proposition.} Let \(O\) be the open orbit of \((\mathbb C^\times)^n\) in \(X_A\); its points are smooth points. On \(\tilde\gamma(O)\subset X\) the map \hyperlink{system}{\(\Phi=\mu\circ\tilde\gamma^{-1}\)} is an \hyperlink{intsystem}{integrable system}.
+
+\textbf{Proof.} A \hyperlink{transportsymp}{symplectomorphism} takes Hamiltonian vector fields to Hamiltonian vector fields, so it keeps Poisson brackets and independence; and \(\mu\) is an \hyperlink{toricsystem}{integrable system on \(O\)}.
+
+\textbf{In the \hyperlink{cone}{example}:} \(\Phi\) is defined on an open subset of the quadric surface, and its values are in the triangle with corners \((0,0)\), \((2,0)\), \((0,1)\).
+\src{The proposition and its proof are mine.}
+\end{frame}
+
+\begin{frame}[t,label=systemall]{The carried system on all of \(X\)}
+\textbf{Theorem} \cite[Theorem (A)(2)]{HK}. ``There exists a completely integrable system \(\mu=(F_1,\ldots,F_n)\) on \((X,\omega)\), in the sense of Definition 1 above, such that its moment image \(\Delta\) coincides with the moment image of \((X_0,\omega_0)\) (which is a polytope).''
+
+\textbf{Their Definition 1:} the \(F_i\) are continuous on all of \(X\); on an open dense subset of \(X\) they are differentiable, their differentials are independent, and they Poisson-commute.
+
+\textbf{Read it with our letters.} Their \(\mu\) is our \hyperlink{system}{\(\Phi\)}, extended from \(U\) to a continuous map \(X\to\R^n\) with image \(\Delta\): it is the moment map of \(X_A\) composed with the \hyperlink{transportsymp}{map \(\phi\colon X\to X_0\)}.
+
+\textbf{The same in} \cite[\S3.1]{BGM22}: ``\(\Phi_1\) extends as a map between \(X_1\to\R^n\) but the functions only Poisson-commute on an open dense subset of \(X_1\).'' Here \(\Phi_1\) is our \(\Phi\) and \(X_1\) is our \(X\).
+\src{Not proved here. In \cite{HP}: \hp{0J2E}. That \(\mu\) is the moment map composed with \(\phi\): from the proof of \cite[Theorem 5.2]{HK}, which I read only in part. \unv}
+\end{frame}
+
+\iffalse % 2026-12-08: replaced by the frames words, kahler, degeneration, degenerationwords, cone, conechecks, transport, transportformula, system, systemwhere (Daniel: define toric degeneration properly, and every other concept of the slide)
+\begin{frame}[t,label=systemOLD]{Carrying the system to another space}
+\small
+\textbf{Setting.} A smooth projective variety \(X\) and a toric variety \(X_A\), joined by a flat family \(\pi\colon\mathfrak X\to B\) of projective varieties with \(\pi^{-1}(0)=X_A\) and \(\pi^{-1}(1)=X\): a \emph{toric degeneration} of \(X\). Two conditions: the singular points of \(\mathfrak X\) are singular points of \(X_A\); and the regular part of \(\mathfrak X\) has a K\"ahler form which on \(X_A^{\mathrm{reg}}\) is kept by the torus.
+
+\textbf{Parallel transport.} At a regular point of \(\mathfrak X\), the directions orthogonal to the fibre for the K\"ahler form project onto the directions of \(B\). So a path from \(0\) to \(1\) in \(B\) lifts through every point of \(X_A^{\mathrm{reg}}\). \bb Following the lifts is a symplectomorphism
+\[\tilde\gamma\colon X_A^{\mathrm{reg}}\longrightarrow X^{\mathrm{reg}},\qquad X^{\mathrm{reg}}\subset X\ \text{open}.\]
+
+\textbf{Definition.}
+\(\displaystyle \Phi:=\mu\circ\tilde\gamma^{-1}\colon X^{\mathrm{reg}}\longrightarrow\R^{n}.\)
+
+\(\Phi\) extends to a map \(X\to\Delta\), but its components Poisson-commute only on an open dense subset.
+\src{Nishinou--Nohara--Ueda and Harada--Kaveh, as recalled in \cite[\S3.1]{BGM22}. \cite{BGM22} do not say how the transport is defined: the paragraph on it is the usual definition, in my words. \unv}
+\end{frame}
+
+\fi
+
+\begin{frame}[t,label=lagrangian]{The Lagrangian torus over a point of the polytope}
+\begin{lefttext}\small
+Let \(u\) be a point in the interior of \(\Delta\).
+
+\textbf{In \(X_A\).} The fibre \(\mu^{-1}(u)\) is one orbit of \(T^n\), as for a \hyperlink{toricmanifold}{toric manifold}: a torus of dimension \(n\). It is Lagrangian: its tangent vectors are the \hyperlink{generator}{generators} \(v_M\) of the action, and \(\omega(v_M,v'_M)=\pm\{\mu^v,\mu^{v'}\}=0\).
+
+\textbf{In \(X\).} Put \(L_u:=\tilde\gamma(\mu^{-1}(u))\), a fibre of the \hyperlink{system}{system \(\Phi\)}. A symplectomorphism takes a Lagrangian torus to a Lagrangian torus.
+
+\textbf{Theorem} (Arnold--Liouville; \cite{HP}, \hp{063N}). For an \hyperlink{intsystem}{integrable system} \((f_1,\dots,f_n)\), a compact connected component of a level set is a torus \(T^n\).
+\src[0.44]{\cite[\S3]{BGM22} take \(\Phi^{-1}(0)\). The two reasons are mine. Space: run the first flow.}
+\end{lefttext}
+\slot{torus}
+\end{frame}
+
+\begin{frame}[t,label=degenmodel]{The whole toric degeneration in one picture}
+\slot{degen}
+\at{0.5}{0.80}{\parbox{0.92\paperwidth}{\small \textbf{Left:} the \hyperlink{conemodel}{real slice} of \(X_t\). \textbf{Right:} the triangle \(\Delta\); each line of the cone goes to the segment of its colour. \textbf{Space:} the points move by \hyperlink{transport}{parallel transport} and the triangle does not change: this is \hyperlink{system}{\(\Phi=\mu\circ\tilde\gamma^{-1}\)}. Black: the four points over one point of \(\Delta\). Red: the circle that is not reached, and the corner where the singular point goes.}}
+\src{The model is mine; the transport is computed numerically. That only the red circle is not reached: seen on the model, not proved.}
+\end{frame}
+
+\begin{frame}[t,label=summary4]{What Part 2 leaves us with}
+\textbf{We started with} a \hyperlink{degeneration}{toric degeneration}: a smooth space \(X\), not toric, in a family with a toric variety \(X_A\).
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \(X_A\) has its \hyperlink{xamoment}{moment map} \(\mu\colon X_A\to\Delta\).
+\item \hyperlink{transport}{Parallel transport} is a \hyperlink{transportsymp}{symplectomorphism} \(\tilde\gamma\colon X_A^{\mathrm{reg}}\to U\subset X\).
+\item The \hyperlink{system}{carried map} \(\Phi=\mu\circ\tilde\gamma^{-1}\) is an \hyperlink{systemwhere}{integrable system} on the image of the open orbit of \(X_A\).
+\item For \(u\) inside \(\Delta\), the fibre \(L_u=\Phi^{-1}(u)\) is a \hyperlink{lagrangian}{Lagrangian torus} in \(X\).
+\end{enumerate}
+\textbf{So} we can carry the integrable system, whose fibres are tori. This is not a whole toric structure on \(X\): the torus \(T^n\) acts on the image of the open orbit, not on \(X\), and \(\Phi\) is a moment map only there. On the rest of \(X\) the map \(\Phi\) is \hyperlink{systemall}{only continuous}.
+
+\textbf{What comes next.} Part 3 counts discs with boundary on one torus \(L_u\).
+\src{A summary of the slides linked. The action of \(T^n\) on that image is carried by \(\tilde\gamma\): mine.}
+\end{frame}
+
+\partslide{3}{The disc potential}{A Lagrangian torus gives a Laurent polynomial, and so a polytope. For the torus of Part 2 it is the polar dual of \(\Delta\). Here I cite.}
+
+\begin{frame}[t,label=steps3]{What Part 3 does}
+Here \(L\) is any Lagrangian torus in a symplectic manifold; no graph and no moduli space yet.
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{maslov}{Two numbers of a disc}: its area and its Maslov index.
+\item \hyperlink{disc}{The disc potential} of \(L\): a Laurent polynomial \(W_L\). Its Newton polytope.
+\item \hyperlink{sphere}{Example}: the equator of the sphere.
+\item \hyperlink{monotone}{Monotone} Lagrangian tori, and \hyperlink{monotonewhich}{which torus of Part 2 is monotone}.
+\item \hyperlink{floer}{Hamiltonian isotopy}: \hyperlink{floerinv}{the polytope does not change} when \(L\) is moved by one.
+\item \hyperlink{polardual}{The polar dual} of a polytope, and \hyperlink{centre}{its centre}. \hyperlink{potential}{The torus of Part 2}: its polytope is the polar dual of the moment polytope \(\Delta\). \hyperlink{potentialexample}{Example}: the projective plane.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=maslov]{Two numbers of a disc: area and Maslov index}
+Let \(L\) be a Lagrangian torus in a symplectic manifold \((M^{2n},\omega)\), and \(D\) a disc in \(M\) with boundary on \(L\).
+\begin{itemize}\setlength{\itemsep}{8pt}
+\item Its \textbf{area} is \(\int_D\omega\), a real number.
+\item Its \textbf{Maslov index} \(\mu(D)\) is an integer. Go once around the boundary of \(D\) and look at the tangent space of \(L\) at each point. Over the disc all tangent spaces of \(M\) can be identified with one \(\R^{2n}\), so this is a loop of Lagrangian subspaces of \(\R^{2n}\). The Maslov index counts how many times the loop turns.
+\end{itemize}
+\textbf{Example.} \(M=\mathbb C\), \(L\) the unit circle, \(D\) the unit disc. The tangent line of the circle makes one full turn. A line is back to itself after half a turn, so the count is \(\mu(D)=2\).
+
+\textbf{For a torus} \(\mu(D)\) is always even. The discs with \(\mu(D)=2\) are the ones counted on the next slide.
+\src{Definition: \cite[Definition~3.3]{BGM22}; even for orientable \(L\): the lines after it. The description in words and the example are mine. \unv}
+\end{frame}
+
+\begin{frame}[t,label=disc]{The disc potential of a Lagrangian torus}
+Keep the Lagrangian torus \(L\) in \((M^{2n},\omega)\), and fix an almost complex structure \(J\) with \(\omega(v,Jv)>0\) for \(v\ne 0\).
+
+\textbf{Definition} \cite[Definition~4.1]{BGM22}. The \emph{disc potential}, or \emph{Floer potential}, of \(L\) is ``the generating function for the \(J\)-holomorphic disks of Maslov index \(2\), whose boundary passes through a specified point'' of \(L\).
+
+\textbf{As a Laurent polynomial.} The boundary of a disc is a loop on \(L\). Its class is a vector \(p\in H_1(L,\mathbb Z)=\mathbb Z^n\): how many times it winds in each direction of the torus. Then
+\[W_L(x_1,\dots,x_n)=\sum_{\text{discs } D} x^{\,p(D)},\qquad x^p=x_1^{p_1}\cdots x_n^{p_n}.\]
+
+\textbf{Newton polytope:} the convex hull of the exponents \(p\) that occur. \bb The sum is finite and well defined for a generic \(J\) \cite[\S4]{BGM22}.
+\src{In \cite{BGM22} each term also carries the area of the disc. For a \hyperlink{monotone}{monotone} torus all discs of Maslov index \(2\) have the same area, so I leave it out. Maslov index: \hyperlink{maslov}{the slide before}. \cite{HP}: \hp{0J2M}, \hp{0J2N}.}
+\end{frame}
+
+\begin{frame}[t,label=sphere]{Example: the equator of the sphere}
+\begin{lefttext}
+The \hyperlink{height}{sphere with its height function}: the middle level is the equator, a torus of dimension \(1\). It bounds two discs, the two caps. Their boundaries wind once, in opposite directions:
+\[W=x+\frac1x.\]
+One term for each disc. The Newton polytope is the segment \([-1,1]\).
+\src[0.44]{The standard example. \unv\ \cite{HP}: \hp{0J2Q}. Space: sweep the cap.}
+\end{lefttext}
+\slot{sphere}
+\end{frame}
+
+\begin{frame}[t,label=monotone]{Monotone Lagrangian tori}
+Each disc with boundary on \(L\) has \hyperlink{maslov}{two numbers}: its area and its Maslov index.
+
+\textbf{Definition} \cite[Definition~3.4]{BGM22}. ``Let \(L\) be a Lagrangian submanifold of a symplectic manifold \((X,\omega)\). We say that \(L\) is (positive) monotone if the symplectic area \(H_2(X,L;\mathbb Z)\to\R\) and the Maslov index \(H_2(X,L;\mathbb Z)\to\mathbb Z\) are (positively) proportional to each other.''
+
+\textbf{So} on a monotone torus all discs of Maslov index \(2\) have the same area. These are the discs that the \hyperlink{disc}{disc potential} counts.
+
+\textbf{On the \hyperlink{sphere}{sphere}.} A parallel bounds two caps, each of Maslov index \(2\). The equator is monotone: the caps have the same area. Any other parallel is not.
+\src{The sphere: mine. \unv}
+\end{frame}
+
+\begin{frame}[t,label=monotonewhich]{Why monotone, and which torus \(L_u\) is monotone}
+\textbf{Why.} Part 2 gave a \hyperlink{lagrangian}{torus \(L_u\)} for every point \(u\) inside \(\Delta\): a whole family. The disc potential is an invariant only for a \hyperlink{monotone}{monotone} torus (next slide). So we must choose one torus of the family, a monotone one.
+
+\textbf{Which.} Write \(\Delta\) by its walls: \(\Delta=\{x:\ \ell_i(x)\ge0,\ i=1,\dots,m\}\) with \(\ell_i(x)=\langle p_i,x\rangle-c_i\).
+
+\bb\textbf{Proposition} \cite[Proposition~3.8]{BGM22}. Let \(u\) be a point inside \(\Delta\) with
+\[\ell_1(u)=\dots=\ell_m(u)=\ell>0.\]
+Assume that \((X,\omega)\) is monotone and that the degeneration preserves second Betti numbers. Then the Lagrangian torus \(L_u\) is monotone.
+
+\textbf{So} the monotone torus is over the point at the same distance \(\ell\) from every wall. For the \hyperlink{sphere}{sphere}: \(\Delta\) is a segment, \(u\) is its middle, \(L_u\) is the equator.
+\src{The proposition is for \(u\) ``as in Lemma 3.5'' of \cite{BGM22}; hypotheses of the lemma: \cite{HP}, \hp{0J2V}. \((X,\omega)\) monotone: not defined here. Why: my words.}
+\end{frame}
+
+\begin{frame}[t,label=floer]{Hamiltonian isotopy}
+\textbf{Definition.} Two Lagrangian tori \(L\) and \(L'\) in a symplectic manifold \((M,\omega)\) are \emph{Hamiltonian isotopic} if there exist
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item a smooth family of functions \(H_t\colon M\to\R\), \(t\in[0,1]\), and
+\item a smooth family of diffeomorphisms \(\varphi_t\colon M\to M\), \(t\in[0,1]\),
+\end{itemize}
+such that
+\[\varphi_0=\mathrm{id},\qquad \frac{d}{dt}\varphi_t(x)=X_{H_t}\bigl(\varphi_t(x)\bigr)\ \text{ for all } x \text{ and } t,\qquad \varphi_1(L)=L'.\]
+Here \(X_H\) is the vector field of a function \(H\): \(i_{X_H}\omega=dH\), as in \hyperlink{hamiltonian}{Part 1}.
+
+\textbf{In words.} The tori \(L_t=\varphi_t(L)\) go from \(L_0=L\) to \(L_1=L'\). At each time \(t\) the points move along the vector field of a function, \(H_t\).
+\src{The usual definition, in my wording. Each \(\varphi_t\) keeps \(\omega\). A family of vector fields \(X_{H_t}\): \cite{HP}, \hp{062U}.}
+\end{frame}
+
+\begin{frame}[t,label=floerinv]{The polytope does not change under Hamiltonian isotopy}
+\fbox{\begin{minipage}{0.96\linewidth}
+\bb\textbf{Invariance of the disc potential} \cite[p.~7]{BGM}. Floer potentials are invariants of \hyperlink{monotone}{monotone} Lagrangian tori up to \hyperlink{floer}{Hamiltonian isotopy}. So if \(L\) and \(L'\) are Hamiltonian isotopic, the Newton polytopes of \(W_L\) and \(W_{L'}\) are isomorphic.
+\end{minipage}}
+
+\medskip
+\textbf{Isomorphic:} \(\varphi_1\) carries \(L\) to \(L'\) and changes the basis of \(H_1\), so the exponents of the potential change by a matrix in \(GL_n(\mathbb Z)\).
+
+\textbf{How it is used.} Only backwards: two tori with different polytopes are \emph{not} Hamiltonian isotopic. In this talk no two tori are shown to be isotopic.
+\src{The sentence after the name is quoted from \cite[p.~7]{BGM}, which states it without proof or reference; the name is mine. The rest of the box and ``Isomorphic'': \unv\ \cite{HP}: \hp{0J2R}, \hp{0J2S}, \hp{0J2T}.}
+\end{frame}
+
+\iffalse % 2026-12-09: taken off at Daniel's request ("I don't need this wall discussion right now")
+\begin{frame}[t,label=walldiscOLD]{In the toric variety: one disc for each wall}
+Here we are in \(X_A\), where the \hyperlink{xamoment}{moment map} \(\mu\colon X_A\to\Delta\) exists. Take \(u\) inside \(\Delta\) and the torus \(\mu^{-1}(u)\).
+
+\textbf{The disc of a wall} \cite[\S4, before Theorem~4.4]{BGM22}. Over the \(i\)-th wall of \(\Delta\), one circle of the torus has collapsed to a point. Near it there are coordinates \(z_1,z_2,\dots,z_n\) in \(\mathbb C\times(\mathbb C^\times)^{n-1}\) with
+\[\text{the wall: } z_1=0,\qquad \mu^{-1}(u):\ |z_j|=u_j\ \text{for all } j.\]
+The disc \(\beta_i\) is: \(z_2,\dots,z_n\) fixed, and \(|z_1|\le u_1\).
+
+\textbf{Its boundary} is the circle \(|z_1|=u_1\): the circle that collapses at the wall. Its class in \(H_1(\mu^{-1}(u),\mathbb Z)=\mathbb Z^n\) is \(p_i\), the normal vector of the wall \cite[(47)]{BGM22}.
+
+\textbf{So} the disc \(\beta_i\) gives the term \(x^{p_i}\) of the \hyperlink{disc}{disc potential}: one term for each wall. On the \hyperlink{sphere}{sphere} the walls are the two ends of the segment, and the discs are the two caps.
+\src{\cite{BGM22} write \(X_0\), \(L_0(u)\), \(D_i\) for our \(X_A\), \(\mu^{-1}(u)\), the part of \(X_A\) over the wall. The first sentence of the second paragraph and the sphere: mine.}
+\end{frame}
+\fi
+
+\begin{frame}[t,label=polardual]{Reminder: the polar dual of a polytope}
+Let \(\Delta\subset\R^n\) be a convex polytope with the point \(0\) inside it. Each wall of \(\Delta\) is the set where \(\langle p,x\rangle=c\) for a vector \(p\) and a number \(c<0\). Divide \(p\) by \(|c|\): this gives exactly one vector \(p_i\) for each wall, and
+\[\Delta=\{x:\ \langle p_i,x\rangle\ge -1,\ i=1,\dots,m\}.\]
+\textbf{Definition.} The \emph{polar dual} of \(\Delta\) is the convex hull of \(p_1,\dots,p_m\). It has one corner for each wall of \(\Delta\).
+
+\smallskip
+\begin{minipage}[c]{0.60\linewidth}\raggedright\setlength{\parskip}{5pt}
+\textbf{Example.} The square \(|x_1|\le1\), \(|x_2|\le1\) has four walls, with \(p=\pm e_1,\pm e_2\). Its polar dual is the square with corners \(\pm e_1,\pm e_2\).
+
+\textbf{The centre matters.} Move \(0\) to another point inside \(\Delta\): the \(p_i\) change, and so does the polar dual.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\fill[mine!14] (-1,-1) rectangle (1,1);
+\draw[mine,line width=1.1pt] (-1,-1) rectangle (1,1);
+\fill[cited!22] (1,0)--(0,1)--(-1,0)--(0,-1)--cycle;
+\draw[cited,line width=1.1pt] (1,0)--(0,1)--(-1,0)--(0,-1)--cycle;
+\foreach \x/\y in {1/0,0/1,-1/0,0/-1}{\fill[cited] (\x,\y) circle (0.07);}
+\fill[black] (0,0) circle (0.05);
+\node[right,font=\scriptsize,cited] at (1.05,0) {\(e_1\)};
+\node[above,font=\scriptsize,cited] at (0,1.05) {\(e_2\)};
+\end{tikzpicture}
+
+{\scriptsize \textcolor{mine}{\(\Delta\)} and \textcolor{cited}{its polar dual}}
+\end{minipage}
+\src{Standard. The usual convention, \(\langle p,x\rangle\le1\), differs by \(p\mapsto-p\). \cite{HP}: \hp{0J2U}.}
+\end{frame}
+
+\begin{frame}[t,label=centre]{The centre of the moment polytope}
+\textbf{Which centre.} A \hyperlink{polardual}{polar dual} needs a centre, and \(\Delta\) does not come with one. Here there is only one choice: the point \(u\) at the same distance \(\ell\) from every wall, the one whose torus \hyperlink{monotonewhich}{\(L_u\) is monotone}. A polytope has at most one such point.
+
+Move \(\Delta\) so that \(u\) is at \(0\), and scale so that \(\ell=1\). Then
+\[\Delta=\{x:\ \langle p_i,x\rangle\ge -1,\ i=1,\dots,m\}.\]
+\textbf{The polar dual of \(\Delta\)} is from now on the one with this centre: the convex hull of \(p_1,\dots,p_m\). \bb These \(p_i\) are the shortest integer normals of the walls.
+
+\textbf{Example.} For the \hyperlink{sphere}{sphere}, \(\Delta\) is a segment and \(u\) is its middle. After moving and scaling, \(\Delta=[-1,1]\), \(p_1=1\), \(p_2=-1\), and the polar dual is \([-1,1]\).
+\src{At most one such point: my argument. Integer normals: my reading of \cite[(47), Proposition~3.8]{BGM22}, where this polar dual is called the ``fan polytope'' of \(X_A\).}
+\end{frame}
+
+\begin{frame}[t,label=potential]{The polytope of the torus is the polar dual of \(\Delta\)}
+Let \(\Delta\) be the moment polytope of \(X_A\), with \hyperlink{centre}{its centre} \(u\) at \(0\). Its polar dual, with this centre, is the convex hull of the vectors \(p_1,\dots,p_m\) of its walls.
+
+\medskip
+\fbox{\begin{minipage}{0.96\linewidth}
+\bb\textbf{Theorem} \cite[Theorem~4.4]{BGM22}. For the torus \(L_0\subset X\) \hyperlink{lagrangian}{carried over} from \(X_A\), the Newton polytope of the \hyperlink{disc}{disc potential} is the polar dual of \(\Delta\), the moment polytope of \(X_A\).
+\end{minipage}}
+
+\medskip
+The torus is in \(X\); the polytope \(\Delta\) comes from \(X_A\). \hyperlink{potentialexample}{Example}: next slide.
+\src{Hypotheses (\(X\) smooth Fano, \(X_A\) Gorenstein Fano, second Betti number kept): \cite{HP}, \hp{0J2V}.}
+\end{frame}
+
+\begin{frame}[t,label=potentialexample]{Example: the projective plane}
+Here \(X=X_A=\mathbb P^2\), with no degeneration, and the disc potential is \(W=x+y+\dfrac1{xy}\).
+\at{0.27}{0.30}{\textcolor{mine}{\textbf{The moment polytope \(\Delta\) of \(\mathbb P^2\)}}}
+\at{0.73}{0.30}{\textcolor{cited}{\textbf{Its polar dual}}}
+\at{0.27}{0.56}{\begin{tikzpicture}[scale=0.9]
+\foreach \x in {-1,0,1,2}{\foreach \y in {-1,0,1,2}{\fill[black!28] (\x,\y) circle (0.03);}}
+\fill[mine!14] (-1,-1)--(2,-1)--(-1,2)--cycle;
+\draw[mine,line width=1.1pt] (-1,-1)--(2,-1)--(-1,2)--cycle;
+\draw[-{Stealth[length=5pt]},cited,line width=1pt] (0,0)--(1,0); \node[font=\scriptsize,cited] at (0.55,0.22) {\(p_1\)};
+\draw[-{Stealth[length=5pt]},cited,line width=1pt] (0,0)--(0,1); \node[font=\scriptsize,cited] at (0.25,0.6) {\(p_2\)};
+\draw[-{Stealth[length=5pt]},cited,line width=1pt] (0,0)--(-1,-1); \node[font=\scriptsize,cited] at (-0.3,-0.68) {\(p_3\)};
+\fill[black] (0,0) circle (0.05);
+\end{tikzpicture}}
+\at{0.73}{0.56}{\begin{tikzpicture}[scale=0.9]
+\foreach \x in {-1,0,1,2}{\foreach \y in {-1,0,1,2}{\fill[black!28] (\x,\y) circle (0.03);}}
+\fill[cited!12] (1,0)--(0,1)--(-1,-1)--cycle;
+\draw[cited,line width=1.1pt] (1,0)--(0,1)--(-1,-1)--cycle;
+\foreach \x/\y in {1/0,0/1,-1/-1}{\fill[cited] (\x,\y) circle (0.07);}
+\fill[black] (0,0) circle (0.05);
+\node[right,font=\footnotesize] at (1.1,0) {\(p_1=(1,0)\)};
+\node[above,font=\footnotesize] at (0,1.1) {\(p_2=(0,1)\)};
+\node[below,font=\footnotesize] at (-1,-1.1) {\(p_3=(-1,-1)\)};
+\end{tikzpicture}}
+\at{0.27}{0.84}{\parbox{0.42\paperwidth}{\centering\small Three walls. The arrows \(p_1,p_2,p_3\) are their normals: \(\Delta\) is \(\langle p_i,x\rangle\ge-1\).}}
+\at{0.73}{0.84}{\parbox{0.42\paperwidth}{\centering\small The triangle with corners \(p_1,p_2,p_3\). It is the Newton polytope of \(W\): its terms are \(x\), \(y\), \(1/xy\).}}
+\src{The example and the pictures are mine. \unv}
+\end{frame}
+\iffalse % 2026-12-09: the frame with the live model polar, replaced at Daniel's request ("the figure says nothing to me; make a better figure or no figure")
+\begin{frame}[t,label=potentialOLD]{The polytope of the torus is the polar dual of \(\Delta\)}
+\begin{lefttext}[0.41]\small
+Take \(u\) with \hyperlink{monotonewhich}{\(L_u\) monotone}, put it at \(0\), and scale so that \(\ell=1\):
+\[\Delta=\{x:\ \langle p_i,x\rangle\ge -1,\ i=1,\dots,m\}.\]
+\textbf{Polar dual of \(\Delta\):} the convex hull of \(p_1,\dots,p_m\). One point for each wall.
+
+\bb\textbf{Theorem} \cite[Theorem~4.4]{BGM22}. For the torus \(L_0\subset X\) \hyperlink{lagrangian}{carried over} from \(X_A\), the Newton polytope of the \hyperlink{disc}{disc potential} is the polar dual of \(\Delta\), the moment polytope of \(X_A\).
+
+\textbf{Picture.} Left: \(\Delta\) (called \(Q\)) and its walls. Right: the points \(p_i\).
+\src[0.41]{Hypotheses: \cite{HP}, \hp{0J2V}. Polar dual: my words, \hp{0J2U}. \unv\ Space: move \(u\).}
+\end{lefttext}
+\slot{polar}
+\end{frame}
+\fi
+
+\partslide{4}{The moduli space of a curve}{The setup of Parts 2 and 3, applied to one space. A short part, with heavy black boxes. It leaves us with a graph \(G\), a polytope \(\Delta_G\) and a torus \(L(G)\).}
+
+\begin{frame}[t,label=moduli]{The setup: a curve, a graph, a moduli space}
+\textbf{The graph.} Take a curve \(C\) of genus \(g\ge2\). Cut it along \(3g-3\) disjoint closed curves into pairs of pants (spheres with three holes). The graph \(G\) has a vertex for each pair of pants and an edge for each curve. Three edges meet at every vertex: \(G\) is a \hyperlink{graphs}{trivalent graph}.
+
+\bb\textbf{The moduli space} \cite[\S1]{BGM22}. \(\Ng\) is the moduli space of rank \(2\) vector bundles on \(C\) with fixed determinant of odd degree: a smooth projective Fano variety of dimension \(3g-3\), and a monotone symplectic manifold of dimension \(6g-6\).
+
+\bb\textbf{The toric degeneration} (Manon; \cite[Theorem~2.4, Definition~2.5]{BGM22}). For each \(G\) there is a \hyperlink{degeneration}{toric degeneration} of \(\Ng\) to a toric variety \(Y_G\). Its moment polytope \(\Delta_G\) is in \(\R^{E(G)}\): one coordinate for each edge of \(G\).
+
+\textbf{So} we are in the setup of \hyperlink{part2}{Part 2}, with \(X=\Ng\), \(X_A=Y_G\), \(\Delta=\Delta_G\) and \(n=3g-3\). The space \(\Ng\) uses the curve only; the graph chooses the degeneration.
+\src{Pants decomposition and its graph: \cite[\S8.3.1]{FM}, \cite[\S2]{BGMT}. The name \(Y_G\) is mine.}
+\end{frame}
+
+\begin{frame}[t,label=LG]{The torus of a graph}
+Apply \hyperlink{summary4}{Part 2} to the \hyperlink{moduli}{degeneration} of \(\Ng\) to \(Y_G\).
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item The moment map of \(Y_G\) is carried to an integrable system on an open dense subset of \(\Ng\) \cite[Definition~3.2]{BGM22}:
+\[\Phi_G\colon U\longrightarrow\Delta_G\subset\R^{E(G)}.\]
+\item Over every point inside \(\Delta_G\) there is a Lagrangian torus in \(\Ng\).
+\item One of them is \hyperlink{monotone}{monotone}: the torus over the point at the \hyperlink{monotonewhich}{same distance from every wall}.
+\end{itemize}
+\textbf{Definition.} \(L(G)\subset\Ng\) is this torus. \bb It is monotone \cite[Proposition~3.9]{BGM22}.
+
+\textbf{So} two graphs \(G\), \(G'\) give two tori \(L(G)\), \(L(G')\) in the same space \(\Ng\). By \hyperlink{potential}{Part 3} the polytope of \(L(G)\) is the polar dual of \(\Delta_G\).
+\src{All from \cite[\S3]{BGM22}. Second Betti numbers are kept by this degeneration \cite[Remark~4.5]{BGM22}.}
+\end{frame}
+
+\partslide{5}{The polar dual of \(\Delta_G\) is \(P(G)\)}{We have the graph \(G\) and the polytope \(\Delta_G\). An observation: the polar dual of \(\Delta_G\) can be written from the graph. This defines \(P(G)\).}
+
+\begin{frame}[t,label=steps4]{What Part 5 does}
+\hyperlink{part4}{Part 4} left us with a graph \(G\), the moment polytope \(\Delta_G\), and the torus \(L(G)\), whose polytope is the polar dual of \(\Delta_G\).
+
+\textbf{The observation of this part:} that polar dual can be written from the graph.
+\begin{enumerate}\setlength{\itemsep}{7pt}
+\item \hyperlink{deltaG}{The polytope \(\Delta_G\) and its walls}: four walls for each vertex of \(G\).
+\item \hyperlink{dualintro}{The polar dual of \(\Delta_G\)}, computed from the walls: \hyperlink{points}{four points} for each vertex, \hyperlink{loop}{three} for a vertex with a loop. Their convex hull is where we arrive: \hyperlink{polytope}{the polytope \(P(G)\)}, defined for any \hyperlink{graphs}{trivalent graph}.
+\item \hyperlink{walls}{The polar dual of \(\Delta_G\) is \(P(G)\)}, up to \hyperlink{sign}{one sign}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=deltaG]{The polytope \(\Delta_G\) and its walls}
+\textbf{Definition} \cite[Definition~2.3]{BGM22}. \(\Delta_G\subset\R^{E(G)}\) is the set of weights \(w\ge0\) on the edges of \(G\) such that at every vertex, with edges \(a,b,c\),
+\[2\max\{w_a,w_b,w_c\}\;\le\; w_a+w_b+w_c\;\le\; 4 .\]
+\textbf{Its walls.} At one vertex these are four inequalities:
+\[w_b+w_c-w_a\ge0,\qquad w_a+w_c-w_b\ge0,\qquad w_a+w_b-w_c\ge0,\qquad w_a+w_b+w_c\le4.\]
+Subtract \(1\) from every weight: \(x=w-1\). The four inequalities become \(\langle p,x\rangle\ge-1\) for the four vectors \(p=\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs \cite[Lemma~2.6]{BGM22}. The first one is \(p=-e_a+e_b+e_c\), and the last is \(p=-e_a-e_b-e_c\).
+
+\textbf{So} \(\Delta_G\) is written as in \hyperlink{potential}{Part 3}, with four walls for each vertex of \(G\), and the point \(0\) is at the same distance from all of them: over it is the torus \hyperlink{LG}{\(L(G)\)}.
+\src{The computation is mine. For \(\Ng\) the graph of Manon's theorem carries one half-edge, of weight \(2\); it is left out here.}
+\end{frame}
+
+\begin{frame}[t,label=dualintro]{The polar dual of \(\Delta_G\), written from the graph}
+\textbf{From Part 3:} the \hyperlink{potential}{polar dual} of \(\Delta_G\) is the convex hull of the vectors \(p\) of \hyperlink{deltaG}{its walls}.
+
+\textbf{What we saw:} there are four such vectors for each vertex of \(G\), and they use only the three edges at that vertex.
+
+\textbf{So} the polar dual of \(\Delta_G\) can be written from the graph alone. The next four slides do this, after the change of sign \(x\mapsto-x\):
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item the wall vectors of a vertex: \hyperlink{points}{four points};
+\item of a vertex with a loop: \hyperlink{loop}{three};
+\item which graphs the formula allows: \hyperlink{graphs}{trivalent graphs}, with leaves and loops;
+\item the convex hull of the points: this is where we arrive, \hyperlink{polytope}{the polytope \(P(G)\)}.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}[t,label=points]{A vertex gives four points}
+\begin{lefttext}
+The \hyperlink{deltaG}{walls} at a vertex \(v\) with edges \(a,b,c\) gave four vectors. After \(x\mapsto-x\) they are
+\[\begin{aligned}A&=+e_a+e_b+e_c & B&=+e_a-e_b-e_c\\ C&=-e_a+e_b-e_c & D&=-e_a-e_b+e_c\end{aligned}\]
+alternate corners of a cube (\(e_a\): the basis vector of the edge \(a\)).
+
+\textbf{In one formula:} signs \(s_h=\pm1\) on the three ends \(h\) of edges at \(v\), with product \(+1\), and
+\[p(v,s)=\sum_{h\text{ at }v}s_h\,e_{[h]},\qquad [h]=\text{the edge of }h.\]
+\src[0.44]{Formula (1) of the paper. Live: drag to turn, space to spin.}
+\end{lefttext}
+\slot{vertex}
+\end{frame}
+
+\begin{frame}[t,label=loop]{A vertex with a loop gives three points}
+\begin{lefttext}
+A \emph{loop} \(\ell\) is an edge with both ends at one vertex \(u\). Let \(a\) be the third edge at \(u\), its \emph{stem}. The \hyperlink{deltaG}{inequalities of \(\Delta_G\)} at \(u\) now give three walls; after \(x\mapsto-x\) their vectors are
+\[e_a+2e_\ell,\qquad e_a-2e_\ell,\qquad -e_a.\]
+Three points, in a plane.
+
+\textbf{The same formula} gives them: the loop has two ends at \(u\), so it gets two signs, and the four choices give \(e_a\pm2e_\ell\) and \(-e_a\) twice.
+
+A vertex without a loop is called \emph{ordinary}.
+\src[0.44]{The paper, section ``Points and rays''. The three walls: my computation.}
+\end{lefttext}
+\slot{loop}
+\end{frame}
+
+\begin{frame}[t,label=graphs]{Trivalent graphs}
+A \emph{trivalent graph} \(G\) has a finite set of vertices and a finite set of \emph{half-edges}, each attached to a vertex, with exactly three half-edges at every vertex.
+\begin{itemize}
+\item Some half-edges are paired into \emph{internal edges}; an internal edge with both half-edges at the same vertex is a \emph{loop}.
+\item An unpaired half-edge is a \emph{leaf}.
+\item The \emph{edges} of \(G\) are its internal edges and its leaves. Multiple edges are allowed.
+\end{itemize}
+\par\bigskip
+\centering
+\begin{tabular}{*{5}{>{\centering\arraybackslash}m{0.16\textwidth}}}
+\gcorolla[1.5] & \gtheta[1.5] & \gloopleaf[1.5] & \gdumbbell[1.3] & \gkfour[1.5]\\[2mm]
+{\small corolla:\newline three leaves} & {\small theta:\newline a triple edge} & {\small a loop\newline and a leaf} & {\small two loops\newline and an edge} & {\small \(K_4\):\newline nothing special}
+\end{tabular}
+\src{The definition is the one of the paper (draft v6, introduction).}
+\end{frame}
+
+\begin{frame}[t,label=polytope]{The polytope of a graph}
+\textbf{Where we arrive.} The polar dual of \(\Delta_G\), after \(x\mapsto-x\), is \(P(G)=\conv\{\,p(v,s)\,\}\), the hull over all vertices \(v\) and signs \(s\) with product \(+1\). This defines \(P(G)\) for any \hyperlink{graphs}{trivalent graph}: the \emph{quantum Clebsch--Gordan polytope} \cite{BGM}.
+\par
+\at{0.134}{0.385}{\gcorolla[0.8]}\at{0.376}{0.385}{\gtheta[0.8]}\at{0.619}{0.385}{\gloopleaf[0.8]}\at{0.861}{0.385}{\gdumbbell[0.7]}
+\slot{p-corolla}\slot{p-theta}\slot{p-loopleaf}\slot{p-dumbbell}
+\src{The pictures are exact: these are the points in the edge coordinates. For larger graphs there are more than three edges and nothing can be drawn; the definition is the same.}
+\end{frame}
+
+\begin{frame}[t,label=walls]{The polar dual of \(\Delta_G\) is \(P(G)\), up to one sign}
+\textbf{The polar dual of \(\Delta_G\)} is the convex hull of the vectors \(p\) of \hyperlink{deltaG}{its walls}: at each vertex, the four \(\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs. These are the negatives of the \hyperlink{points}{four points} of the vertex. So the polar dual of \(\Delta_G\) is the image of \hyperlink{polytope}{\(P(G)\)} under \(x\mapsto-x\).
+
+\textbf{With Part 3} \cite[Theorem~4.4]{BGM22}: the Newton polytope of the disc potential of \hyperlink{LG}{\(L(G)\)} is the \hyperlink{potential}{polar dual} of \(\Delta_G\), the moment polytope of \(Y_G\).
+
+\bb\textbf{Theorem} \cite[Theorem~4.8]{BGM22}. The disc potential of \(L(G)\) is the graph potential: one term for each point \(\pm e_a\pm e_b\pm e_c\) of each vertex of \(G\). Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}.
+\src{The first paragraph is my reading of how Lemma 2.6 and Theorem 4.4 of \cite{BGM22} fit together; it leaves out the half-edge of weight \(2\), which is where the one sign is. \unv}
+\end{frame}
+
+\iffalse % 2026-12-09: Part 4 as pure combinatorics (a graph given as input), in the deck for an hour; Daniel: no abstract input, apply the setup to the curve first
+\begin{frame}[t,label=steps4OLDi]{What Part 4 does}
+\hyperlink{potential}{Part 3} ended with a theorem: the polytope of the torus is the polar dual of \(\Delta\).
+
+\textbf{The observation of this part:} when \(\Delta\) is the polytope \(\Delta_G\) of a graph \(G\), its polar dual can be written from \(G\) with combinatorics. Nothing else is used: no curve, no moduli space and no torus until \hyperlink{part6}{Part 6}.
+\begin{enumerate}\setlength{\itemsep}{7pt}
+\item \hyperlink{deltaG}{The polytope \(\Delta_G\) of a graph and its walls}: four walls for each vertex of \(G\).
+\item \hyperlink{dualintro}{The polar dual of \(\Delta_G\)}, computed from the walls: \hyperlink{points}{four points} for each vertex, \hyperlink{loop}{three} for a vertex with a loop. Their convex hull is where we arrive: \hyperlink{polytope}{the polytope \(P(G)\)}, defined for any \hyperlink{graphs}{trivalent graph}.
+\item \hyperlink{walls}{The polar dual of \(\Delta_G\) is \(P(G)\)}.
+\end{enumerate}
+\end{frame}
+\begin{frame}[t,label=wallsOLDi]{The polar dual of \(\Delta_G\) is \(P(G)\)}
+\textbf{The polar dual of \(\Delta_G\)} is the convex hull of the vectors \(p\) of \hyperlink{deltaG}{its walls}: at each vertex, the four \(\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs. These are the negatives of the \hyperlink{points}{four points} of the vertex. So the polar dual of \(\Delta_G\) is the image of \hyperlink{polytope}{\(P(G)\)} under the linear map \(x\mapsto-x\).
+
+\textbf{What was used:} the graph \(G\) and the inequalities of \(\Delta_G\). No curve, no moduli space, no torus.
+
+\textbf{With Part 3.} Whenever \(\Delta_G\) is the moment polytope of a \hyperlink{degeneration}{toric degeneration}, the \hyperlink{potential}{theorem of Part 3} applies: the polytope of the torus is the polar dual of \(\Delta_G\), which we now know from the graph. \hyperlink{steps6}{Part 6} has such a degeneration.
+\src{My reading of \cite[Lemma~2.6]{BGM22}. \unv}
+\end{frame}
+\fi
+
+
+\iffalse % 2026-12-09: the walls slide before Part 4 was reordered to start from Delta_G (Daniel)
+\begin{frame}[t,label=wallsOLDg]{The polytope of the torus is \(P(G)\), up to one sign}
+\textbf{From Part 3} \cite[Theorem~4.4]{BGM22}: the Newton polytope of the disc potential of \(L(G)\) is the \hyperlink{potential}{polar dual} of \(\Delta_G\), the moment polytope of \(Y_G\).
+
+\bb\textbf{The walls of \(\Delta_G\)} \cite[Lemma~2.6]{BGM22}. At a vertex of \(G\) with edges \(a,b,c\), the inequalities of \(\Delta_G\) are \(\langle p,x\rangle\ge-1\) for the four \(p=\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs. These are the \hyperlink{points}{four points} of the vertex, up to \(x\mapsto-x\).
+
+\textbf{So} the polar dual of \(\Delta_G\) is the convex hull of these points, over all vertices of \(G\): the \hyperlink{polytope}{polytope of the graph}.
+
+\bb\textbf{Theorem} \cite[Theorem~4.8]{BGM22}. The disc potential of \(L(G)\) is the graph potential: one term for each point \(\pm e_a\pm e_b\pm e_c\) of each vertex of \(G\). Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}.
+\src{The sentence ``So\dots'' is my reading of how Lemma 2.6 and Theorem 4.4 fit together.}
+\end{frame}
+\fi
+
+\iffalse % 2026-12-09: the list of the old Part 1, The dictionary (restructuring, Daniel)
+\begin{frame}[t,label=steps4OLDf]{What Part 4 does}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{graphs}{Trivalent graphs.}
+\item A vertex gives \hyperlink{points}{four points}; a vertex with a loop gives \hyperlink{loop}{three}.
+\item \hyperlink{polytope}{The polytope of a graph.}
+\end{enumerate}
+\end{frame}
+\fi
+
+\partslide{6}{The theorem}{The polytope, known only up to affine maps, gives the graph back.}
+
+\begin{frame}[t,label=steps5]{What Part 6 does}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{thm}{The theorem.}
+\item The idea: an edge of the graph is a \hyperlink{midpoint}{repeated midpoint}.
+\item \hyperlink{outline}{Outline of the proof.}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=thm]{The theorem}
+\fbox{\begin{minipage}{0.96\linewidth}
+\textbf{Theorem.} Let \(G\) and \(G'\) be nonempty connected trivalent graphs. Then \(P(G)\) and \(P(G')\) are isomorphic as real affine polytopes if and only if \(G\cong G'\), or \(\{G,G'\}\) consists of the three-leaf corolla and the three-edge theta graph.
+\end{minipage}}
+\par\smallskip
+\begin{minipage}[t]{0.39\paperwidth}\raggedright\setlength{\parskip}{4pt}
+\emph{Affine}: the polytope comes with no origin and no coordinates.
+
+\textcolor{cited}{\textbf{Known}} \cite[Theorem~B]{BGM}: graphs without leaves, loops or multiple edges, with at least five vertices in each component.
+
+\textcolor{mine}{\textbf{New}}: leaves, loops and multiple edges, together; graphs with few vertices; the exception.
+\end{minipage}
+\at{0.5825}{0.455}{\gcorolla[0.7]}\at{0.8575}{0.455}{\gtheta[0.7]}
+\slot{t-corolla}\slot{t-theta}
+\src[0.40]{Right: the exception. Both graphs give the same tetrahedron.}
+\end{frame}
+
+\begin{frame}[t,label=midpoint]{An edge of the graph is a repeated midpoint}
+\begin{lefttext}
+A \emph{repeated midpoint}: corners \(x,y,z,w\) of \(P(G)\) with \(x+y=z+w\) and \(\{x,y\}\ne\{z,w\}\).
+
+Affine maps keep midpoints. If the edge \(a\) joins ordinary vertices \(u\) and \(v\): \(A_u+B_u=A_v+B_v=2e_a\).
+
+\small\textbf{Proposition.} The repeated midpoints are exactly \(\pm e_a\) for an edge \(a\) joining two ordinary vertices, \(e_a\) for the stem of a loop vertex, and \(\pm\frac12(e_c+e_{c'})\) for a double edge with third edges \(c,c'\). Each has exactly two representations.
+\src[0.44]{Proposition~5 of the paper, under its standing assumption on \(G\) (more than two vertices, and not four vertices without leaves or loops). The picture is a linear image in \(\R^3\).}
+\end{lefttext}
+\slot{mid}
+\end{frame}
+
+\begin{frame}[t,label=outline]{Outline of the proof}
+\begin{enumerate}
+\item \textbf{Corners.} The corners of \(P(G)\) are the four points of every ordinary vertex and the two points \(e_a\pm2e_\ell\) of every loop vertex (Proposition~2).
+\item \textbf{A graph \(H\) on the corners.} Join two corners when their midpoint is \hyperlink{midpoint}{repeated}. Every component of \(H\) lies in the corners of one vertex, or of the two ends of a double edge.
+\item \textbf{Vertices of \(G\).} From \(H\) one finds the origin, as a centroid, and then which corners come from the same vertex (Lemmas 6, 7 and 8). Loops and vertices with two leaves need a test of their own.
+\item \textbf{Edges of \(G\).} The incidence rules of \cite[\S4]{BGM}, extended to leaves, loops and multiple edges.
+\item \textbf{Small graphs} are recognized separately (Table~2, Lemmas 9 and 10). The corolla and the theta graph appear here.
+\end{enumerate}
+\src{Not proved in this talk. Everything is in the paper (draft v6); the numbers are the ones of that draft.}
+\end{frame}
+
+\partslide{7}{The corollary}{Why anyone asked: Lagrangian tori in a moduli space. Parts 1 to 6 put together.}
+
+\begin{frame}[t,label=steps6]{What Part 7 does}
+\begin{enumerate}\setlength{\itemsep}{6pt}
+\item Take a curve \(C\) of genus \(g\ge2\). \bb The moduli space \(\Ng\) exists \cite[\S1]{BGM22}: a smooth projective Fano variety, and a monotone symplectic manifold of dimension \(6g-6\).
+\item Choose a pants decomposition of \(C\), which in turn gives a graph \(G\). \bb For every such choice there is a \hyperlink{degeneration}{toric degeneration} of \(\Ng\) (Manon; \cite[Theorem~2.4]{BGM22}), to a toric variety \(Y_G\) with moment polytope \(\Delta_G\subset\R^{E(G)}\).
+\item By Parts 1, 2 and 3 \hyperlink{moduli}{applied to this degeneration} (Part 4), the Newton polytope of the disc potential of the \hyperlink{LG}{monotone Lagrangian torus} \(L(G)\subset\Ng\) is the \hyperlink{walls}{polar dual} of the moment polytope of the toric fibre \(Y_G\).
+\item That polar dual is \hyperlink{walls}{\(P(G)\)}, up to \hyperlink{sign}{one sign} (Part 5). Apply the \hyperlink{thm}{theorem} of Part 6: \(P(G)\) gives the graph back. So the tori of two different graphs are \hyperlink{cor}{not Hamiltonian isotopic}.
+\end{enumerate}
+\src{Pants and graph: \cite[\S8.3.1]{FM}, \cite[\S2]{BGMT}. \(\Delta_G\): \cite[Definition~2.5]{BGM22}. \(\Ng\): rank \(2\) bundles on \(C\), fixed determinant of odd degree. The name \(Y_G\) is mine.}
+\end{frame}
+
+\iffalse % 2026-12-09: the list of Part 6 and the setup slide, replaced by one slide with Daniel's four steps
+\begin{frame}[t,label=steps6OLDe]{What Part 6 does}
+Nothing new is built here: Parts 4 and 5 are applied to one space.
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{moduli}{The setup}: a curve gives a moduli space \(\Ng\); a graph \(G\) gives a toric degeneration of it.
+\item \hyperlink{LG}{The torus of a graph}: \hyperlink{part4}{Part 4} gives the monotone torus \(L(G)\subset\Ng\).
+\item \hyperlink{walls}{Its polytope}: by \hyperlink{part5}{Part 5} it is the polar dual of the moment polytope; this is \(P(G)\), up to \hyperlink{sign}{one sign}.
+\item \hyperlink{cor}{The corollary}: back to the graph, by the \hyperlink{thm}{theorem} of Part 2.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=moduliOLDe]{The setup: a curve, a graph, a moduli space}
+\textbf{The graph.} Take a curve \(C\) of genus \(g\ge2\). Cut it along \(3g-3\) disjoint closed curves into pairs of pants (spheres with three holes). The graph \(G\) has a vertex for each pair of pants and an edge for each curve: a trivalent graph of genus \(g\).
+
+\bb\textbf{The moduli space} \cite[\S1]{BGM22}. \(\Ng\) is the moduli space of rank \(2\) vector bundles on \(C\) with fixed determinant of odd degree: a smooth projective Fano variety of dimension \(3g-3\), and a monotone symplectic manifold of dimension \(6g-6\).
+
+\bb\textbf{The toric degeneration} (Manon; \cite[Theorem~2.4, Definition~2.5]{BGM22}). For each \(G\) there is a \hyperlink{degeneration}{toric degeneration} of \(\Ng\) to a toric variety \(Y_G\). Its moment polytope \(\Delta_G\) is in \(\R^{E(G)}\): one coordinate for each edge of \(G\).
+
+\textbf{So} we are in the setup of \hyperlink{part4}{Part 4}, with \(X=\Ng\), \(X_A=Y_G\), \(\Delta=\Delta_G\) and \(n=3g-3\). The space \(\Ng\) uses the curve only; the graph chooses the degeneration.
+\src{Pants decomposition and its graph: \cite[\S8.3.1]{FM}, \cite[\S2]{BGMT}. The name \(Y_G\) is mine.}
+\end{frame}
+\fi
+
+
+
+\iffalse % 2026-12-09: Part 6 shrunk at Daniel's request ("Part 6 does nothing new ... can we shrink part 6"): the frames on pants decompositions, the inequalities of Delta_G, the tetrahedron, the two torus slides, the walls and the list of black boxes
+\begin{frame}[t,label=steps6OLDd]{What Part 6 does}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \hyperlink{curvegraph}{Curve and graph}: a curve \(C\) and a trivalent graph \(G\), both of genus \(g\).
+\item \hyperlink{moduli}{Moduli space and degeneration}: \(C\) gives \(\Ng\); \(G\) gives a toric degeneration of \(\Ng\) (Manon).
+\item \hyperlink{LG}{Integrable system and torus}: \hyperlink{part4}{Part 4} then gives Lagrangian tori in \(\Ng\); \(L(G)\) is the \hyperlink{LGmonotone}{monotone} one.
+\item \hyperlink{walls}{From the torus to a polytope}: by \hyperlink{part5}{Part 5} the polytope of \(L(G)\) is the \hyperlink{potential}{polar dual} of \(\Delta_G\). It is \(P(G)\), up to \hyperlink{sign}{one sign}.
+\item \hyperlink{cor}{Back to the graph}: the \hyperlink{thm}{theorem} of Part 2.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,label=curvegraphOLDd]{Curve and graph}
+\small As a space, the curve \(C\) is a closed orientable surface \(\Sigma\) of genus \(g\ge2\).
+
+\textbf{Definition} \cite[\S8.3.1]{FM}. A \emph{pants decomposition} of \(\Sigma\) is ``a collection of disjoint simple closed curves in \(\Sigma\) with the property that when we cut \(\Sigma\) along these curves, we obtain a disjoint union of pairs of pants'' (spheres with three holes). It has \(3g-3\) curves and \(2g-2\) pairs of pants.
+
+\textbf{Why one exists} (after \cite[\S8.3.1]{FM}). If the pieces are not all pants, one of them has positive genus or more than three holes, and it contains one more curve to cut along.
+
+\textbf{Its graph} \(G\) \cite[\S2]{BGMT}: a vertex for each pair of pants, an edge for each curve.
+\slot{cut-theta}\slot{cut-dumb}
+\src{Left: the theta graph. Right: two loops and an edge. Space: surface to graph.}
+\end{frame}
+
+\begin{frame}[t,label=moduliOLDd]{Moduli space and toric degeneration}
+\small
+\bb\textbf{The moduli space} \cite[\S1]{BGM22}. \(\Ng=M_C(2,\mathcal L)\) is the moduli space of rank \(2\) vector bundles on \(C\) with fixed determinant \(\mathcal L\) of odd degree. It is a smooth projective Fano variety of dimension \(3g-3\), so a symplectic manifold of dimension \(6g-6\). It uses \(C\) only.
+
+\textbf{The polytope of Manon} \cite[Definition~2.3]{BGM22}. \(\Delta_G\subset\R^{E(G)}\) is the set of weights \(w\ge 0\) on the edges of \(G\) such that at every vertex, with edges \(a,b,c\),
+\[2\max\{w_a,w_b,w_c\}\;\le\; w_a+w_b+w_c\;\le\; 4 .\]
+
+\bb\textbf{Theorem} (Manon; \cite[Theorem~2.4]{BGM22}). The homogeneous coordinate ring of \(\Ng\) degenerates flatly to the semigroup algebra of \(\Delta_G\).
+
+\textbf{So} \(\Ng\) degenerates to a \hyperlink{toricvariety}{toric variety} \(Y_G\), with \(n=3g-3\): a \hyperlink{degeneration}{toric degeneration}, as in Part 4. The next slide says which toric variety.
+\src{For \(\Ng\) the graph of the theorem carries one half-edge, of weight \(2\). The first inequality is the triangle inequality at the vertex.}
+\end{frame}
+
+\begin{frame}[t,label=deltaGOLDd]{Now the graph: \(X=\Ng\) and \(\Delta=\Delta_G\)}
+\begin{lefttext}[0.60]\small
+\hyperlink{part4}{Part 4} used any \(X\) and any \(\Delta\). By \hyperlink{moduli}{Manon's theorem} there is a toric degeneration with
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \(X=\Ng\), the moduli space, from the curve \(C\);
+\item \(\Delta=\Delta_G\), the polytope of the graph: weights on the \(n=3g-3\) edges of \(G\), with inequalities at each vertex;
+\item lattice \(M_G\) (integer weights, even sum at every vertex), \(A\) the points of \(M_G\) in \(\Delta_G\) or in a multiple of it, and \(Y_G:=X_A\).
+\end{itemize}
+So the construction of Part 4 applies.
+\src[0.60]{``\(\Delta_\gamma\) is the moment polytope'' \cite[Definition~2.5]{BGM22}. \(Y_G=X_A\) and the example are mine.}
+\end{lefttext}
+\at{0.83}{0.47}{\begin{tikzpicture}[scale=1.1,line join=round]
+\coordinate (O) at (0,0); \coordinate (A) at (1.9,0.55); \coordinate (B) at (0.35,2.1); \coordinate (C) at (-1.35,0.75);
+\fill[mine!12] (O)--(A)--(B)--(C)--cycle;
+\draw[mine,line width=0.9pt] (O)--(A)--(B)--cycle (O)--(C)--(B);
+\draw[mine,line width=0.9pt,dashed] (A)--(C);
+\foreach \P in {O,A,B,C}{\fill[mine] (\P) circle (0.05);}
+\node[below,font=\scriptsize] at (O) {\((0,0,0)\)};
+\node[right,font=\scriptsize] at (A) {\((2,2,0)\)};
+\node[above,font=\scriptsize] at (B) {\((2,0,2)\)};
+\node[left,font=\scriptsize] at (C) {\((0,2,2)\)};
+\end{tikzpicture}}
+\at{0.83}{0.80}{\footnotesize\parbox{0.30\paperwidth}{\centering \(\Delta_G\) for the theta graph: weights \((w_a,w_b,w_c)\), a tetrahedron}}
+\end{frame}
+
+\begin{frame}[t,label=LGOLDd]{The integrable system and the torus of a graph}
+Apply \hyperlink{part4}{Part 4} to the toric degeneration of the \hyperlink{deltaG}{last slide}.
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item \hyperlink{toricsystem}{On the toric variety}: the moment map \(\Phi_0\colon Y_G\to\Delta_G\subset\R^{E(G)}\). It has \emph{one coordinate function for each edge of \(G\)}.
+\item \hyperlink{system}{Carried to the moduli space} \cite[Definition~3.2]{BGM22}:
+\[\Phi_G:=\Phi_0\circ\tilde\gamma^{-1}\colon U\longrightarrow\R^{3g-3},\qquad U\subset\Ng\ \text{the \hyperlink{system}{image of }}\tilde\gamma.\]
+\item \hyperlink{lagrangian}{The torus}: move the coordinates of \(\Delta_G\) by \(x=w-1\), so that \(0\) is inside. Then
+\[L(G):=\Phi_G^{-1}(0)\subset\Ng.\]
+\end{itemize}
+\src{All from \cite[\S3]{BGM22}.}
+\end{frame}
+
+\begin{frame}[t,label=LGmonotoneOLDd]{The torus of a graph is monotone}
+\bb\textbf{Proposition} \cite[Proposition~3.9]{BGM22}. The Lagrangian torus \(L(G)=\Phi_G^{-1}(0)\) is \hyperlink{monotone}{monotone}.
+
+\textbf{Why this point.} Part 4 gives a torus over every point inside \(\Delta_G\). By the \hyperlink{monotonewhich}{proposition of Part 5}, the monotone one is over the point at the same distance from every wall. In the coordinates \(x=w-1\) this point is \(0\): every wall of \(\Delta_G\) is \(\langle p,x\rangle\ge-1\) (\hyperlink{walls}{next slide}).
+
+\textbf{The other two hypotheses} of that proposition:
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item \(\Ng\) is monotone: ``monotone symplectic manifolds of dimension \(6g-6\)'' \cite[\S1]{BGM22};
+\item the second Betti number is preserved: ``Manon's toric degeneration preserve the second Betti numbers'' \cite[Remark~4.5]{BGM22}.
+\end{itemize}
+\textbf{So} the disc potential of \(L(G)\) is an invariant, and Part 5 applies to it.
+\src{This is the proof of \cite[Proposition~3.9]{BGM22}, which also checks the hypotheses of their Lemma 3.5.}
+\end{frame}
+
+\begin{frame}[t,label=wallsOLDd]{The walls of \(\Delta_G\) are the four points of each vertex}
+\textbf{The walls} \cite[Lemma~2.6]{BGM22}. Put \(x=w-1\). At a vertex with edges \(a,b,c\) the inequalities of \(\Delta_G\) are \(\langle p,x\rangle\ge -1\) for the four \(p=\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs: the \hyperlink{points}{four points} of the vertex, up to \(x\mapsto -x\).
+
+\medskip
+\textbf{So} the \hyperlink{potential}{polar dual} of \(\Delta_G\), the moment polytope of \(Y_G\), is the convex hull of these points, for all the vertices of \(G\). This is where the points of \hyperlink{part1}{Part 1} come from.
+
+\medskip
+\bb\textbf{Theorem} \cite[Theorem~4.8]{BGM22}. The disc potential of \(L(G)\) is the graph potential: one term for each point \(\pm e_a\pm e_b\pm e_c\) of each vertex of \(G\). Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}.
+\src{The sentence ``So\dots'' is my reading of how Lemma 2.6 and Theorem 4.4 fit together.}
+\end{frame}
+
+\begin{frame}[t,label=boxesOLDd]{The black boxes of Parts 3 to 6}
+\small Used and not proved here; each is marked \textcolor{cited}{\textbf{Black box.}} on its slide. Steps: those of \hyperlink{steps6}{Part 6}.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \hyperlink{momentmap}{Convexity}, \hyperlink{delzantthm}{Delzant}, the moment map of \(X_A\) and its image \(\Delta\) \cite{CaT}. \hfill\hyperlink{toricpolytope}{Part 3}
+\item Parallel transport exists and is a symplectomorphism \cite{HK}. \hfill\hyperlink{transport}{Part 4}
+\item Arnold--Liouville (\cite{HP}, \hp{063N}, with a proof). \hfill\hyperlink{lagrangian}{Part 4}
+\item A pants decomposition exists \cite[\S8.3.1]{FM}. \hfill\hyperlink{curvegraph}{step 1}
+\item \(\Ng\) exists: a smooth projective Fano variety with a symplectic form \cite[\S1]{BGM22}. \hfill\hyperlink{moduli}{step 2}
+\item Manon: \(\Ng\) degenerates to the toric variety \(Y_G\) \cite[Theorem~2.4]{BGM22}. \hfill\hyperlink{moduli}{step 2}
+\item Which torus is monotone; \(L(G)\) is \cite[Propositions 3.8, 3.9]{BGM22}. \hfill\hyperlink{monotonewhich}{Part 5}, \hyperlink{LGmonotone}{step 3}
+\item The disc potential is well defined \cite[\S4]{BGM22}. \hfill\hyperlink{disc}{Part 5}
+\item It does not change under Hamiltonian isotopy \cite[p.~7]{BGM}. \hfill\hyperlink{floer}{Part 5}
+\item Its Newton polytope is the polar dual of \(\Delta\) \cite[Theorem~4.4]{BGM22}. \hfill\hyperlink{potential}{Part 5}
+\item The disc potential of \(L(G)\) is the graph potential \cite[Theorem~4.8]{BGM22}. \hfill\hyperlink{walls}{step 4}
+\end{enumerate}
+\textbf{Not black boxes.} Step 5 uses the \hyperlink{thm}{theorem} of Part 2, proved in the paper, and \hyperlink{sign}{one sign} that is not done.
+\end{frame}
+\fi
+
+% 2026-12-07: deck split into four parts (Daniel): Part 3 general toric geometry, Part 4 the corollary. Old divider and the frame `start', replaced by the lists on the dividers; then the blocks archived earlier today:
+\iffalse
+\partslide{3}{The corollary}{Why anyone asked: Lagrangian tori in a moduli space.\par\smallskip Here I cite. The new input is the \hyperlink{thm}{theorem} of Part 2.}
+
+\begin{frame}[t,label=start]{From a curve to a graph and back, in five steps}
+\begin{enumerate}\setlength{\itemsep}{7pt}
+\item \hyperlink{curvegraph}{\textbf{Curve and graph.}} A smooth projective curve \(C\) of genus \(g\ge 2\), and a trivalent graph \(G\) of genus \(g\): the graph of a pants decomposition of the surface \(C\).
+\item \hyperlink{moduli}{\textbf{Moduli space and degeneration.}} The curve gives a symplectic manifold \(\Ng\), a moduli space of bundles on \(C\). The graph gives a degeneration of \(\Ng\) to a toric variety \(Y_G\) (Manon).
+\item \hyperlink{toricsystem}{\textbf{Integrable system and torus.}} The moment map of \(Y_G\), carried to \(\Ng\), is an integrable system \(\Phi_G\). By Arnold--Liouville it gives a Lagrangian torus \(L(G)\subset\Ng\).
+\item \hyperlink{disc}{\textbf{Polytope.}} Counting discs with boundary on \(L(G)\) gives a Laurent polynomial. Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}, and a Hamiltonian isotopy does not change it.
+\item \hyperlink{cor}{\textbf{Back to the graph.}} \(P(G)\) determines \(G\): the \hyperlink{thm}{theorem} of Part 2.
+\end{enumerate}
+\src{Steps 1 to 4 are cited, mostly from \cite{BGM22}. Step 5 is mine.}
+\end{frame}
+\fi
+
+\iffalse % 2026-12-07: replaced, Daniel: the content was not clear, no moment map had been introduced
+\begin{frame}[t,label=toricpolytopeOLD]{The moment polytope of \(X_A\) is the polytope we started from}
+Keep the \hyperlink{lattice}{same action} on \(\mathbb P^k\), with the weights \(\lambda_j\), but only for \(w\) in the circles \(T^n=\{|w_1|=\dots=|w_n|=1\}\subset(\mathbb C^\times)^n\). This smaller group keeps the form \(-2\,\omega_{FS}\), a multiple of the Fubini--Study form, and it takes \(X_A\) to itself.
+
+\textbf{The moment map} of this action of \(T^n\) on \(\mathbb P^k\) is
+\[\mu[z_0:\dots:z_k]=\frac{\sum_j \lambda_j\,|z_j|^2}{\sum_j |z_j|^2}.\]
+
+\textbf{Why its values lie in \(\Delta\).} It is a weighted average of the points \(\lambda_j\) of \(\Delta\): the weights \(|z_j|^2/\sum_i|z_i|^2\) are \(\ge 0\) and add up to \(1\). At the point where only \(z_j\ne 0\), the value is \(\lambda_j\).
+
+\bb On \(X_A\) the image of \(\mu\) is all of \(\Delta\). So the \hyperlink{momentmap}{moment polytope} of \(X_A\) is \(\Delta\), the \hyperlink{lattice}{polytope we started from}.
+\src{\cite[\S6.6]{CaT}; the image is proved there for \(\Delta\) a Delzant polytope and \(A\) all its lattice points.}
+\end{frame}
+\fi
+
+\iffalse % 2026-12-07: archived at Daniel's request
+\begin{frame}[t,label=twotori]{Remark: the algebraic torus and the torus inside it}
+Why does a \hyperlink{moduli}{toric variety} need the algebraic torus \((\mathbb C^\times)^n\), when the \hyperlink{momentmap}{moment map} needs the torus \(T^n\)?
+
+\medskip
+\textbf{One contains the other.} Write each \(w_i\) as a positive number times a number of absolute value \(1\):
+\[(\mathbb C^\times)^n=(\R_{>0})^n\times T^n.\]
+So the action of \(T^n\) is the restriction of the action of \((\mathbb C^\times)^n\).
+
+\textbf{The algebraic torus builds the space.} \(X_A\) has real dimension \(2n\) and \(T^n\) has dimension \(n\), so an orbit of \(T^n\) is never open. An orbit of \((\mathbb C^\times)^n\) can be.
+
+\textbf{The torus \(T^n\) has the moment map}: it is the part that \hyperlink{xamoment}{keeps the form}.
+
+\medskip
+\textbf{On the sphere} \(\mathbb P^1\), with \(w\cdot[z_0:z_1]=[z_0:wz_1]\): the orbit of \([1:1]\) under \(\mathbb C^\times\) is the sphere without its two poles. The numbers \(|w|=1\) move a point along its \hyperlink{height}{parallel}. A positive \(w\) moves each parallel to another one.
+\src{This remark is mine, not from a source.}
+\end{frame}
+\fi
+
+% 2026-12-07: frames from here to the black boxes reorganised (Daniel): the general construction first (any X, any Delta), the graph plugged in at the end. Frame checkexamples became a comment on the examples slide. Old versions:
+\iffalse
+\begin{frame}[t,label=checkexamples]{The moment map formula on the two examples}
+\textbf{The triangle.} \(A=\{(0,0),(1,0),(0,1)\}\), so the \hyperlink{xamoment}{formula} gives, on \(\mathbb P^2\),
+\[\mu[z_0:z_1:z_2]=\frac{(|z_1|^2,\,|z_2|^2)}{|z_0|^2+|z_1|^2+|z_2|^2}.\]
+It is \(-2\) times the moment map of the \hyperlink{polytopemu}{earlier example}, because the form here is \(-2\,\omega_{FS}\). Its image is the triangle with corners \((0,0),(1,0),(0,1)\).
+
+\medskip
+\textbf{The interval.} \(A=\{0,1\}\), so on \(\mathbb P^1\)
+\[\mu[z_0:z_1]=\frac{|z_1|^2}{|z_0|^2+|z_1|^2},\]
+with image \([0,1]\). It replaces the \([-1,1]\) of the \hyperlink{height}{sphere}.
+
+\medskip
+Same polytopes as before, up to a move and a scale.
+\src{The two computations are mine, from the formula of the moment map.}
+\end{frame}
+
+\begin{frame}[t,label=deltaG]{The moment polytope of \(Y_G\) is \(\Delta_G\)}
+\begin{lefttext}[0.60]\small
+\textbf{Recall} \(Y_G\): the toric variety to which the moduli space \(\Ng\) degenerates, by \hyperlink{moduli}{Manon's theorem}. That theorem gives it through the polytope \(\Delta_G\).
+
+Apply the \hyperlink{lattice}{construction} and its \hyperlink{toricpolytope}{moment polytope} to \(\Delta_G\):
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item the lattice is \(M_G\): integer weights on the \(n=3g-3\) edges of \(G\), with even sum at every vertex;
+\item \(A\) is the set of points of \(M_G\) in \(\Delta_G\) (or in a multiple of it);
+\item \(Y_G=X_A\).
+\end{itemize}
+Call \(\Phi_0\colon Y_G\to\R^{E(G)}\) the moment map of \(T^n\) on \(Y_G\). It is a weighted average of weightings of \(G\), with \emph{one coordinate function for each edge of \(G\)}. \bb Its image is \(\Delta_G\).
+\src[0.60]{``\(\Delta_\gamma\) is the moment polytope'' \cite[Definition~2.5]{BGM22}. \(Y_G\) is singular: not covered by \cite{CaT}. \(Y_G=X_A\) and the example are mine.}
+\end{lefttext}
+\at{0.83}{0.47}{\begin{tikzpicture}[scale=1.1,line join=round]
+\coordinate (O) at (0,0); \coordinate (A) at (1.9,0.55); \coordinate (B) at (0.35,2.1); \coordinate (C) at (-1.35,0.75);
+\fill[mine!12] (O)--(A)--(B)--(C)--cycle;
+\draw[mine,line width=0.9pt] (O)--(A)--(B)--cycle (O)--(C)--(B);
+\draw[mine,line width=0.9pt,dashed] (A)--(C);
+\foreach \P in {O,A,B,C}{\fill[mine] (\P) circle (0.05);}
+\node[below,font=\scriptsize] at (O) {\((0,0,0)\)};
+\node[right,font=\scriptsize] at (A) {\((2,2,0)\)};
+\node[above,font=\scriptsize] at (B) {\((2,0,2)\)};
+\node[left,font=\scriptsize] at (C) {\((0,2,2)\)};
+\end{tikzpicture}}
+\at{0.83}{0.80}{\footnotesize\parbox{0.30\paperwidth}{\centering \(\Delta_G\) for the theta graph: weights \((w_a,w_b,w_c)\), a tetrahedron}}
+\end{frame}
+
+% 2026-12-07: walls moved here from the frame deltaG, to make room for the reminder of Y_G
+\begin{frame}[t,label=walls]{The walls of \(\Delta_G\) are the four points of each vertex}
+\textbf{The walls} \cite[Lemma~2.6]{BGM22}. Put \(x=w-1\). At a vertex with edges \(a,b,c\) the inequalities of \(\Delta_G\) are \(\langle p,x\rangle\ge -1\) for the four \(p=\pm e_a\pm e_b\pm e_c\) with an odd number of minus signs: the \hyperlink{points}{four points} of the vertex, up to \(x\mapsto -x\).
+
+\medskip
+So the polytope \(\Delta_G\), which came from the moduli space, already carries the points of \hyperlink{part1}{Part 1}. We meet them again at the \hyperlink{potential}{end of the chain}.
+\end{frame}
+
+\begin{frame}[t,label=toricsystem]{The integrable system on the toric variety}
+\textbf{Definition} \cite[Definition~3.1]{BGM22}. An \emph{integrable system} on a symplectic manifold \((M^{2n},\omega)\) is a map \(\Phi=(f_1,\dots,f_n)\colon M\to\R^n\) of functionally independent smooth functions with \(\{f_i,f_j\}=0\) for all \(i,j\).
+
+\medskip
+\textbf{On \(Y_G\).} Take the moment map \(\Phi_0\colon Y_G\to\R^n\), \(n=3g-3\), of the \hyperlink{deltaG}{last slide}, for a K\"ahler form on the regular part \(Y_G^{\mathrm{reg}}\) kept by \(T^n\).
+\begin{itemize}
+\item \(\Phi_0\) is an integrable system on \(Y_G^{\mathrm{reg}}\): each coordinate of a moment map is unchanged by the flows of the others, so they Poisson-commute \cite[Exercise~10]{CaT}.
+\item Over a point in the interior of \(\Delta_G\), the fibre of \(\Phi_0\) is one orbit of \(T^n\), as for a \hyperlink{toricmanifold}{toric manifold}: a torus of dimension \(n\) in \(Y_G\).
+\end{itemize}
+\src{\cite[\S3.1]{BGM22}. So far everything is on \(Y_G\); nothing is on \(\Ng\) yet.}
+\end{frame}
+
+\begin{frame}[t,label=system]{Carrying the system to the moduli space}
+\small
+\textbf{The family.} The \hyperlink{moduli}{degeneration} is a flat family \(\pi\colon\mathfrak X\to B\) of projective varieties, with \(\pi^{-1}(0)=Y_G\) and \(\pi^{-1}(1)=\Ng\). Two conditions: the singular points of \(\mathfrak X\) are singular points of \(Y_G\); and the regular part of \(\mathfrak X\) has a K\"ahler form which on \(Y_G^{\mathrm{reg}}\) is kept by the torus.
+
+\textbf{Parallel transport.} At a regular point of \(\mathfrak X\), the directions orthogonal to the fibre for the K\"ahler form project onto the directions of \(B\). So a path from \(0\) to \(1\) in \(B\) lifts through every point of \(Y_G^{\mathrm{reg}}\). \bb Following the lifts is a symplectomorphism
+\[\tilde\gamma\colon Y_G^{\mathrm{reg}}\longrightarrow \Ng^{\mathrm{reg}},\qquad \Ng^{\mathrm{reg}}\subset\Ng\ \text{open}.\]
+
+\textbf{Definition} \cite[Definition~3.2]{BGM22}.
+\(\displaystyle \Phi_G:=\Phi_0\circ\tilde\gamma^{-1}\colon \Ng^{\mathrm{reg}}\longrightarrow\R^{3g-3}.\)
+
+\(\Phi_G\) extends to a map \(\Ng\to\Delta_G\), but its components Poisson-commute only on an open dense subset.
+\src{Nishinou--Nohara--Ueda and Harada--Kaveh, as recalled in \cite[\S3.1]{BGM22}. \cite{BGM22} do not say how the transport is defined: the paragraph on it is the usual definition, in my words. \unv}
+\end{frame}
+
+\begin{frame}[t,label=lagrangian]{The Lagrangian torus of a graph}
+\begin{lefttext}\small
+Let \(\Phi=(f_1,\dots,f_n)\) be an integrable system on \((M^{2n},\omega)\).
+
+\bb\textbf{Arnold--Liouville.} A regular, compact, connected orbit of the flows of the \(f_i\) is a Lagrangian torus \(T^n\). Lagrangian: the vector fields \(X_i\) of the \(f_i\) span its tangent spaces, and \(\omega(X_i,X_j)=\pm\{f_i,f_j\}=0\).
+
+\textbf{Definition.} For the \hyperlink{system}{system \(\Phi_G\)} of a graph, \(L(G):=\Phi_G^{-1}(0)\subset\Ng\). The point \(0\) is in the interior of \(\Delta_G\).
+
+\bb\textbf{Proposition} \cite[Proposition~3.9]{BGM22}. The Lagrangian torus \(L(G)\) is monotone.
+\src[0.44]{All from \cite[\S3]{BGM22}; the coordinates of \(\Delta_G\) are moved so that the torus is over \(0\). Space: run the first flow.}
+\end{lefttext}
+\slot{torus}
+\end{frame}
+
+\begin{frame}[t,label=disc]{The disc potential of a Lagrangian torus}
+Let \(L\) be a Lagrangian torus in a symplectic manifold \((M^{2n},\omega)\), and fix an almost complex structure \(J\) with \(\omega(v,Jv)>0\) for \(v\ne 0\).
+
+\textbf{Definition} \cite[Definition~4.1]{BGM22}. The \emph{disc potential}, or \emph{Floer potential}, of \(L\) is ``the generating function for the \(J\)-holomorphic disks of Maslov index \(2\), whose boundary passes through a specified point'' of \(L\).
+
+\textbf{As a Laurent polynomial.} The boundary of a disc is a loop on \(L\). Its class is a vector \(p\in H_1(L,\mathbb Z)=\mathbb Z^n\): how many times it winds in each direction of the torus. Then
+\[W_L(x_1,\dots,x_n)=\sum_{\text{discs } D} x^{\,p(D)},\qquad x^p=x_1^{p_1}\cdots x_n^{p_n}.\]
+
+\textbf{Newton polytope:} the convex hull of the exponents \(p\) that occur. \bb The sum is finite and well defined for a generic \(J\) \cite[\S4]{BGM22}.
+\src{In \cite{BGM22} each term also carries the area of the disc. For a monotone torus all discs of Maslov index \(2\) have the same area, so I leave it out. Maslov index: not explained here.}
+\end{frame}
+
+\begin{frame}[t,label=sphere]{Example: the equator of the sphere}
+\begin{lefttext}
+The \hyperlink{height}{sphere with its height function}: the middle level is the equator, a torus of dimension \(1\). It bounds two discs, the two caps. Their boundaries wind once, in opposite directions:
+\[W=x+\frac1x.\]
+One term for each disc. The Newton polytope is the segment \([-1,1]\).
+\src[0.44]{The standard example. \unv\ Space: sweep the cap.}
+\end{lefttext}
+\slot{sphere}
+\end{frame}
+
+\begin{frame}[t,label=floer]{Hamiltonian isotopy}
+\textbf{Definition.} Let \(H_t\colon M\to\R\), \(t\in[0,1]\), be a smooth family of functions on \((M,\omega)\). Let \(X_t\) be the vector field with \(\omega(X_t,\cdot)=dH_t\), and \(\varphi_t\) its flow: \(\varphi_0=\mathrm{id}\), \(\frac{d}{dt}\varphi_t=X_t\circ\varphi_t\). Each \(\varphi_t\) keeps \(\omega\).
+
+Two Lagrangian tori \(L,L'\subset M\) are \emph{Hamiltonian isotopic} if \(\varphi_1(L)=L'\) for some such \(H_t\).
+
+\medskip
+\fbox{\begin{minipage}{0.96\linewidth}
+\bb Floer potentials are invariants of monotone Lagrangian tori up to Hamiltonian isotopy. So if \(L\) and \(L'\) are Hamiltonian isotopic, the Newton polytopes of \(W_L\) and \(W_{L'}\) are isomorphic.
+\end{minipage}}
+\src{The first sentence in the box is quoted from \cite[p.~7]{BGM}. The definition is the usual one. Isomorphic: \(\varphi_1\) changes the basis of \(H_1\), so the exponents change by a matrix in \(GL_n(\mathbb Z)\). For these two, \unv}
+\end{frame}
+
+\begin{frame}[t,label=potential]{The polytope of the torus \(L(G)\)}
+\begin{lefttext}[0.41]\small
+\bb\textbf{Theorem} \cite[Theorem~4.4]{BGM22}. For a torus carried over from a toric degeneration, the Newton polytope of the disc potential is the polar dual of the moment polytope.
+
+\bb\textbf{Theorem} \cite[Theorem~4.8]{BGM22}. The disc potential of \(L(G)\) is the graph potential: one term for each point \(\pm e_a\pm e_b\pm e_c\) of each vertex of \(G\). Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}.
+
+\textbf{The picture.} Left: a moment polytope, with one wall for each point \(p\). Right: the points \(p\). The torus lies over \(u=0\).
+\src[0.41]{Theorem 4.4 has hypotheses that I do not state. The picture is my example in dimension 2. Space: move \(u\).}
+\end{lefttext}
+\slot{polar}
+\end{frame}
+\fi
+
+% 2026-12-07: Part 3 rewritten as five steps, one or more slides for each (Daniel). The frames before the rewrite:
+\iffalse
+\begin{frame}[t,label=start]{From a curve to a graph and back, in seven steps}
+\small
+\begin{enumerate}\setlength{\itemsep}{3.5pt}
+\item \textbf{Curve.} A smooth projective curve \(C\) of genus \(g\ge 2\). As a space it is a closed surface of genus \(g\).
+\item \textbf{Graph.} A trivalent graph \(G\) of genus \(g\): the graph of a \hyperlink{surface}{pants decomposition} of that surface, that is, \(3g-3\) disjoint circles cutting it into \(2g-2\) pairs of pants \cite{Ha}.
+\item \textbf{Moduli space.} \(\Ng\): the moduli space of rank \(2\) vector bundles on \(C\) with a fixed determinant of odd degree. A smooth projective Fano variety of dimension \(3g-3\), so a symplectic manifold of dimension \(6g-6\). It uses \(C\) only, not \(G\).
+\item \textbf{Degeneration} (Manon). The graph \(G\) gives a \hyperlink{surface}{degeneration} of \(\Ng\) to a toric variety \(Y_G\).
+\item \textbf{Torus.} The moment map of \(Y_G\), carried to \(\Ng\), is an \hyperlink{system}{integrable system} \(\Phi_G\). By Arnold--Liouville it gives a \hyperlink{lagrangian}{Lagrangian torus} \(L(G)\subset\Ng\).
+\item \textbf{Polytope.} Counting discs with boundary on \(L(G)\) gives a \hyperlink{floer}{Laurent polynomial}. Its Newton polytope is \hyperlink{potential}{\(P(G)\)}, up to \hyperlink{sign}{one sign}, and a Hamiltonian isotopy does not change it.
+\item \textbf{Back to the graph.} \(P(G)\) determines \(G\): the \hyperlink{thm}{theorem} of Part 2.
+\end{enumerate}
+\src{Steps 1 to 6 are cited: \cite[\S1, Theorem~2.4, \S3, Theorem~4.8]{BGM22}. Step 7 is mine.}
+\end{frame}
+
+% 2026-12-07: first version of frame `start' (Daniel's two starting points), replaced by the seven steps:
+\iffalse
+\begin{frame}[t,label=start]{Starting point: two things}
+\begin{itemize}\setlength{\itemsep}{10pt}
+\item A smooth projective curve \(C\) of genus \(g\ge 2\). It gives the symplectic manifold \(\Ng\), the moduli space of rank \(2\) bundles on \(C\) with fixed odd determinant. No graph yet.
+\item A trivalent graph \(G\) of genus \(g\). This is the same as a pants decomposition of the surface under \(C\).
+\end{itemize}
+\end{frame}
+\fi
+
+% 2026-12-07: hexagon frame removed from the talk (Daniel: not well motivated).
+% Its slot was {"name": "hex", "rect": [0.53, 0.16, 0.45, 0.74], "dw": 350, "hash": "6:z=1.2"}.
+\iffalse
+\begin{frame}[t,label=hexagon]{From graph to torus: a hexagon}
+\begin{lefttext}
+A triangulation of a hexagon by diagonals is a trivalent tree: a vertex for each triangle, a leaf for each side, an internal edge for each diagonal.
+
+Take the hexagons in \(\R^3\) with fixed side lengths, up to rotations. The three diagonal lengths are functions on this space. Bending the hexagon about one diagonal changes none of them.
+
+Fix the three lengths. What is left to move is three bending angles: a torus \((S^1)^3\).
+\src[0.44]{Bending flows: Kapovich--Millson \cite{KM}. Not proved here. \unv\ Model: \(A\), \(E\), \(F\) held still (a choice). Space: bend.}
+\end{lefttext}
+\slot{hex}
+\end{frame}
+\fi
+
+\begin{frame}[t,label=surface]{A graph gives a toric degeneration}
+\small Cut a closed surface of genus \(g\) along \(3g-3\) circles into \(2g-2\) pairs of pants. This gives a trivalent graph \(G\): a vertex for each pair of pants, an edge for each circle.
+
+\textbf{Theorem} (Manon; \cite[Theorem~2.4]{BGM22}). Let \(C\) be a smooth projective curve of genus \(g\ge 2\). For each \(G\), the moduli space \(\Ng\) of rank \(2\) bundles on \(C\) with fixed odd determinant degenerates to a toric variety \(Y_G\).
+\slot{cut-theta}\slot{cut-dumb}
+\at{0.25}{0.805}{\footnotesize the theta graph: three shared circles}
+\at{0.75}{0.805}{\footnotesize two loops and an edge: each glued to itself}
+\src{Not proved here. In the theorem the graph carries one half-edge, and the statement is about coordinate rings. Shrinking the circles to points gives the broken curve that \(C\) degenerates to \cite[\S2.2]{BGM22}. Space: surface to graph.}
+\end{frame}
+
+\begin{frame}[t,label=system]{The integrable system of a graph}
+\small
+\textbf{Definition} \cite[Definition~3.1]{BGM22}. An integrable system on a symplectic manifold \((M^{2n},\omega)\) is a map \(\Phi=(f_1,\dots,f_n)\colon M\to\R^n\) of functionally independent smooth functions with \(\{f_i,f_j\}=0\) for all \(i,j\).
+
+\textbf{On the toric variety.} \(Y_G\) has complex dimension \(n=3g-3\) and a torus \((\mathbb C^\times)^n\) acts on it. The moment map \(\Phi_0\colon Y_G\to\R^{n}\) is an integrable system on the regular part \(Y_G^{\mathrm{reg}}\). Its image is the moment polytope \(\Delta_G\).
+
+\textbf{On the moduli space.} The \hyperlink{surface}{degeneration} is a family over a base \(B\) with fibre \(Y_G\) over \(0\) and \(\Ng\) over \(1\). Symplectic parallel transport along a path from \(0\) to \(1\) is a symplectomorphism \(\tilde\gamma\colon Y_G^{\mathrm{reg}}\to \Ng^{\mathrm{reg}}\) onto an open subset \(\Ng^{\mathrm{reg}}\subset\Ng\).
+
+\textbf{Definition} \cite[Definition~3.2]{BGM22}.
+\(\displaystyle \Phi_G:=\Phi_0\circ\tilde\gamma^{-1}\colon \Ng^{\mathrm{reg}}\longrightarrow\R^{3g-3}.\)
+
+\(\Phi_G\) extends to a map \(\Ng\to\R^{3g-3}\), but its components Poisson-commute only on an open dense subset.
+\src{Nishinou--Nohara--Ueda, Harada--Kaveh, as recalled in \cite[\S3.1]{BGM22}; two conditions on the family are not stated here. In \cite{BGM22} the graph has one coloured vertex. Not proved here.}
+\end{frame}
+
+\begin{frame}[t,label=lagrangian]{The Lagrangian torus of a graph}
+\begin{lefttext}\small
+Let \(\Phi=(f_1,\dots,f_n)\) be an integrable system on \((M^{2n},\omega)\).
+
+\textbf{Arnold--Liouville.} A regular, compact, connected orbit of the flows of the \(f_i\) is a Lagrangian torus \(T^n\). Lagrangian: the vector fields \(X_i\) of the \(f_i\) span its tangent spaces, and \(\omega(X_i,X_j)=\pm\{f_i,f_j\}=0\).
+
+\textbf{Definition.} For the \hyperlink{system}{system \(\Phi_G\)} of a graph, \(L(G):=\Phi_G^{-1}(0)\subset\Ng\). The point \(0\) is in the interior of \(\Delta_G\).
+
+\textbf{Proposition} \cite[Proposition~3.9]{BGM22}. The Lagrangian torus \(L(G)\) is monotone.
+\src[0.44]{All from \cite[\S3]{BGM22}. Not proved here. Space: run the first flow.}
+\end{lefttext}
+\slot{torus}
+\end{frame}
+
+% 2026-12-07: frames `surface' and `lagrangian' rewritten after reading BGM22 \S2.2 and \S3 (the torus comes from Manon's degeneration, not from functions of circles); frame `system' added. Old versions:
+\iffalse
+\begin{frame}[t,label=surface]{From graph to torus: a surface}
+\small Cut a closed surface of genus \(g\) along \(3g-3\) circles into \(2g-2\) pairs of pants. This gives a trivalent graph \(G\): a vertex for each pair of pants, an edge for each circle.
+
+\textbf{Theorem} (Manon; \cite[Theorem~2.4]{BGM22}). Let \(C\) be a smooth projective curve of genus \(g\ge 2\). For each \(G\), the moduli space \(\Ng\) of rank \(2\) bundles on \(C\) with fixed odd determinant degenerates to a toric variety \(Y_G\). A torus of \(Y_G\), carried back to \(\Ng\), is \(L(G)\).
+\slot{cut-theta}\slot{cut-dumb}
+\at{0.25}{0.805}{\footnotesize the theta graph: three shared circles}
+\at{0.75}{0.805}{\footnotesize two loops and an edge: each glued to itself}
+\src{Not proved here. In the theorem the graph carries one half-edge, and the statement is about coordinate rings. Carried back: by symplectic parallel transport \cite[Definition~3.2]{BGM22}; \(L(G)\) is monotone (Proposition~3.9). The surface is drawn flat. Space: surface to graph.}
+\end{frame}
+
+\begin{frame}[t,label=lagrangian]{Why a torus, and why Lagrangian}
+\begin{lefttext}
+Let \(f_1,\dots,f_n\) be commuting functions on a symplectic manifold \((M^{2n},\omega)\): \(\{f_i,f_j\}=0\).
+
+\textbf{Torus.} A compact connected regular common level set is a torus \(T^n\) (Arnold--Liouville): the flows of the \(f_i\) commute and move around it.
+
+\textbf{Lagrangian.} The Hamiltonian vector fields \(X_1,\dots,X_n\) span every tangent space of the torus, and
+\(\omega(X_i,X_j)=\pm\{f_i,f_j\}=0\). So \(\omega\) vanishes on the torus, and \(n\) is half of \(2n\).
+\src[0.44]{Cannas da Silva \cite[\S18]{Cannas}. Not proved here. \unv\ Space: run the first flow.}
+\end{lefttext}
+\slot{torus}
+\end{frame}
+\fi
+
+\begin{frame}[t,label=sphere]{From torus to polytope: the sphere}
+\begin{lefttext}
+The sphere with its height function: the middle level is the equator. It bounds two discs, the two caps. Record how the boundary of each disc winds:
+\[W=x+\frac1x.\]
+One term for each disc. The hull of the exponents is \([-1,1]\): the \emph{Newton polytope} of \(W\).
+\src[0.44]{The standard example. \unv\ Space: sweep the cap.}
+\end{lefttext}
+\slot{sphere}
+\end{frame}
+
+\begin{frame}[t,label=floer]{The Floer potential}
+\textbf{Hamiltonian isotopy.} A function \(H_t\) on a symplectic manifold \(M\), which may depend on time, has a flow. Two Lagrangian tori are \emph{Hamiltonian isotopic} if such a flow carries one onto the other.
+
+\textbf{Floer potential.} A monotone Lagrangian torus \(L\subset M\) has a Laurent polynomial \(W_L\), which counts the holomorphic discs in \(M\) with boundary on \(L\); the exponents record how the boundary winds around \(L\). For the equator of the \hyperlink{sphere}{sphere}, \(W=x+1/x\).
+
+\medskip
+\fbox{\begin{minipage}{0.96\linewidth}
+\textcolor{cited}{\textbf{Cited.}} Floer potentials are invariants of monotone Lagrangian tori up to Hamiltonian isotopy. So if \(L\) and \(L'\) are Hamiltonian isotopic, the Newton polytopes of \(W_L\) and \(W_{L'}\) are isomorphic.
+\end{minipage}}
+\src{The first sentence in the box is quoted from \cite[p.~7]{BGM}. Not proved here; I use it as a black box. The isomorphism of the polytopes comes from a change of basis of the winding numbers. \unv}
+\end{frame}
+
+\begin{frame}[t,label=potential]{From torus to polytope: the torus \(L(G)\)}
+\begin{lefttext}[0.40]\small
+\textcolor{cited}{\textbf{Cited}} \cite[Theorem~4.8]{BGM22}. The Floer potential of \(L(G)\) has one term for each point \(\pm e_a\pm e_b\pm e_c\) of each vertex of \(G\). Its Newton polytope is \(P(G)\), up to \hyperlink{sign}{one sign}.
+
+\textbf{The picture.} Left: the values of the functions form a solid \(Q\), with one wall \(\langle p,u\rangle=-1\) for each point \(p\). Right: the points \(p\).
+
+The torus lies over \(u=0\), at the same distance from every wall. Heuristic: one wall, one disc, one term \(x^p\).
+\src[0.40]{A black box in this talk. The picture is my example in dimension 2. \unv\ Space: move \(u\).}
+\end{lefttext}
+\slot{polar}
+\end{frame}
+\fi
+
+\begin{frame}[t,label=cor]{The corollary}
+\textbf{Corollary (in progress).} Let \(G\not\cong G'\) be connected trivalent graphs of genus \(g\ge2\) without leaves (loops and multiple edges allowed). Then \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic in \(\Ng\).
+
+\textbf{Proof:} \hyperlink{corproof}{next slide}.
+
+\textbf{Status.} Announced for all graphs \cite[Cor.~3.10]{BGM22}; proved without loops or multiple edges \cite[Thm.~F]{BGM}. The rest needs the theorem and \hyperlink{sign}{one more step}.
+\end{frame}
+
+\begin{frame}[t,label=corproof]{Proof of the corollary}
+Suppose that \(L(G)\) and \(L(G')\) are Hamiltonian isotopic in \(\Ng\).
+\begin{enumerate}\setlength{\itemsep}{5pt}
+\item The polytope of \hyperlink{LG}{\(L(G)\)} is isomorphic to the polar dual of \(\Delta_G\), the moment polytope of the toric fibre \(Y_G\) of the degeneration given by \(G\) \cite[Theorem~4.4]{BGM22} (\hyperlink{potential}{Part 3}).
+\item That polar dual is \hyperlink{walls}{\(P(G)\)} (Part 5), up to \hyperlink{sign}{one sign}, which is not done.
+\item The same for \(G'\): the polytope of \(L(G')\) is \(P(G')\).
+\item By the \hyperlink{floerinv}{invariance of the disc potential}, Hamiltonian isotopic tori have isomorphic polytopes. So \(P(G)\cong P(G')\).
+\item By \hyperlink{thm}{our theorem}, \(G\cong G'\). The exception of the theorem does not occur: the corolla has leaves.
+\end{enumerate}
+\textbf{So} if \(G\not\cong G'\), the tori \(L(G)\) and \(L(G')\) are not Hamiltonian isotopic.
+\src{The polytope of a torus: the Newton polytope of its \hyperlink{disc}{disc potential}. Isomorphic in step 4: by a matrix in \(GL_n(\mathbb Z)\), in particular as real affine polytopes, which is what the theorem needs.}
+\end{frame}
+
+\begin{frame}[t,label=sign]{Not done: one sign}
+The polytope of the torus is not exactly \(P(G)\). At one chosen vertex of \(G\) its points have sign product \(-1\): the other four corners of the cube \cite[Theorem~4.8]{BGM22}. The \hyperlink{thm}{theorem} is stated with product \(+1\) at every vertex.
+\par\smallskip
+\begin{minipage}[t]{0.39\paperwidth}\raggedright\setlength{\parskip}{4pt}
+Negating the points of one vertex only is not a linear map of \(\R^{E(G)}\).
+
+\textbf{To do.} Pass from one polytope to the other. My notes have a sketch; it is not checked.
+
+\textbf{Genus 2.} Two graphs only, the theta graph and the one with two loops. Their polytopes with the sign have 8 and 4 corners \cite[Example~A.1]{BGM22}.
+\end{minipage}
+\at{0.5825}{0.375}{\small\textcolor{mine}{product \(+1\)}}\at{0.8575}{0.375}{\small\textcolor{cited}{product \(-1\)}}
+\slot{s-even}\slot{s-odd}
+\src[0.40]{\unv}
+\end{frame}
+
+\begin{frame}[t,label=history]{Earlier work}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}r@{\quad}p{0.80\textwidth}@{}}
+& Liouville, Arnold: commuting functions, all fixed, leave a \hyperlink{lagrangian}{torus}.\\
+1996 & Kapovich--Millson \cite{KM}: bending polygons in \(\R^3\).\\
+2002 & Treloar \cite{Tr}: polygons in the \(3\)-sphere.\\
+2020 & \textcolor{cited}{Belmans--Galkin--Mukhopadhyay} \cite{BGM20}: a Laurent polynomial for each trivalent graph.\\
+2022 & \textcolor{cited}{BGM} \cite{BGM22}: the torus \(L(G)\subset\Ng\); its Floer potential is that polynomial.\\
+2026 & \textcolor{cited}{BGM} \cite{BGM}: the polytope gives the graph back, for graphs without leaves, loops or multiple edges; Theorem~F.\\
+2026 & \textcolor{mine}{This work}: also with leaves, loops and multiple edges.
+\end{tabular}
+\src{Years and attributions as in my notes. \unv}
+\end{frame}
+
+\begin{frame}[t,label=open]{Open questions}
+\begin{enumerate}
+\item Finish the \hyperlink{sign}{sign step}, and with it the \hyperlink{cor}{corollary} for graphs with loops and multiple edges.
+\item Does the polar dual of \(P(G)\), up to affine maps, give the graph back?
+\item Does the combinatorial type of \(P(G)\) give the graph back?
+\end{enumerate}
+\src{Questions 2 and 3 were asked by S.~Galkin. To confirm with him before this slide is shown.}
+\end{frame}
+
+\begin{frame}[t,label=summary]{Summary}
+\slot{summary}
+\at{0.5}{0.885}{\parbox{0.9\paperwidth}{\centering \hyperlink{part5}{Dictionary}: four points for each vertex.\quad \hyperlink{part6}{Theorem}: an edge is a repeated midpoint.\par
+\hyperlink{part7}{Corollary}: two arrows cited, \hyperlink{sign}{one sign} left.}}
+\end{frame}
+
+\begin{frame}[t,label=refs]{References}
+\scriptsize
+\begin{thebibliography}{BGM22}\setlength{\itemsep}{1pt}
+\bibitem[BGM]{BGM} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Can one hear the shape of a lattice random walk?}, arXiv:2610.08348v1 (2026).
+\bibitem[BGM22]{BGM22} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and symplectic geometry of moduli spaces of vector bundles}, arXiv:2206.11584v1 (2022).
+\bibitem[BGMT]{BGMT} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and topological quantum field theories}, Proc. Lond. Math. Soc. (2026); arXiv:2205.07244.
+\bibitem[BGM20]{BGM20} P.~Belmans, S.~Galkin, S.~Mukhopadhyay, \emph{Graph potentials and moduli spaces of rank two bundles on a curve}, arXiv:2009.05568v1 (2020).
+\bibitem[CaT]{CaT} A.~Cannas da Silva, \emph{Symplectic toric manifolds}, lecture notes, CRM Barcelona, July 2001.
+\bibitem[FM]{FM} B.~Farb, D.~Margalit, \emph{A Primer on Mapping Class Groups}, Princeton University Press (2012), \S8.3.1, pp.~248--249.
+\end{thebibliography}
+\end{frame}
+
+\begin{frame}[t,label=refs2]{References, continued}
+\scriptsize
+\begin{thebibliography}{BGM22}\setlength{\itemsep}{1pt}
+\bibitem[HK]{HK} M.~Harada, K.~Kaveh, \emph{Integrable systems, toric degenerations and Okounkov bodies}, Invent. Math. 202 (2015), 927--985; arXiv:1205.5249v5 (the version read).
+\bibitem[HP]{HP} The Heap Project, chapter \emph{Symplectic geometry}, \url{https://www.heap-project.org}.
+\bibitem[NNU]{NNU} T.~Nishinou, Y.~Nohara, K.~Ueda, \emph{Toric degenerations of Gelfand--Cetlin systems and potential functions}, Adv. Math. 224 (2010), 648--706; arXiv:0810.3470.
+\bibitem[Stacks]{Stacks} The Stacks project, \url{https://stacks.math.columbia.edu}, Tag 01U3 (flat morphisms).
+\bibitem[KM]{KM} M.~Kapovich, J.~J.~Millson, \emph{The symplectic geometry of polygons in Euclidean space}, J. Differential Geom. 44 (1996), 479--513.
+\bibitem[Tr]{Tr} T.~Treloar, \emph{The symplectic geometry of polygons in the 3-sphere}, Canad. J. Math. 54 (2002), 30--54.
+\end{thebibliography}
+\end{frame}
+\end{document}

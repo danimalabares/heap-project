@@ -61,6 +61,7 @@ The list of published decks is `slides/index.json`.
 | `kodaira-lectures` | `plan`, `lecture-23`, `lecture-24` | `danimalabares/tmp`, `kodaira-lectures/` |
 | `talks` | `stanley-reisner-opega`, `stanley-reisner-legalzinho` | `danimalabares/daniel`, `others/talks/` |
 | `talks` | `nakajima-heisenberg` | `vertex-algebras` repository, `beamer.tex` |
+| `talks` | `affine-reconstruction` | `danimalabares/daniel`, branch `torelli`, `torelli/talk-affine-reconstruction/` (9 December 2026) |
 
 Changes made when copying (16 November 2026): image paths; the spelling
 "Stanley-Raisner" corrected to "Stanley-Reisner"; `\date{\today}` in the
