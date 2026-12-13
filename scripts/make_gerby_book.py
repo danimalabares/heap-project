@@ -99,7 +99,7 @@ KNOWN_CHAPTERS = {
     "yoga",
     "hyperkahler-fourfolds",
     "ii-workshop-cbg-2027",
-    "phoenix",
+    "geography",
 }
 
 
