@@ -100,6 +100,7 @@ KNOWN_CHAPTERS = {
     "hyperkahler-fourfolds",
     "ii-workshop-cbg-2027",
     "geography",
+    "ancient-greece",
 }
 
 
