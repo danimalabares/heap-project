@@ -90,7 +90,6 @@ KNOWN_CHAPTERS = {
     "derived-categories",
     "knot-theory",
     "psychoanalysis",
-    "candomble",
     "topological-groups",
     "birman-hilden",
     "plane-tessellations",
