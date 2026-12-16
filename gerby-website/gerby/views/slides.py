@@ -8,16 +8,21 @@ from gerby.configuration import DOWNLOADS, ROOT
 from gerby.talks import date_key
 
 
-def load_slides():
+def load_slides(include_unlisted=True):
   """Read slides/index.json, newest talk first, and mark which PDFs
   have been built. A group stands at the date of its latest talk.
-  Talks with the same date keep the order of the file."""
+  Talks with the same date keep the order of the file. An entry with
+  "unlisted": true is reachable by its address but is not shown on
+  the list (include_unlisted=False)."""
   path = os.path.join(str(ROOT), "slides", "index.json")
   if not os.path.isfile(path):
     return []
 
   with open(path) as f:
     index = json.load(f)
+
+  if not include_unlisted:
+    index = [entry for entry in index if not entry.get("unlisted")]
 
   for entry in index:
     if "decks" in entry:
@@ -36,7 +41,7 @@ def load_slides():
 
 @app.route("/talks")
 def show_slides():
-  return render_template("single/slides.html", slides=load_slides())
+  return render_template("single/slides.html", slides=load_slides(include_unlisted=False))
 
 
 @app.route("/talks/<deck>/<name>.html")
