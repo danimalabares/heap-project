@@ -100,6 +100,7 @@ KNOWN_CHAPTERS = {
     "ii-workshop-cbg-2027",
     "geography",
     "ancient-greece",
+    "music",
 }
 
 
