@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four discs on a product of equators</title>
+<meta name="description" content="Four hemispheres, one factor at a time, give the disc potential x + 1/x + y + 1/y.">
+<style>
+  /* The page is white always. "Dark" changes only the colours drawn on the canvas (COLS below). */
+  :root { --bg:#fff; --fg:#1c1c1c; --mute:#6b6b6b; --line:#d9d6cf; --panel:#f1efe9; --hinge:#096762; --motion:#bc4d2c; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.42 Georgia, "Times New Roman", serif; }
+  .wrap { display:flex; flex-direction:column; height:100vh; }
+  #stage { flex:1 1 auto; min-height:230px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  /* The title is a full sentence saying what the page shows; it may wrap, and it ends before the buttons on the right. */
+  h1 { position:absolute; left:12px; top:7px; right:196px; font-size:16.5px; line-height:1.28; margin:0; font-weight:normal; pointer-events:none; border-left:3px solid var(--hinge); padding-left:9px; }
+  .hint { position:absolute; left:12px; bottom:5px; color:var(--mute); font-size:12px; pointer-events:none; }
+  .dk { position:absolute; right:10px; top:9px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  aside { flex:0 0 auto; padding:6px 12px 6px; background:var(--panel); border-top:1px solid var(--line); max-height:42vh; overflow:auto; }   /* the figure keeps the larger part */
+  .pt { font-size:15px; border-left:3px solid var(--hinge); padding:1px 0 1px 9px; margin:0 0 7px; }  /* the one sentence a scene is about */
+  p { margin:0 0 6px; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr; gap:0 20px; }
+  h2 { font-size:11.5px; margin:5px 0 3px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:normal; }
+  label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  button { font:inherit; font-size:12.5px; padding:2px 6px; min-width:2.1em; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; cursor:pointer; }
+  button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input[type=range] { width:100%; margin:0; accent-color:var(--motion); }
+  .ctl { display:grid; grid-template-columns:auto auto 1fr 3.6em; gap:3px 7px; align-items:center; }
+  .ctl .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--mute); font-size:12.5px; }
+  .rows { display:grid; grid-template-columns:auto auto 1fr; gap:0 9px; align-items:baseline; font-size:13px; }
+  .rows .n { font-variant-numeric:tabular-nums; text-align:right; } .rows .w { color:var(--mute); font-size:12px; }
+  .fs { position:absolute; right:10px; top:32px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  .fs label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; }
+  .tb { position:absolute; right:10px; top:55px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  body.notools aside { display:none; }   /* the toolbox can always be hidden: the figure takes the whole page */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="stage"><canvas id="cv"></canvas>
+    <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+    <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
+    <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
+    <h1>Each cap in one sphere contributes one term, with the other factor fixed.</h1>
+    <div class="hint">Space plays or pauses the four boundary loops.</div>
+  </div>
+  <aside><button id="play">▶</button> <span>Trace the four boundaries</span>
+<p>Each row shows one disc in S² × S². The coloured cap is multiplied by the marked point in the other sphere. The two spheres have equal area.</p>
+<p>With the product complex structure, the representatives are (z,1), (1/z,1), (1,z), (1,1/z) in projective coordinates. Every disc has Maslov index 2 and count +1 for the standard toric spin structure. The common area factor is omitted.</p>
+<p><a href="https://arxiv.org/abs/math/0308225">Cho–Oh (2006)</a>, arXiv v1, Theorem 5.3, Proposition 7.3 and Theorem 8.1. Drawing and specialization by Codex.</p></aside></div>
+<script>
+// Geometry uses inverse stereographic coordinates on each sphere.
+function hemisphere(r,t,sign) { return [2*r*Math.cos(sign*t)/(1+r*r),2*r*Math.sin(sign*t)/(1+r*r),sign*(1-r*r)/(1+r*r)]; }
+const exponents=[[1,0],[-1,0],[0,1],[0,-1]];
+if(typeof module!=="undefined") module.exports={hemisphere,exponents};
+if(typeof document!=="undefined") {
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let phase=0,playing=false,dark=false,W=0,H=0,then=null;
+const embedded=location.hash.includes('embed') || window.parent!==window;
+if(embedded){document.head.insertAdjacentHTML('beforeend','<style>h1,.hint,aside,.fs,.tb,.dk{display:none!important}#stage{min-height:0}</style>');}
+const colors=['#096762','#2c4fbb','#bc4d2c','#86409b'];
+const terms=['x','1/x','y','1/y'];
+function draw(){
+ctx.clearRect(0,0,W,H);
+const top=embedded?12:100, available=H-top-30;
+const scale=Math.min(W/400,available/450), row=available/4, radius=Math.min(row*.34,45*scale);
+const font=Math.max(11,15*scale);ctx.font=font+'px Georgia';ctx.textAlign='center';
+function text(t,x,y,col='#222'){ctx.fillStyle=col;ctx.fillText(t,x,y);}
+function project(p,x,y){return [x+radius*p[0],y-radius*(.90*p[2]+.43*p[1])];}
+function curve(points,col,width){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=col;ctx.lineWidth=width;ctx.stroke();}
+function dot(p,col){ctx.beginPath();ctx.arc(...p,3.5*scale,0,7);ctx.fillStyle=col;ctx.fill();}
+// Paint the highlight first, underneath every row's labels.
+const activeRow=Math.floor(phase)%4;
+ctx.fillStyle='#f4f2ed';
+ctx.fillRect(4,top+row*(activeRow+.03),W-8,row*.94);
+for(let k=0;k<4;k++){
+ const y=top+row*(k+.5), active=Math.floor(phase)%4===k, sign=k%2===0?1:-1;
+ const col=dark?['#42b9ad','#7198ef','#f58d6a','#bf82dc'][k]:colors[k];
+ for(let f=0;f<2;f++){
+  const x=W*(f===0?.22:.55),moving=f===Math.floor(k/2);
+  ctx.beginPath();ctx.arc(x,y,radius,0,7);ctx.strokeStyle='#c5c5c5';ctx.lineWidth=1;ctx.stroke();
+  const eq=[];for(let j=0;j<=100;j++)eq.push(project(hemisphere(1,j*Math.PI/50,1),x,y));curve(eq,'#999',1.4);
+  if(moving){
+   for(let r=.03;r<=1;r+=.025){const pts=[];for(let j=0;j<=100;j++)pts.push(project(hemisphere(r,j*Math.PI/50,sign),x,y));ctx.globalAlpha=.32;curve(pts,col,2*scale);}ctx.globalAlpha=1;
+   curve(eq,col,2*scale);
+   const t=2*Math.PI*(phase%1),trail=[];for(let j=0;j<=80;j++)trail.push(project(hemisphere(1,t*j/80,sign),x,y));
+   if(active){curve(trail,col,4*scale);dot(project(hemisphere(1,t,sign),x,y),col);}
+  }else{dot(project([1,0,0],x,y),'#222');text(f===0?'p₁ fixed':'p₂ fixed',x,y+radius+font,'#555');}
+ }
+ text('×',W*.385,y+5);text('→ '+terms[k],W*.80,y+5,col);
+ text('('+exponents[k].join(', ')+')',W*.80,y+font*1.8,'#555');
+}
+}
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw();}
+function toggle(){playing=!playing;document.getElementById('play').textContent=playing?'❙❙':'▶';}
+document.getElementById('play').onclick=toggle;
+function setDark(v){dark=v;document.getElementById('dkL').checked=!v;document.getElementById('dkD').checked=v;try{localStorage.setItem('darkCols',v?'1':'0');}catch(e){}draw();}
+document.getElementById('dkL').onchange=()=>setDark(false);document.getElementById('dkD').onchange=()=>setDark(true);
+try{dark=localStorage.getItem('darkCols')==='1';}catch(e){}
+window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(window.parent!==window){e.preventDefault();e.stopImmediatePropagation();parent.postMessage('live-key:'+e.key,'*');}else if(e.key===' '){e.preventDefault();toggle();}},true);
+window.addEventListener('message',e=>{if(e.data==='live-toggle')toggle();if(e.data==='live-hide')playing=false;});
+window.addEventListener('resize',resize);
+function tick(now){const dt=then===null?0:Math.min(.05,(now-then)/1000);then=now;if(playing){phase=(phase+dt/3)%4;draw();}requestAnimationFrame(tick);}
+resize();setDark(dark);requestAnimationFrame(tick);
+}
+</script>
+<script>
+// ---------- full screen (whole page, so the controls stay; key f, Esc leaves) ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, el = d.documentElement, w = d.getElementById("fsW"), f = d.getElementById("fsF");
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!w || !f) return; if (!req || !exit) { w.closest(".fs").style.display = "none"; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const sync = () => { f.checked = on(); w.checked = !on(); };
+  const set = want => { if (want === on()) return sync(); try { const p = want ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(sync); } catch (e) { sync(); } };
+  f.onchange = () => set(true); w.onchange = () => set(false);
+  d.addEventListener("fullscreenchange", sync); d.addEventListener("webkitfullscreenchange", sync);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "f" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!on()); });
+  sync();
+})();
+</script>
+<script>
+// ---------- toolbox (the panel under the figure) shown or hidden; key t ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, s = d.getElementById("tbS"), h = d.getElementById("tbH"); if (!s || !h) return;
+  const set = hide => { d.body.classList.toggle("notools", hide); h.checked = hide; s.checked = !hide; window.dispatchEvent(new Event("resize")); };
+  s.onchange = () => set(false); h.onchange = () => set(true);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "t" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!d.body.classList.contains("notools")); });
+  if (/(^|[#&])notools\b/.test(location.hash)) set(true);
+})();
+</script>
+</body>
+</html>
