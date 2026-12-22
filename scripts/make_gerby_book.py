@@ -102,6 +102,7 @@ KNOWN_CHAPTERS = {
     "ancient-greece",
     "music",
     "architecture",
+    "technology-environment",
 }
 
 
