@@ -52,7 +52,6 @@ KNOWN_CHAPTERS = {
     "linguistics",
     "religion",
     "arte-moderna-brasileira",
-    "historia-do-brasil",
     "16th-alga-meeting-2026",
     "iv-jornadas-lefschetz-2026",
     "reading-the-masters",
@@ -103,7 +102,6 @@ KNOWN_CHAPTERS = {
     "music",
     "architecture",
     "technology-environment",
-    "historia-de-mexico",
 }
 
 
