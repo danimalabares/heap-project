@@ -103,6 +103,7 @@ KNOWN_CHAPTERS = {
     "music",
     "architecture",
     "technology-environment",
+    "historia-de-mexico",
 }
 
 
