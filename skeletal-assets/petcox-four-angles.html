@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One edge, four angles · PETCOX</title><meta name="description" content="One base edge explains why the angle of S₃ must belong to the same list of four angles in all ten PETCOX families.">
+<style>
+  /* The page is white always. "Dark" changes only the colours drawn on the canvas (COLS below). */
+  :root { --bg:#fff; --fg:#1c1c1c; --mute:#6b6b6b; --line:#d9d6cf; --panel:#f1efe9; --hinge:#096762; --motion:#bc4d2c; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.42 Georgia, "Times New Roman", serif; }
+  .wrap { display:flex; flex-direction:column; height:100vh; }
+  #stage { flex:1 1 auto; min-height:230px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  /* The title is a full sentence saying what the page shows; it may wrap, and it ends before the buttons on the right. */
+  h1 { position:absolute; left:12px; top:7px; right:196px; font-size:16.5px; line-height:1.28; margin:0; font-weight:normal; pointer-events:none; border-left:3px solid var(--hinge); padding-left:9px; }
+  .hint { position:absolute; left:12px; bottom:5px; color:var(--mute); font-size:12px; pointer-events:none; }
+  .dk { position:absolute; right:10px; top:9px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  aside { flex:0 0 auto; padding:6px 12px 6px; background:var(--panel); border-top:1px solid var(--line); max-height:42vh; overflow:auto; }   /* the figure keeps the larger part */
+  .pt { font-size:15px; border-left:3px solid var(--hinge); padding:1px 0 1px 9px; margin:0 0 7px; }  /* the one sentence a scene is about */
+  p { margin:0 0 6px; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr; gap:0 20px; }
+  h2 { font-size:11.5px; margin:5px 0 3px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:normal; }
+  label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  button { font:inherit; font-size:12.5px; padding:2px 6px; min-width:2.1em; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; cursor:pointer; }
+  button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input[type=range] { width:100%; margin:0; accent-color:var(--motion); }
+  .ctl { display:grid; grid-template-columns:auto auto 1fr 3.6em; gap:3px 7px; align-items:center; }
+  .ctl .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--mute); font-size:12.5px; }
+  .rows { display:grid; grid-template-columns:auto auto 1fr; gap:0 9px; align-items:baseline; font-size:13px; }
+  .rows .n { font-variant-numeric:tabular-nums; text-align:right; } .rows .w { color:var(--mute); font-size:12px; }
+  .fs { position:absolute; right:10px; top:32px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  .fs label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; }
+  .tb { position:absolute; right:10px; top:55px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  body.notools aside { display:none; }   /* the toolbox can always be hidden: the figure takes the whole page */
+</style>
+<style>
+body{--fg:#152e42;--hinge:#006858;--panel:#f5f7f7;font:15px/1.38 system-ui}
+h1{font:clamp(17px,2.5vw,29px)/1.18 Georgia;top:34px;left:4%;padding-left:13px}
+#chapter{position:absolute;top:10px;left:4%;font:bold 11px system-ui;letter-spacing:2px;color:#006858}
+aside{padding:9px 4% 14px}nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,select{font:14px system-ui;border:1px solid #ccd6d8;background:white;border-radius:7px;padding:7px}
+select{max-width:42vw}#play{background:#16485b;color:white}
+#dots{display:flex;gap:3px;flex:1}#dots button{min-width:0;flex:1;border:0;background:#cbdada;padding:4px}
+#dots .on{background:#c03765}footer{margin-top:9px}summary{cursor:pointer;color:#006858}
+details{max-width:850px;margin:8px auto 0}#note{padding:8px;font:17px/1.42 Georgia}
+#caption{position:absolute;bottom:25px;width:92%;left:4%;font:clamp(16px,2vw,23px)/1.32 Georgia;text-align:center}
+.hint{width:95%;text-align:center;font:11px system-ui}#bar{position:absolute;bottom:0;height:3px;background:#b63361}
+</style></head><body><div class="wrap"><div id="stage"><canvas id="cv"></canvas>
+    <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+    <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
+    <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
+<div id="chapter"></div><h1 id="title"></h1><div id="caption"></div>
+<div class="hint">← → scenes · Space pauses · F full screen · T tools · Home restarts</div><div id="bar"></div></div>
+<aside><nav><button id="back">← Back</button><button id="play">Ⅱ Pause</button><button id="next">Next →</button><select id="jump" aria-label="Proof map"></select><button id="again">↻ Replay</button></nav>
+<footer><div id="dots"></div><label><input type="checkbox" checked id="auto">Auto advance</label></footer>
+<details id="why"><summary>Proof details for this scene</summary><div id="note"></div></details>
+</aside></div>
+<script>
+const pi = Math.PI, tau = 2*pi, phi = (1+Math.sqrt(5))/2;
+const dot = (u,v) => u.reduce((s,x,i)=>s+x*v[i],0);
+const unit = v => v.map(x=>x/Math.hypot(...v));
+const combine = (u,a,v,b) => u.map((x,i)=>a*x+b*v[i]);
+// Numerical illustration only. Family 7, T = {5,3,5/2}.
+const normals = [[0,0,0,1],[0,1,1-phi,phi],[0,1,0,0],[1,2-phi,phi-1,0]];
+function reflect(v, chain) {
+  for (const i of chain) {
+    const n=normals[i]; v=combine(v,1,n,-2*dot(v,n)/dot(n,n));
+  }
+  return v;
+}
+const forward = v=>reflect(v,[0,1,3,2]), backward=v=>reflect(v,[2,3,1,0]);
+const v0=unit([-phi,0,1+phi,1]), v3=[-1,0,0,0];
+// α = tan(s). Homogeneous coordinates are continuous even at its pole.
+function frame(s) {
+  const w=unit(combine(v0,Math.cos(s)-Math.sin(s),v3,Math.sin(s)));
+  const B=backward(w), C=forward(w);
+  const axis=unit(combine(B,1,w,-1)), radial=unit(combine(B,1,w,1));
+  const u=unit(combine(combine(C,1,axis,-dot(C,axis)),1,radial,-dot(C,radial)));
+  function minor(i) {
+    const [a,b,c]=[axis,radial,u].map(row=>row.filter((_,j)=>j!==i));
+    return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  }
+  const v=[0,1,2,3].map(i=>(i%2?-1:1)*minor(i));
+  // Shear only along the fixed axis. Both endpoints shift equally and the
+  // transverse action is still the true S₃ rotation. Keep the base edge disjoint from its antipode by placing
+  // its two endpoints on the same side of the projected origin.
+  const shear=1.2*dot(B,axis)/dot(B,radial);
+  const project=p=>[dot(p,axis)+shear*dot(p,radial),dot(p,u),dot(p,v)];
+  // Proposition 3.3. Project w to the two eigenspaces of (S₁+S₁⁻¹)/2.
+  const p1=combine(combine(B,.5,C,.5),1/Math.sqrt(3),w,.5);
+  const a=unit(p1), b=unit(combine(w,1,p1,-1));
+  function applyS3(p) {
+    const z=reflect(p,[1,2]);
+    return combine(combine(a,2*dot(z,a),b,2*dot(z,b)),1,z,-1);
+  }
+  const moved=project(applyS3(u)), angle=Math.atan2(moved[2],moved[1]);
+  const face=[w]; for(let j=1;j<12;j++) face.push(forward(face[j-1]));
+  const projectedFace=face.map(project);
+  const extent=Math.max(...projectedFace.map(p=>Math.hypot(...p)));
+  return {face:projectedFace,extent,angle,length:Math.hypot(...combine(w,1,B,-1)),project,applyS3,vertices:face};
+
+}
+const s2=p=>reflect(p,[2,1]);
+function endpoint(a){
+ const w=unit(combine(v0,1-a,v3,a)),B=backward(w),C=forward(w),D=s2(B),u=combine(B,1,w,-dot(B,w));
+ return {w,B,C,D,u}
+}
+if(typeof module!=="undefined")module.exports={endpoint,frame,s2}
+</script><script>
+const orders = 'The middle mark ℓ gives S₂ = R₂R₁ a turn of 360°/ℓ. For ℓ = 3, 4, 5 or 5/2 the order is 3, 4, 5 or 5, respectively. A turn of 144° takes two fifths of a full turn, so it takes five steps to return. If S₃ = I, then (S₂S₃)² = I gives S₂² = I, impossible. If S₃ has order two, every vertex of the finite connected vertex-figure graph has degree two. The graph is a single cycle. Each edge belongs to two faces, both bounded by that cycle, contradicting faithfulness of the vertex-figure. See PETCOX v4 §3, after Corollary 3.4.';
+const scenes=[
+['Map','In all ten PETCOX families, the angle of S₃ in any extension must be one of these four.','1 · Pass to three dimensions.   2 · Exclude two groups.<br>3 · Read the remaining angles.','Based on the PETCOX v4 working draft (2026), §§2–4. Choose any of the ten facet families in §3 and assume a locally finite, faithful extension with faithful vertex-figures, as in §2. S₁ steps along the base face. S₂ and S₃ fix its base vertex. We use one edge to distinguish their axes. The same necessary condition holds in every family, although a given family may realize fewer angles. T = {5,3,5/2} supplies the numerical illustration.'],
+['The line','Choose wα on the line from the vertex to the facet center.','Freeze α at any position that gives an extension.','In the coordinates of v4, the two marks are the unit vectors toward v₀ and v₃. The moving point is (1−α)v̂₀ + αv̂₃ before normalization. The proof also works for the limiting direction at infinity. This scene shows a finite interval.'],
+['First coordinate','Take any point P in ℝ⁴. Choose the line through 0 and wα as the first coordinate axis.','The projection gives the first coordinate a. Both rotations fix wα, so a stays unchanged.<br>We can study S₂ and S₃ in the remaining three dimensions.','Freeze α. Write w for the unit vector along wα. The pink axis passes through the origin. Complete w to an orthonormal basis. The signed first coordinate is a = ⟨P,w⟩. The projection is a w. Subtract it from P to obtain u = P − a w, with coordinates (x,y,z) perpendicular to w. The drawing shows the plane of w and P for illustration. For R = S₂ or S₃, an orthogonal map fixing w, ⟨uR,w⟩ = ⟨uR,wR⟩ = ⟨u,w⟩. Hence the perpendicular space is invariant. The matrix has blocks 1 and a 3D rotation. Restriction is faithful because the omitted block is always 1. Corollary 3.4 gives finiteness by local finiteness, boundedness and affine spanning.'],
+['Three dimensions','What happens to the last three coordinates?','Because S₂ and S₃ fix the base vertex wα, they act here as ordinary rotations.<br>Together they generate a finite subgroup of SO(3).','The grid shows the three coordinates perpendicular to w. It is a coordinate space, independent of the combinatorial vertex-figure. For either R, the first block is 1 and det R = 1, so the remaining orthogonal block has determinant 1. The diagram shows a sample vector in this space. Finiteness uses v4 Corollary 3.4. All vertices have the same norm. Local finiteness makes the bounded vertex set finite. The vertices span affinely, so the group acts faithfully on this finite set.'],
+['Group types','Which finite subgroups of SO(3) can occur?','There are five types of finite rotation groups.<br>Could S₂ and S₃ generate a cyclic or dihedral group?','The group under study is J = ⟨S₂,S₃⟩. The names refer to group types. A dihedral group can act by spatial rotations. For our exclusion we need only its abstract group structure. The last three entries are the rotation groups of the indicated solids. See PETCOX v4 §4, “The vertex rotation pair”, or Hannah Mark (2011), Classifying Finite Subgroups of SO₃, Theorem 8.2.'],
+['Exclude cyclic','The group generated by S₂ and S₃ downstairs cannot be cyclic.','To distinguish the axes, find one point downstairs that S₃ fixes and S₂ moves.','Restriction to the last three coordinates preserves orders because the first coordinate stays fixed. Both generators have order greater than two in every family. Scene 11 gives the argument. '+orders],
+['The edge','First find such a point upstairs. Take the other endpoint B of the base edge.','S₃ fixes w and preserves the edge, so it fixes B.','The Wythoff formula in v4 gives B = w S₁⁻¹. We write actions on the right. The edge stabilizer K₁ contains S₃. Since the endpoints are distinct and w stays put, B must stay put too. The sketch shows incidence.'],
+['One step','Since C S₂ = B and C ≠ B, injectivity forces B S₂ ≠ B.','In every family S₁ turns both planes by angles strictly between 0° and 180°.<br>So S₁² cannot fix w. The two neighbors are distinct.','Write B = w S₁⁻¹ and C = w S₁. If C = B, applying S₁ gives w S₁² = w. In each of the ten rows of the facet table in §3, both twist angles lie strictly between 0° and 180°. Doubling either angle gives less than a full turn and more than zero. Thus S₁² fixes only the origin, whereas w is a unit vector. Now (S₁S₂)² = I gives S₁S₂ = S₂⁻¹S₁⁻¹. Since w S₂ = w, we get C S₂ = w S₂⁻¹ S₁⁻¹ = B. Injectivity gives B S₂ ≠ B. The moving dot indicates the image schematically.'],
+['Projection','Lemma. Both rotations commute with projection onto the last three coordinates.','The first coordinate stays fixed, so the entire displacement survives projection.','Write B = a w + u with u perpendicular to w. Linearity gives B R = a w + u R. Projecting either before or after applying R gives u R. Since S₂ moves B, u is nonzero. The green point is this projected endpoint, also the projection of B − w.'],
+['Two axes','The projected endpoint u is the point we needed.','S₃ fixes u and S₂ moves it. Their axes differ.<br>Therefore the group cannot be cyclic.','A nonidentity rotation in three dimensions fixes exactly its axis. Both rotations have order greater than two in all ten families (scene 11). The blue point shows the action of S₂ on u for T = {5,3,5/2} at α = 0. The green line is the direction of the projected edge. This picture illustrates the axis argument without assuming that this particular parameter gives an extension.'],
+['Orders','Both generators have order greater than two in every family.','The middle mark determines the order of S₂.<br>For S₃ we use the rotation relation and faithfulness of the vertex-figure.',orders],
+['Dihedral','Claim. The group cannot be dihedral either.','Both generators would lie in the cyclic subgroup, since every reflection has order two. Their group would be cyclic, which we just ruled out.','Use the abstract group of a regular polygon. In Dₙ every element is rᵏ or rᵏs, with srs = r⁻¹ and s² = 1. Thus (rᵏs)² = 1. An isomorphism preserves orders. Since both generators have order above two, both belong to ⟨r⟩. Every subgroup of a cyclic group is cyclic. No choice of a plane in our model is needed.'],
+['Finite groups','The remaining finite rotation groups allow orders 3, 4 and 5 above two.','We use the classical classification of finite subgroups of SO(3).','See PETCOX v4 §4, “The vertex rotation pair”. The tetrahedron, cube and icosahedron represent the three remaining rotation groups. The cube and octahedron share a rotation group, as do the icosahedron and dodecahedron. The vertex-figure itself need not be a Platonic solid.'],
+['Five steps','Two steps around a pentagon still give a rotation of order five.','The star goes 0 → 2 → 4 → 1 → 3 → 0.<br>It first comes home on the fifth jump.','Use the unsigned angle between 0° and 180°. Three steps forward equal two backward. Four forward equal one backward. Thus order five contributes 72° and 144°. Order three gives 120° and order four gives 90°.'],
+['Conclusion','In every family the angle of S₃ must be 72°, 90°, 120° or 144°.','The edge rules out a common axis. The orders rule out a dihedral group.<br>Restoring the fixed coordinate leaves the angle unchanged.','The 3D rotation fixes one axis. In four dimensions we restore one more fixed coordinate. The same rotating plane carries the same angle. Four targets alone do not imply finitely many α. How many positions on the line can give each angle?']
+];
+const $=s=>document.getElementById(s),cv=$('cv'),g=cv.getContext('2d'),ink='#19364b',grey='#536b7c',rose='#bd345d',blue='#2766b1',green='#007c66',gold='#ae601a',pale='#ccdade';
+let i=0,t=0,run=true,dark=false;
+try{dark=localStorage.darkCols==='1'}catch{}
+const xy=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];
+function path(ps,c=ink,w=2,d=[]){g.beginPath();ps.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.stroke();g.setLineDash([])}
+function ball(x,y,c,r=8){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
+function txt(s,x,y,c=ink,n=22){g.font=n+'px Georgia';g.textAlign='center';g.fillStyle=c;g.fillText(s,x,y)}
+function disk(x,y,r,c){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill()}
+function arc(x,y,r,a,b,c){g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=4;g.stroke()}
+function poly(x,y,r,n,k,h,c){
+ const P=j=>xy(x,y,r,tau*k*j/n-pi/2);
+ const pts=Array.from({length:n+1},(_,j)=>P(j));path(pts,pale,2);
+ path(pts.slice(0,1+Math.floor(h)),c,3);pts.slice(0,n).forEach(p=>ball(...p,c,5));
+ let j=Math.floor(h);path([P(0),[x,y],P(1)],grey,1,[4,5]);
+ ball(...xy(x,y,r,tau*k*h/n-pi/2),rose,10)
+}
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ const top=Math.max(85,$('title').offsetHeight+42),bottom=$('caption').offsetHeight+34,s=Math.min(W/640,(H-top-bottom)/380);
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.save();g.translate(W/2,(H+top-bottom)/2);g.scale(s,s);g.translate(-320,-190);g.filter=dark?'saturate(160%) brightness(86%)':'none';
+ const h=(1-Math.cos(t*tau))/2;
+ const f=Math.min(1,t*1.6),j=Math.min(5,t*6),step=Math.floor(j)+.5-.5*Math.cos(pi*(j%1));
+ if(i===0||i===14){
+ [72,90,120,144].forEach((a,k)=>{let x=101+k*146,c=[green,blue,gold,rose][k],b=a*pi/180;
+ disk(x,177,64,'#f0f5f6');path([[x+55,177],[x,177],xy(x,177,55,-b)],c,2);arc(x,177,45,-b,0,c);ball(...xy(x,177,55,-b),c,6);txt(a+'°',x,282,c,30);txt('order '+[5,4,3,5][k],x,84,grey,19)})
+ }else if(i===1){
+ const P=a=>[130+380*a,281-174*a];path([P(-.26),P(1.26)],pale,3);path([P(0),P(1)],blue,3);
+ for(let a of [0,1])ball(...P(a),blue,9);txt('Base vertex',130,322);txt('Facet center',510,150);
+ let a=.5-.63*Math.cos(2*pi*t+1.55),[x,y]=P(a);ball(x,y,rose,12);txt('wα',x,y-23,rose,30);txt('α = '+a.toFixed(2),318,351,grey)
+ }else if(i===2){
+ const O=[110,205],P=[450,56],A=[450,205],q=Math.min(1,t*3),m=Math.min(1,Math.max(0,(t-.38)*3));
+ path([[37,205],[600,205]],rose,2);path([O,P],ink,2);ball(...O,ink,6);ball(...P,ink,9);
+ txt('0',110,235);txt('P = (a, x, y, z)',450,32,ink,23);
+ ball(268,205,rose,8);txt('wα',268,235,rose,22);
+ path([P,[450,56+149*q]],green,3,[6,5]);ball(450,56+149*q,green,6);
+ if(q===1){path([O,A],rose,4);ball(...A,rose,8);path([[436,205],[436,191],[450,191]],grey,1.5);
+ txt('projection',450,235,rose,20);txt('a',265,190,rose,24);txt('u = (x, y, z)',533,132,green,20)}
+ for(let k=0;k<4;k++){let x=128+125*k-54*m;g.globalAlpha=k?1:1-.7*m;
+ g.fillStyle=k?'#dcf3ed':'#fbe8ec';g.fillRect(x-58,294,116,62);txt(['a','x','y','z'][k],x,334,k?green:rose,28);g.globalAlpha=1}
+ if(m>.8){txt('fixed',74,281,rose,18);txt('three remaining coordinates',324,281,green,18)}
+ }else if(i===3){
+ const a=.45+.44*Math.sin(t*tau);
+ function P(x,y,z){let l=x*Math.sin(a)+y*Math.cos(a);return [320+101*(x*Math.cos(a)-y*Math.sin(a)),214+101*(.43*l-.9*z)]}
+ for(let k=-4;k<=4;k++){path([P(-1,k/4,0),P(1,k/4,0)],pale,1);path([P(k/4,-1,0),P(k/4,1,0)],pale,1)}
+ for(let k=0;k<3;k++){let e=[0,0,0];e[k]=1;let A=l=>P(...e.map(x=>x*l));path([A(-.8),A(1.48)],green,2);ball(...A(1.48),green,5);txt('xyz'[k],...A(1.72),green,24)}
+ const U=P(.8,-.62,1);path([P(0,0,0),U],blue,4);ball(...U,blue,9);txt('u',U[0]+17,U[1]-10,blue,24);
+ txt('u = (x, y, z)',106,38,ink,21);txt('Downstairs',522,350,green,22)
+ }else if(i===4){
+ txt('J = ⟨ S₂, S₃ ⟩',320,40,ink,30);
+ path([[320,58],[320,86],[162,86],[162,125]],grey);path([[320,86],[478,86],[478,125]],grey);
+ for(let k=0;k<5;k++){let x=k<2?162:478,y=k<2?160+k*85:160+(k-2)*78;
+ g.fillStyle=k<2?'#fcebf0':'#e4f4f0';g.fillRect(x-126,y-29,252,58);
+ txt(['Cyclic','Dihedral','Tetrahedral','Octahedral','Icosahedral'][k],x,y+8,k<2?rose:green,23)}
+ txt('Test these first',162,330,rose,19);
+ }else if(i===6||i===7){
+ const w=[320,279],b=[510,107],c=[130,107];
+ path([w,b],green,5);ball(...b,green,11);txt(i===7?'B = w S₁⁻¹':'B',510,77,green,i===7?26:30);
+ if(i===7){path([w,c],blue,3);ball(...c,blue);txt('C = w S₁',130,77,blue,26);path([c,b],grey,2,[5,6]);ball(130+380*f,107,blue,9);txt('S₂ →',320,86,blue,28);txt('C S₂ = w S₂⁻¹ S₁⁻¹ = B',320,27,ink,23);txt('B = C  ⇒  w S₁² = w',320,365,ink,23)}
+ else{disk(510,107,15+40*h,'#007c661c');txt('S₃ keeps both ends still',238,132,green,22)}
+ ball(...w,rose,11);txt('w',320,320,rose,30)
+ }else if(i===8){
+ txt('Let R be S₂ or S₃. Write w for the unit vector along wα.',320,33,grey,21);
+ txt('B = a w + u,     u ⟂ w,     P(B) = u',320,89,ink,28);
+ txt('B R = a (w R) + u R = a w + u R',320,153,ink,28);
+ txt('Since R preserves perpendicularity, u R ⟂ w.',320,197,grey,21);
+ g.fillStyle='#e3f4ed';g.fillRect(41,223,558,63);
+ txt('P(B R) = u R = P(B) R',320,264,green,31);
+ txt('B R − B = u R − u',320,344,ink,30);
+ }else if(i===9){
+ const {w,u}=endpoint(0),origin=[320,190],axis=unit(combine(v3,1,w,-dot(v3,w))),z=unit(u),c=dot(axis,z),r=Math.sqrt(1-c*c);
+ const P=a=>[320+155*r*Math.cos(a),190-155*(c+.36*r*Math.sin(a))];
+ const p=P(0);path([[320,18],[320,351]],blue,3);path([[640-p[0],380-p[1]],p],green,3);
+ path(Array.from({length:81},(_,k)=>P(k*tau/80)),grey,1,[4,5]);ball(...origin,ink,5);ball(...p,green,11);ball(...P(f*tau/3),blue,8);
+ txt('S₂',287,45,blue,24);txt('u',p[0]+23,p[1],green,27);txt('S₃',640-p[0]-25,380-p[1],green,24);txt('Example   {5, 3, 5/2}   ·   α = 0',146,365,grey,17);if(f===1)txt('u S₂',P(tau/3)[0]-28,P(tau/3)[1]-14,blue,19)
+ }else if(i===5){
+ txt('Suppose the group were cyclic.',320,45,ink,32);
+ txt('Both 3D rotations would be powers of one rotation g.',320,103,ink,23);
+ g.fillStyle='#e7f2f3';g.fillRect(62,135,516,68);
+ txt('S₂ = gᵐ',201,180,blue,34);txt('S₃ = gⁿ',436,180,green,34);
+ txt('Both are nonidentity rotations.',320,253,ink,24);
+ txt('They would share the axis of g',320,295,ink,24);
+ txt('and hence fix exactly the same points.',320,334,rose,25);
+ }else if(i===10){
+ g.fillStyle='#e7f2f3';g.fillRect(28,7,584,88);
+ txt('Middle mark',144,39,ink,22);txt('Order of S₂',144,77,blue,22);
+ ['3','4','5','5/2'].forEach((mark,k)=>{
+   const x=293+90*k;
+   txt(mark,x,39,ink,23);txt([3,4,5,5][k],x,77,blue,25)
+ });
+ txt('Could S₃ have order 1?',320,146,ink,26);
+ txt('Then (S₂ S₃)² = I would force S₂² = I.',320,182,grey,22);
+ txt('Could S₃ have order 2?',320,244,ink,26);
+ txt('The vertex-figure graph would be a single cycle.',320,282,grey,22);
+ txt('Its two faces would have the same boundary,',320,314,grey,22);
+ txt('contradicting local faithfulness.',320,346,grey,22);
+ }else if(i===11){
+ txt('Dihedral group',320,41,ink,28);
+ for(let k=0;k<2;k++){let y=70+k*139;g.fillStyle=k?'#fae9ef':'#e0f3ed';g.fillRect(58,y,524,119);
+ txt(k?'Reflections · all of order 2':'Rotations · cyclic subgroup',320,y+35,k?rose:green,23)}
+ txt('S₂',251,155,blue,32);txt('S₃',389,155,green,32);txt('Neither generator can go here',320,293,rose,21)
+ }else if(i===12){
+ const phi2=(1+Math.sqrt(5))/2;
+ const A=[],B=[],C=[];
+ for(let x of [-1,1])for(let y of [-1,1]){A.push([x,y,x*y]);for(let z of [-1,1])B.push([x,y,z]);C.push([0,x,y*phi2],[x,y*phi2,0],[y*phi2,0,x])}
+ ;[A,B,C].forEach((V,k)=>{let x=111+209*k;const Q=V.map(([a,b,c])=>{let l=.5+tau*t,m=c*Math.cos(l)-a*Math.sin(l);return [x+48*(a*Math.cos(l)+c*Math.sin(l)),185+48*(b*.9-m*.436),m*.9+b*.436]});
+ V.forEach((p,a)=>V.slice(0,a).forEach((v,b)=>{if(Math.abs(Math.hypot(...combine(v,1,p,-1))-(k?2:Math.sqrt(8)))<1e-6)path([Q[a],Q[b]],Q[a][2]+Q[b][2]<0?pale:blue,2)}));
+ txt(['Tetrahedron','Cube','Icosahedron'][k],x,50);txt(['3','3, 4','3, 5'][k],x,338,green,29)})
+ }else if(i===13){
+ for(let k=1;k<=2;k++){let x=k===1?164:476;poly(x,180,97,5,k,step,green);for(let a=0;a<5;a++)txt(a,...xy(x,187,121,a*tau/5-pi/2),ink,19);txt(k===1?'72° per jump':'144° per jump',x,348,green,25)}
+ }
+ g.restore();$('bar').style.width=100*t+'%'
+}
+function play(b){run=b;$('play').textContent=b?'Ⅱ Pause':'▶ Play'}
+function go(n,start=false){
+ i=(n+scenes.length)%scenes.length;t=0;play(start);
+ $('why').open=false;$('jump').value=i;
+ $('chapter').textContent='PETCOX   /   '+String(i+1).padStart(2,'0')+'   ·   '+scenes[i][0].toUpperCase();
+ $('title').textContent=scenes[i][1];$('caption').innerHTML=scenes[i][2];$('note').textContent=scenes[i][3];
+ Array.from($('dots').children).forEach((b,k)=>b.className=i===k?'on':'');
+ if(!start){$('auto').checked=false;play(true)}
+ draw()
+}
+scenes.forEach(([name],k)=>{let b=document.createElement('button');b.title=(k+1)+' · '+name;b.setAttribute('aria-label',b.title);b.onclick=()=>go(k);$('dots').appendChild(b);$('jump').add(new Option(b.title,k))});
+$('jump').onchange=e=>go(+e.target.value);
+$('next').onclick=()=>go(i+1);$('back').onclick=()=>go(i-1);$('again').onclick=()=>{$('auto').checked=false;go(i,true)};
+$('play').onclick=()=>play(!run);$('why').ontoggle=()=>{if($('why').open)play(false);draw()};
+for(let b of [false,true]){let field=$(b?'dkD':'dkL');field.checked=b===dark;field.onchange=()=>{dark=b;try{localStorage.darkCols=b?'1':'0'}catch{} draw()}}
+window.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight',' ','Home'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(e.key===' ')play(!run);else if(e.key==='Home'){$('auto').checked=true;go(0,true)}else go(i+(e.key==='ArrowLeft'?-1:1))},true);
+window.addEventListener('resize',draw);
+let last=0;
+function tick(now){if(run){t+=Math.min(80,now-last)/13000;if(t>=1){if($('auto').checked){if(i===scenes.length-1){play(false);t=1}else go(i+1,true)}else t=0}draw()}last=now;requestAnimationFrame(tick)}
+const load=()=>go((parseInt(location.hash.slice(1))||1)-1,!parseInt(location.hash.slice(1)));
+window.addEventListener('hashchange',load);load();requestAnimationFrame(tick);
+</script>
+<script>
+// ---------- full screen (whole page, so the controls stay; key f, Esc leaves) ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, el = d.documentElement, w = d.getElementById("fsW"), f = d.getElementById("fsF");
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!w || !f) return; if (!req || !exit) { w.closest(".fs").style.display = "none"; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const sync = () => { f.checked = on(); w.checked = !on(); };
+  const set = want => { if (want === on()) return sync(); try { const p = want ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(sync); } catch (e) { sync(); } };
+  f.onchange = () => set(true); w.onchange = () => set(false);
+  d.addEventListener("fullscreenchange", sync); d.addEventListener("webkitfullscreenchange", sync);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "f" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!on()); });
+  sync();
+})();
+</script>
+<script>
+// ---------- toolbox (the panel under the figure) shown or hidden; key t ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, s = d.getElementById("tbS"), h = d.getElementById("tbH"); if (!s || !h) return;
+  const set = hide => { d.body.classList.toggle("notools", hide); h.checked = hide; s.checked = !hide; window.dispatchEvent(new Event("resize")); };
+  s.onchange = () => set(false); h.onchange = () => set(true);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "t" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!d.body.classList.contains("notools")); });
+  if (/(^|[#&])notools\b/.test(location.hash)) set(true);
+})();
+</script>
+</body>
+</html>
