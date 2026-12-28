@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The length of the base edge · PETCOX</title><meta name="description" content="See why the length of a PETCOX base edge at radius one determines the angle of the third rotation.">
+<style>
+  /* The page is white always. "Dark" changes only the colours drawn on the canvas (COLS below). */
+  :root { --bg:#fff; --fg:#1c1c1c; --mute:#6b6b6b; --line:#d9d6cf; --panel:#f1efe9; --hinge:#096762; --motion:#bc4d2c; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.42 Georgia, "Times New Roman", serif; }
+  .wrap { display:flex; flex-direction:column; height:100vh; }
+  #stage { flex:1 1 auto; min-height:230px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:default; touch-action:none; }
+  /* The title is a full sentence saying what the page shows; it may wrap, and it ends before the buttons on the right. */
+  h1 { position:absolute; left:12px; top:7px; right:196px; font-size:16.5px; line-height:1.28; margin:0; font-weight:normal; pointer-events:none; border-left:3px solid var(--hinge); padding-left:9px; }
+  .hint { position:absolute; left:12px; bottom:5px; color:var(--mute); font-size:12px; pointer-events:none; }
+  .dk { position:absolute; right:10px; top:9px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  aside { flex:0 0 auto; padding:6px 12px 6px; background:var(--panel); border-top:1px solid var(--line); max-height:42vh; overflow:auto; }   /* the figure keeps the larger part */
+  .pt { font-size:15px; border-left:3px solid var(--hinge); padding:1px 0 1px 9px; margin:0 0 7px; }  /* the one sentence a scene is about */
+  p { margin:0 0 6px; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr; gap:0 20px; }
+  h2 { font-size:11.5px; margin:5px 0 3px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:normal; }
+  label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  button { font:inherit; font-size:12.5px; padding:2px 6px; min-width:2.1em; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; cursor:pointer; }
+  button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  input[type=range] { width:100%; margin:0; accent-color:var(--motion); }
+  .ctl { display:grid; grid-template-columns:auto auto 1fr 3.6em; gap:3px 7px; align-items:center; }
+  .ctl .v { text-align:right; font-variant-numeric:tabular-nums; color:var(--mute); font-size:12.5px; }
+  .rows { display:grid; grid-template-columns:auto auto 1fr; gap:0 9px; align-items:baseline; font-size:13px; }
+  .rows .n { font-variant-numeric:tabular-nums; text-align:right; } .rows .w { color:var(--mute); font-size:12px; }
+  .fs { position:absolute; right:10px; top:32px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  .fs label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; }
+  .tb { position:absolute; right:10px; top:55px; z-index:2; display:flex; gap:10px; font-size:13px; white-space:nowrap; }
+  body.notools aside { display:none; }   /* the toolbox can always be hidden: the figure takes the whole page */
+</style>
+<style>
+body{--fg:#152e42;--hinge:#006858;--panel:#f5f7f7;font:15px/1.38 system-ui}
+h1{font:clamp(17px,2.5vw,29px)/1.18 Georgia;top:34px;left:4%;padding-left:13px}
+#chapter{position:absolute;top:10px;left:4%;font:bold 11px system-ui;letter-spacing:2px;color:#006858}
+aside{padding:9px 4% 14px}nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,select{font:14px system-ui;border:1px solid #ccd6d8;background:white;border-radius:7px;padding:7px}
+select{max-width:42vw}#play{background:#16485b;color:white}
+#dots{display:flex;gap:3px;flex:1}#jump{max-width:30vw}#dots button{min-width:0;flex:1;border:0;background:#cbdada;padding:4px}
+#dots .on{background:#c03765}footer{margin-top:9px}summary{cursor:pointer;color:#006858}
+details{max-width:850px;margin:8px auto 0}#note{padding:8px;font:17px/1.42 Georgia}
+#caption{position:absolute;bottom:25px;width:92%;left:4%;font:clamp(16px,2vw,23px)/1.32 Georgia;text-align:center}
+.hint{width:95%;text-align:center;font:11px system-ui}#bar{position:absolute;bottom:0;height:3px;background:#b63361}
+aside{overflow:hidden}#note{max-height:15vh;overflow:auto;white-space:pre-line}#chapter{font-size:10px}#caption{line-height:1.48}button:disabled{opacity:.4;cursor:default}</style></head><body><div class="wrap"><div id="stage"><canvas id="cv"></canvas>
+    <div class="fs" title="Full screen: the whole page, controls included. Key f, or Esc to leave."><label><input type="radio" name="fs" id="fsW" checked> Window</label><label><input type="radio" name="fs" id="fsF"> Full screen</label></div>
+    <div class="tb" title="Show or hide the toolbox under the figure. Key t."><label><input type="radio" name="tb" id="tbS" checked> Tools</label><label><input type="radio" name="tb" id="tbH"> No tools</label></div>
+    <div class="dk"><label><input type="radio" name="dk" id="dkL"> Light</label><label><input type="radio" name="dk" id="dkD"> Dark</label></div>
+<div id="chapter"></div><h1 id="title"></h1><div id="caption"></div>
+<div class="hint">← → scenes · Space pauses · F full screen · T tools · Home restarts</div><div id="bar"></div></div>
+<aside><nav><button id="back">← Back</button><button id="play">Ⅱ Pause</button><button id="next">Next →</button><select id="jump" aria-label="Proof map"></select><button id="again">↻ Replay</button></nav>
+<footer><div id="dots"></div></footer>
+<details id="why"><summary>Proof details for this scene</summary><div id="note"></div></details>
+</aside></div>
+<script>
+const pi = Math.PI, tau = 2*pi, phi = (1+Math.sqrt(5))/2;
+const dot = (u,v) => u.reduce((s,x,i)=>s+x*v[i],0);
+const unit = v => v.map(x=>x/Math.hypot(...v));
+const combine = (u,a,v,b) => u.map((x,i)=>a*x+b*v[i]);
+const normals = [[0,0,0,1],[0,1,1-phi,phi],[0,1,0,0],[1,2-phi,phi-1,0]];
+function reflect(v, chain) {
+  for (const i of chain) {
+    const n=normals[i]; v=combine(v,1,n,-2*dot(v,n)/dot(n,n));
+  }
+  return v;
+}
+const forward = v=>reflect(v,[0,1,3,2]), backward=v=>reflect(v,[2,3,1,0]);
+const v0=unit([-phi,0,1+phi,1]), v3=[-1,0,0,0];
+
+const norm=v=>Math.hypot(...v);
+function edge(a){
+ const p=combine(v0,1-a,v3,a),w=unit(p),B=backward(w),e=combine(B,1,w,-1);
+ return {p,w,B,e,L:norm(e)};
+}
+// An orthonormal chart of the parameter plane. The two unit marks make 60 degrees.
+function chart(a){
+ const p=combine([-.5,-Math.sqrt(3)/2],1-a,[.5,-Math.sqrt(3)/2],a);
+ return [.916515138991168*p[0]+.4*p[1],-.4*p[0]+.916515138991168*p[1]];
+}
+// Use fixed orthonormal bases of Π and its image. The first image axis
+// follows the translated edge from the previous scene at α = 1/2.
+const mid=edge(.5), tangent=unit(combine(v3,1,v0,-1)), ex=unit(mid.e);
+const ey=unit(combine(edge(1).e,1,ex,-dot(edge(1).e,ex)));
+const m2=unit(chart(.5)),t2=unit(combine(chart(1),1,chart(0),-1));
+function F(x){return combine(backward(x),1,x,-1)}
+function imagePoint(x){const e=F(x);return [dot(e,ex),-dot(e,ey)]}
+function ellipseFrame(z){
+ const c=Math.cos(z),s=Math.sin(z),w=combine(mid.w,c,tangent,s);
+ const e=F(w);
+ return {w,e,left:combine(m2,c,t2,s),right:[dot(e,ex),-dot(e,ey)],
+         alpha:Math.abs(c)<1e-10?Infinity:.5+Math.sqrt(3)*s/(2*c)};
+}
+// Solve |F(v0) + a F(v3 - v0)|² = 1 on the affine line.
+const originImage=F(v0),slope=F(combine(v3,1,v0,-1));
+const aa=dot(slope,slope),ab=dot(originImage,slope),ac=dot(originImage,originImage)-1;
+const unitHits=[-1,1].map(sign=>(-ab+sign*Math.sqrt(ab*ab-aa*ac))/aa);
+function angleAt(z){
+ const w=combine(mid.w,Math.cos(z),tangent,Math.sin(z));
+ const q=combine(combine(backward(w),.5,forward(w),.5),1/Math.sqrt(3),w,.5);
+ const u=unit(q),v=unit(combine(w,1,q,-1));
+ // tr(S2^-1 A_w), with tr(S2^-1)=1 in this family.
+ const tr=2*(dot(u,reflect(u,[1,2]))+dot(v,reflect(v,[1,2])))-1;
+ return Math.acos(Math.min(1,Math.max(-1,tr/2-1)))*180/pi;
+}
+// In the parameter plane, reflect about a principal axis of FᵀF.
+const e0=F(mid.w),e1=F(tangent);
+const principal=.5*Math.atan2(2*dot(e0,e1),dot(e0,e0)-dot(e1,e1));
+function pairAt(t){
+ const spread=.35+.88*(1-Math.cos(tau*t))/2;
+ return [principal-spread,principal+spread].map(z=>({...ellipseFrame(z),angle:angleAt(z)}));
+}
+// Family 7. First spectral projection for S1 with cosines ±√3/2.
+function splitData(z){
+ const {w,e}=ellipseFrame(z),B=backward(w);
+ const u=combine(mid.w,Math.sin(z),tangent,-Math.cos(z));
+ const w1=combine(w,.5,combine(B,.5,forward(w),.5),1/Math.sqrt(3));
+ const w2=combine(w,1,w1,-1),a=dot(w1,w1),b=dot(w1,u);
+ const r=[norm(w1),norm(w2)],d=[norm(F(w1)),norm(F(w2))];
+ const h=combine(w1,1,w,-a),cosG=Math.min(1,Math.abs(b)/norm(h));
+ const gamma=Math.acos(cosG);
+ return {z,w,u,w1,w2,a,b,r,d,h,gamma,L:norm(e),theta:angleAt(z)}
+}
+const oval=Array.from({length:241},(_,k)=>ellipseFrame(k*tau/240).right);
+if(typeof module!=='undefined')module.exports={unitHits,F,imagePoint,edge,chart,forward,norm,dot,ellipseFrame};
+</script><script>
+const scenes=[
+['The claim','Claim. A fixed base edge length comes from at most two values of α.','1 · Find the edge vector. &nbsp; 2 · Define the linear map F.<br>3 · Normalize the input. &nbsp; 4 · Follow the image of the circle.','Our goal for each of the ten families. One prescribed angle allows at most two edge lengths, a separate claim. Here we begin the length argument in PETCOX v4, §5 (2026), using the geometry of the linear map. The pictures use T = {5,3,5/2}.'],
+['The line','Choose p on the line through the base vertex and the facet center.','The blue marks are fixed. The pink point moves.<br>p = (1 − α) v̂₀ + α v̂₃','The marks are the unit vectors pointing toward the two landmarks. Here p denotes the point before normalization. The animation samples a finite interval of the line.'],
+['The edge','B − w is the base edge vector from w to its neighbor B.','B = w S₁⁻¹ &nbsp; &nbsp; · &nbsp; &nbsp; B − w = w S₁⁻¹ − w<br>Slide the arrow to the origin. Its length and direction stay the same.','Take α = 0 so the base vertex w is the first blue mark, already a unit vector. Look in the plane spanned by w and B. The dashed line shows the translation by −w. The same subtraction gives the edge vector at any base vertex. See PETCOX v4 §§2–3.'],
+['Direct measurement','For every point p on the line, F(p) is a direction vector of the base edge.','With p as the base vertex, <b>F(p) is the arrow from p to p S₁⁻¹.</b><br>Its length ‖F(p)‖ is the base edge length at this scale.','This is the subtraction from slide 3 for any input x in the parameter plane. The output plane is fixed and drawn at a smaller scale. Feed in the points p of the blue line. Linearity gives F((1 − α) v̂₀ + α v̂₃) = (1 − α) F(v̂₀) + α F(v̂₃), another line.'],
+['Fix a length','On the blue line, at most two choices of α give a prescribed edge length.','<b>Fix the length at 1.</b> The tip of F(p) must lie on the green circle.<br>The blue line meets it twice. Each intersection gives one p on the left.<br><b>Next question.</b> If we fix the angle of S₃ instead, how many lengths can occur?','We are still using p on the original affine line. For any fixed positive length L, intersect its image line with the circle of radius L centered at 0 in the plane of edge vectors. There are at most two intersections. Each gives a unique finite α because F is injective. Indeed F(x) = 0 would imply x S₁⁻¹ = x, and the two twist angles of S₁ exclude nonzero fixed vectors. The limiting direction α = ∞ is outside this affine chart. This only counts parameters for a fixed length.'],
+['The lemma','Lemma. For fixed T, the angle of S₃ depends only on the direction of the base vertex p.','<b>Conclusion.</b> Take the angle of S₃ as the input instead of p.<br>To find all choices of the base vertex p that give this angle, we may replace each p by its normalization <b>w = p / ‖p‖</b>.','We use uniqueness in PETCOX v4, Proposition 3.3. The candidate S₃ is linear and fixes w. Since p = ‖p‖ w, it also fixes p. Conversely a linear candidate fixing p fixes w. The two involution relations involve only S₁, S₂ and S₃. They are unchanged. Thus the unique rotation is the same for every nonzero multiple of p, including −p. This is a statement about the base vertex. No edge vector has been divided by its own length.'],
+['Circle to ellipse','Normalize p to get w, then apply F. As w moves around the unit circle, F(w) traces an ellipse.','<b>Left.</b> Normalize the point p on the blue line to get w = p / ‖p‖.<br><b>Right.</b> Apply the same linear map F from slide 4.<br><b>F(w) = w S₁⁻¹ − w = B − w</b> is the base edge vector.<br>The full circle shows both w and −w for each α. Their arrows have equal length.','For finite α, the normalized points cover an open semicircle. The opposite semicircle gives the negatives of those vectors. The direction parallel to the blue line corresponds to α = ∞. In an orthonormal basis u, v of the parameter plane, the full circle is u cos t + v sin t. By linearity its image is F(u) cos t + F(v) sin t. These two coefficient vectors are independent because S₁ has no nonzero fixed vector, so F is injective. This gives an ellipse centered at 0. We still need to rule out a circle in every family.'],
+
+['Second lemma','Lemma 2. For fixed T and unit vertex w, the edge length L determines the angle of S₃.','<div style="text-align:left;max-width:760px;margin:auto;line-height:1.35"><b>1 · Slides 9–15.</b> From the edge length L, solve for <b>a = ‖w₁‖²</b>. Here w₁ is the projection of the unit vertex w onto the first rotation plane of S₁.<br><b>2 · Slides 16–21.</b> Use a to find the angle γ between the planes fixed by S₂ and by A = S₂S₃.<br><b>3 · Slides 22–24.</b> Use γ and the known turn of S₂ to determine the turn of S₃.</div>','The picture uses T = {5, 3, 5/2}. The proof works for all ten families. Here normalized means that the base vertex is on the unit sphere. We keep the full length of the edge vector. This proof uses PETCOX v4, Lemma 3.2 and Propositions 3.3 and 5.1.\n\n1. What does the edge length tell us? Write L = ‖w S₁⁻¹ − w‖ with ‖w‖ = 1. Both endpoints have norm one. Thus their inner product is 1 − L²/2.\n\nThe rotation S₁ turns two perpendicular planes by distinct angles with cosines c₁ and c₂. Let P be orthogonal projection onto the first plane and put a = ‖Pw‖². The squared length in the other plane is 1 − a. Taking the inner product in each plane gives\n\n1 − L²/2 = c₁ a + c₂ (1 − a).\n\nSince c₁ ≠ c₂, L determines a. Lemma 3.2 gives 0 < a < 1.\n\n2. How does a determine the turn? Let Π be the fixed plane of S₂ and complete w to an orthonormal basis w,u of Π. Put b = ⟨Pw,u⟩. Project first onto the first rotation plane and then back onto Π. This fixed symmetric operator on Π has matrix with rows (a,b) and (b,d). Its trace τ and determinant Δ are independent of w. Consequently\n\nb² = ad − Δ = a(τ − a) − Δ.\n\nThus a determines b².\n\n3. Read the angle from the trace. Let e and f be the two unit vectors obtained by normalizing the components of w in the rotation planes of S₁. By Proposition 3.3, S₃ = S₂⁻¹ A, where A is twice the projection onto span(e,f) minus the identity. Hence\n\ntr S₃ = 2⟨e,e S₂⁻¹⟩ + 2⟨f,f S₂⁻¹⟩ − tr S₂⁻¹.\n\nWrite k for the cosine of the turn of S₂. It fixes Π, so tr S₂⁻¹ = 2 + 2k. For a unit vector z,\n\n⟨z,z S₂⁻¹⟩ = k + (1 − k)(⟨z,w⟩² + ⟨z,u⟩²).\n\nFor e and f the squared w components add to 1. Their u components are b/√a and −b/√(1 − a). Substitution gives\n\ntr S₃ = 2(1 − k)b² / [a(1 − a)].\n\nEvery term on the right is now determined by L and T. Since S₃ fixes the edge plane, its trace is 2 + 2 cos θ₃. This determines θ₃ in [0, π].'],
+["The two planes", "S₁ turns each of two perpendicular planes within itself.", "Look straight at each plane separately. The arrows turn through different angles.<br>For our example T = {5, 3, 5/2}, the turns are 30° and 150°.", "The whole space is E₁ ⊕ E₂. Neither plane is fixed pointwise. In each of the ten families the two unsigned angles φ₁ and φ₂ of S₁ are distinct and lie between 0° and 180°. See PETCOX v4 §3, family table. The moving arrows illustrate the turns. Each chosen orientation makes S₁ turn clockwise."],
+["Split w", "Project the unit vertex w onto the two planes of S₁.", "The two projections add up to w. They are perpendicular.<br><b>Put a = ‖w₁‖². Then ‖w₂‖² = 1 − a.</b>", "Here w₁ and w₂ are the components of a single w. The drawing is a true-size section through those two component vectors, one in each Eᵢ. Since w lies in Π = Fix(S₂), v4 Lemma 3.2 gives 0 < a < 1. Throughout these slides the numerical example uses the same two planes as slide 9."],
+["The neighbor", "To get B, rotate each component of w backwards.", "B = w S₁⁻¹. In each plane the radius stays the same.<br>B₁ = w₁ S₁⁻¹ &nbsp; &nbsp; and &nbsp; &nbsp; B₂ = w₂ S₁⁻¹.", "Take α = ½ for the picture. The green radii show the components of w. The blue radii show the final components of B. Each view uses its own orthonormal coordinates, with the same length scale. The argument applies to any unit w in Π."],
+["Two chords", "Each component of the edge is a chord in one rotation plane.", "The pink arrow in Eᵢ is Bᵢ − wᵢ. Call its length dᵢ.<br>The two pink arrows together give B − w.", "A chord joins two points of a circle. Both endpoints wᵢ and Bᵢ have radius ‖wᵢ‖. Linearity gives B − w = (B₁ − w₁) + (B₂ − w₂). The two components are perpendicular because their planes are perpendicular."],
+["Add squares", "The two chords give the two legs of a right triangle.", "The diagonal is the whole edge vector. Its length is L.<br><b>L² = d₁² + d₂².</b>", "Translate the second component so that it starts at the tip of the first. This preserves both its length and its direction. The picture lies in the plane of the two chord vectors and uses their actual lengths. Orthogonality is essential here."],
+["One chord", "The turn in each plane fixes the ratio of chord length to radius.", "The radius is rᵢ = ‖wᵢ‖. The ratio dᵢ / rᵢ stays fixed.<br>Its square is <b>kᵢ = 2 − 2 cos φᵢ</b>, so dᵢ² = kᵢ rᵢ².", "The triangle has two sides of length rᵢ = ‖wᵢ‖ and included angle φᵢ. Its third side satisfies dᵢ² = rᵢ² + rᵢ² − 2rᵢ² cos φᵢ. Each kᵢ depends only on the fixed family. The two turns are different, so the two kᵢ are different."],
+["Recover the split", "The edge length L determines both radii r₁ and r₂.", "Knowing a gives both radii. &nbsp; <b>r₁ = √a &nbsp; and &nbsp; r₂ = √(1 − a).</b>", "For a given T the factors k₁ and k₂ are known. Label the planes so k₁ < k₂. Then L² is a weighted average of k₁ and k₂. Solving gives a uniquely, even if several different vertices give the same L. We have recovered sizes only."],
+["The involution", "A = S₂ S₃ reflects each Eᵢ across the line through wᵢ.", "The dashed line in each plane stays fixed under the reflection.<br>Together the two lines span the plane H fixed pointwise by A.", "Recall PETCOX v4 Proposition 3.3. The relations imply A² = I and A S₁ A = S₁⁻¹. Thus A preserves the two distinct eigenspaces of S₁ + S₁⁻¹. On each it reverses a rotation through an angle strictly between 0 and π, so it acts by reflection. Since A fixes w, it fixes each nonzero component. In the illustration the colored pair in each plane consists of a test point and its reflected image."],
+["Two fixed planes", "The fixed planes of S₂ and A both contain w.", "Π = Fix(S₂) &nbsp; &nbsp; and &nbsp; &nbsp; H = span(w₁,w₂) = Fix(A).<br>Look perpendicular to w. Each plane leaves one line in that space.", "S₂ fixes w by construction. A fixes w₁ and w₂, so it fixes w = w₁ + w₂. In the three-space perpendicular to w, choose a unit u on the line left by Π and a unit v on the line left by H. Their unsigned line angle γ is the angle we need. We show their exact two-dimensional section. If the lines coincide, γ = 0."],
+["Remove w", "Subtract the component along w from w₁ to find the second direction in H.", "Since ⟨w₁,w⟩ = ‖w₁‖² = a, the projection is a w.<br><b>h = w₁ − a w</b> lies in H and is perpendicular to w.", "The drawing uses an orthonormal frame in H with w horizontal. Decompose w₁ into its projection a w and the remaining vector h. By Pythagoras, ‖h‖² = ‖w₁‖² − a² = a(1 − a). This is positive, so v = h / ‖h‖ is well defined."],
+["Measure the angle", "To find γ, project h onto the line in Π perpendicular to w.", "Let b = ⟨w₁,u⟩. Since u is perpendicular to w, ⟨h,u⟩ = b.<br><b>cos² γ = b² / [a(1 − a)].</b> We still need b².", "Here u is a unit vector in Π perpendicular to w. Choose its sign so that the projection is nonnegative in the drawing. By the previous slide, ‖h‖² = a(1 − a). The scalar projection has absolute value |b|. The right triangle gives cos γ = |b| / ‖h‖. The formula also holds for coincident or perpendicular lines."],
+["A fixed operation", "Project from Π to E₁ and then back to Π. Call this map Q.", "The planes stay fixed. Only the basis w,u of Π moves.<br>Starting at w, the first projection gives w₁. The second gives <b>Qw = a w + b u</b>.", "The picture shows the result in Π. The intermediate vector w₁ generally lies outside Π. For x,y in Π, ⟨Qx,y⟩ equals the inner product of their projections onto E₁, so Q is symmetric. The first column of Q in the orthonormal basis w,u consists of ⟨w₁,w⟩ = a and ⟨w₁,u⟩ = b. Here Qw denotes applying the projection operator to w."],
+["Recover b²", "Once we know a, the trace and determinant of Q give b².", "The matrix changes with the basis. Its trace τ and determinant Δ stay fixed.<br>So L determines a, then b², then cos² γ.", "Write the other diagonal entry as d. Since τ = a + d and Δ = ad − b², eliminating d gives b² = a(τ − a) − Δ. In the illustrated family τ = 1 and Δ = 1/36. Although the direction w may not be unique, Q itself depends only on the original planes Π and E₁."],
+["The product", "The angle between the axes of S₂ and A determines the turn of S₃.", "Work perpendicular to w. Let c be the cosine of the turn of S₂ about u.<br>A fixes v and reverses the two perpendicular directions. Now use <b>S₃ = S₂⁻¹ A</b>.", "In this three-space let R be the restriction of S₂⁻¹, with rotation cosine c. The restriction of A is 2Pᵥ − I, where Pᵥ is projection onto the line through v. Both maps fix the omitted w coordinate. Hence the three-dimensional trace of S₃ is 2⟨v,vR⟩ − tr R. The trace of R is 1 + 2c. Splitting v along u and perpendicular to u gives ⟨v,vR⟩ = cos² γ + c sin² γ. The next slide carries out the substitution."],
+["Read the turn", "The trace gives the angle of S₃.", "Here c is the cosine of the fixed turn of S₂. We restore the fixed w coordinate by adding 1.<br>On [0°, 180°] the cosine determines the angle uniquely.", "For an orthogonal map R and unit v, the trace of R followed by projection onto v is ⟨v,vR⟩, as is immediate in a basis starting with v. In four dimensions S₃ fixes the two-dimensional base edge plane, so its trace is 2 + 2 cos θ₃. No classification of finite groups is used in Lemma 2."],
+["Lemma 2 proved", "Equal edge lengths at radius 1 give equal turns of S₃.", "<b>L determines a. Then a determines b², hence the angle between the planes.</b><br>The product formula now determines θ₃. This proves Lemma 2.", "The argument applies to all ten families. It is a geometric version of the calculation in PETCOX v4 §5. The drawing again uses family 7. This implication goes from length to angle. Bounding how many lengths yield a prescribed angle is a further step."]
+];
+const $=s=>document.getElementById(s),cv=$('cv'),g=cv.getContext('2d'),ink='#19364b',grey='#536b7c',rose='#bd345d',blue='#2766b1',green='#007c66',gold='#ae601a',pale='#ccdade';
+let i=0,t=0,run=true,dark=false;
+try{dark=localStorage.darkCols==='1'}catch{}
+const xy=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];
+function path(ps,c=ink,w=2,d=[]){g.beginPath();ps.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.stroke();g.setLineDash([])}
+function ball(x,y,c,r=8){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()}
+function txt(s,x,y,c=ink,n=22){g.font=n+'px Georgia';g.textAlign='center';g.fillStyle=c;g.fillText(s,x,y)}
+function disk(x,y,r,c){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill()}
+function arc(x,y,r,a,b,c){g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=4;g.stroke()}
+function fixedReading(label,value,decimal,y,places){
+ g.save();
+ g.fillStyle=blue;
+ g.textAlign='right';
+ g.font='21px Georgia';
+ g.fillText(label,decimal-34,y);
+ g.font='20px Menlo, Consolas, monospace';
+ const [whole,fraction]=value.toFixed(places).split('.');
+ g.fillText(whole,decimal,y);
+ g.textAlign='left';
+ g.fillText('.'+fraction,decimal,y);
+ g.restore();
+}
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ const top=Math.max(85,$('title').offsetHeight+42),bottom=$('caption').offsetHeight+34,s=Math.min(W/640,(H-top-bottom)/380);
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.save();g.translate(W/2,(H+top-bottom)/2);g.scale(s,s);g.translate(-320,-190);g.filter=dark?'brightness(145%) saturate(145%)':'none';
+
+ const mix=(x,y,u)=>x+(y-x)*u, smooth=x=>.5-.5*Math.cos(pi*Math.min(1,Math.max(0,x)));
+ function arrow(A,B,c){
+  const a=Math.atan2(B[1]-A[1],B[0]-A[0]);path([A,B],c,4);
+  path([xy(...B,14,a-.45+pi),B,xy(...B,14,a+.45+pi)],c,4)
+ }
+ const a=.5-.68*Math.cos(tau*t+1.45);
+ if(i===0){
+  txt('One prescribed angle',320,47,ink,27);
+  for(let k of [-1,1]){
+   const x=320+145*k;path([[320,65],[x,127]],pale,3);
+   txt('Length '+(k<0?'A':'B'),x,160,blue,24);
+   for(let j of [-1,1]){
+    const X=x+j*62;path([[x,179],[X,252]],pale,3);
+    ball(X,252,rose,9);txt('α'+['₁','₂','₃','₄'][(k+1)+(j+1)/2],X,292,rose,26)
+   }
+  }
+  txt('At most 2 × 2 = 4 parameters',320,359,green,25)
+ }else if(i===1){
+  const P=b=>[130+380*b,275-166*b];path([P(-.29),P(1.29)],pale,3);path([P(0),P(1)],blue,3);
+  for(let b of [0,1])ball(...P(b),blue,9);
+  txt('Base vertex',130,316);txt('Facet center',510,151);
+  const [x,y]=P(a);ball(x,y,rose,11);txt('p',x,y-23,rose,29);txt('α = '+a.toFixed(2),320,361,grey)
+ }else if(i===2){
+  const {L}=edge(0);
+  const x=286,y=291,r=216,h=r*L/2,k=Math.sqrt(r*r-h*h);
+  const O=[x,y],W=[x-h,y-k],B=[x+h,y-k];
+  path([W,O,B],grey,2);path([W,B],pale,4);
+  ball(...W,green,8);ball(...B,blue,8);ball(...O,ink,6);
+  txt('w',W[0],W[1]-20,green,28);txt('B',B[0],B[1]-20,blue,28);txt('0',x-21,y+24,ink,21);
+  const u=smooth((t-.2)*3)-smooth((t-.72)*4);
+  const start=[x-h+u*h,y-k+u*k],end=[x+h+u*h,start[1]];
+  path([B,[x+2*h,y]],pale,2,[5,5]);arrow(start,end,rose);
+  txt('B − w',x+u*h,start[1]-18,rose,22);
+  txt('α = 0     ·     w is the base vertex of T.',320,362,grey,20)
+ }else if(i===4){
+  const O=[146,190],R=[477,190],P=b=>combine(O,1,chart(b),108);
+  const Q=b=>combine(R,1,imagePoint(combine(v0,1-b,v3,b)),92);
+  txt('Point p on the line',146,32,blue,21);txt('‖F(p)‖ = 1',477,32,green,23);
+  txt('F',319,175,ink,26);arrow([280,190],[358,190],ink);
+  path([P(-.53),P(1.31)],blue,2);path([Q(-.60),Q(1.07)],blue,2);
+  for(const j of [0,1])ball(...P(j),blue,5);
+  arc(...R,92,0,tau,green);
+  for(const b of unitHits)path([R,Q(b)],grey,1.6,[5,4]);
+  const k=t<.5?0:1,chosen=unitHits[k];
+  arrow(R,Q(chosen),rose);ball(...R,ink,5);txt('0',R[0]-13,R[1]-12,ink,20);
+  for(let j=0;j<2;j++){
+   const b=unitHits[j],c=j===k?rose:gold;
+   for(const pos of [P(b),Q(b)])ball(...pos,c,j===k?10:7);
+   txt(j?'α₂':'α₁',P(b)[0]+7,P(b)[1]+33,c,22);
+   txt(j?'α₂':'α₁',Q(b)[0]+(j?19:-24),Q(b)[1]+(j?24:2),c,22);
+   txt((j?'α₂ ≈ ':'α₁ ≈ ')+b.toFixed(3),185+j*270,353,c,23)
+  }
+ }else if(i===5){
+  txt('Let w = p / ‖p‖. We claim that S₃(p) = S₃(w).',320,32,green,24);
+  txt('1   A linear rotation fixes p exactly when it fixes w.',320,91,ink,21);
+  txt('p R = p    ⇔    (p / ‖p‖) R = p / ‖p‖',320,134,blue,24);
+  path([[48,161],[592,161]],pale,1.5);
+  txt('2   The other two conditions do not involve p.',320,203,ink,21);
+  txt('(S₂ R)² = I           (S₁ S₂ R)² = I',320,245,blue,25);
+  path([[48,272],[592,272]],pale,1.5);
+  txt('3   The same conditions determine a unique rotation.',320,311,ink,21);
+  txt('S₃(p) = S₃(w)',320,360,green,27)
+ }else if(i===7||i===23){
+  const pair=pairAt(t),O=[161,189],Q=v=>combine(O,1,v,75);
+  txt('Edge vectors',161,28,ink,22);
+  path(oval.map(Q),pale,3);
+  arc(...O,75*norm(pair[0].e),0,tau,'#dfebe7');
+  txt('Length',406,53,grey,20);txt('S₃ angle',551,53,grey,20);
+  for(const [j,p] of pair.entries()){
+   const c=j?blue:rose,Y=134+105*j,V=Q(p.right);
+   arrow(O,V,c);ball(...V,c,7);
+   ball(335,Y-6,c,6);txt(norm(p.e).toFixed(3),406,Y,c,23);
+   txt(p.angle.toFixed(2)+'°',551,Y,c,23)
+  }
+  ball(...O,ink,5);path([[327,183],[607,183]],pale,1);
+  txt('Equal lengths give equal turns of S₃.',320,363,green,22)
+ }else if(i>=8&&i<=22){
+  const j=i+1, wave=Math.sin(tau*t),sweep=smooth((t-.08)/.58);
+  const z=[10,13,14,15,17,18,19,20,21].includes(j)?.26*wave:0;
+  const D=splitData(z),{w,u,w1,w2,a:A,b,r,d,h,gamma:G,L}=D;
+  const fmt=x=>x.toFixed(3),line=y=>path([[52,y],[588,y]],pale,1.4);
+  const label=(str,y,c=ink,n=23)=>txt(str,320,y,c,n);
+  const eq=(str,y,c=ink,n=25)=>{g.save();g.fillStyle='#f1f6f6';g.fillRect(32,y-40,576,63);label(str,y,c,n);g.restore()};
+  const O=[320,189],angles=[pi/6,5*pi/6];
+  if([9,11,12,14,16].includes(j)){
+   path([[320,48],[320,322]],pale,1.3);
+   for(let k=0;k<2;k++){
+    const x=161+318*k,y=j===14?160:188,C=[x,y],rr=j===9||j===16?106:(j===14?112:132)*r[k],ph=angles[k];
+    const id=k?'₂':'₁',start=j===9?-0.16:-pi/2+ph/2;
+    const P=xy(x,y,rr,start),B=xy(x,y,rr,start-ph);
+    txt('E'+id,x,29,ink,25);arc(x,y,rr,0,tau,pale);
+    if(j===16){
+     const m=.49+.19*wave;
+     path([[x-125,y],[x+125,y]],green,2,[5,4]);arrow(C,[x+86,y],green);
+     const U=xy(x,y,rr,m),V=xy(x,y,rr,-m);
+     path([U,V],grey,1.5,[4,4]);path([U,C,V],pale,2);
+     ball(...U,blue,8);ball(...V,rose,8);txt('w'+id,x+40,y+25,green,22);
+     txt('Reflection in ℝw'+id,x,348,ink,21)
+    }else if(j===9){
+     const phi=start+ph*sweep;path([C,xy(x,y,rr,start+ph)],green,1,[4,5]);
+     path([C,P],grey,2,[5,4]);arrow(C,xy(x,y,rr,phi),green);
+     if(phi>start)arc(x,y,44,start,phi,green);
+     txt('S₁ turns by '+(k?'150°':'30°'),x,348,green,22)
+    }else{
+     const U=xy(x,y,rr,start-ph*(j===11?sweep:1));
+     path([C,P],green,3);path([C,U],blue,3);
+     if(j!==11||sweep>.01)arc(x,y,rr*.38,start-ph*(j===11?sweep:1),start,gold);
+     ball(...P,green,6);ball(...U,blue,6);
+     if(j!==11){arrow(P,B,rose);if(j===12)ball(...combine(P,1-sweep,B,sweep),rose,5)}else{path([C,B],blue,1,[4,4]);ball(...B,blue,4)}
+     if(j===14){
+      g.save();g.font='19px Menlo, monospace';g.textAlign='right';
+      g.fillStyle=green;g.fillText('r'+id+' = '+fmt(r[k]),x+58,297);
+      g.fillStyle=rose;g.fillText('d'+id+' = '+fmt(d[k]),x+58,329);
+      g.fillStyle=ink;g.fillText('d'+id+' / r'+id+' = '+fmt(d[k]/r[k]),x+58,363);
+      g.restore()
+     }else{
+      txt('w'+id,...xy(x,y,rr+23,start),green,20);
+      txt('B'+id,...xy(x,y,rr+23,start-ph),blue,20);
+      txt(j===11?'Back by '+(k?'150°':'30°'):'d'+id+' = '+fmt(d[k]),x,348,j===11?blue:rose,22)
+     }
+    }
+    ball(...C,ink,4)
+   }
+  }else if(j===10||j===13){
+   const split=j===10,origin=[117,296],lengths=split?r:d;
+   const factor=split?265:208,dx=factor*lengths[0],dy=factor*lengths[1];
+   const A1=[117+dx,296],A2=[117,296-dy],tip=[117+dx,296-dy];
+   path([origin,A2,tip],pale,2,[5,5]);arrow(origin,A1,green);arrow(A1,tip,blue);
+   path([[A1[0]-14,296],[A1[0]-14,282],[A1[0],282]],grey,1.5);
+   arrow(origin,tip,rose);ball(...origin,ink,5);
+   txt(split?'w₁':'d₁',117+dx/2,322,green,23);
+   txt(split?'w₂':'d₂',A1[0]+25,296-dy/2,blue,23);
+   txt(split?'w':'L',117+dx*.45-17,296-dy*.45-10,rose,25);
+   const x=510;
+   txt(split?'‖w₁‖²':'d₁²',x,78,green,22);txt(fmt(lengths[0]**2),x,109,green,23);
+   txt(split?'‖w₂‖²':'d₂²',x,162,blue,22);txt(fmt(lengths[1]**2),x,193,blue,23);
+   path([[441,221],[580,221]],pale,2);
+   txt((split?'‖w‖² = 1':'L² = '+fmt(L*L)),x,265,rose,23);
+   label(split?'w = w₁ + w₂':'L² = d₁² + d₂²',365,ink,24)
+  }else if(j===15){
+   label('Slide 13. The two chords are perpendicular.',21,grey,20);
+   label('L² = d₁² + d₂²',53,ink,25);
+   line(69);
+   label('Slide 14. Each squared ratio kᵢ = (dᵢ / rᵢ)² is fixed.',96,grey,20);
+   label('d₁² = k₁ r₁²           d₂² = k₂ r₂²',129,green,24);
+   line(146);
+   label('Substitute both expressions. Use r₁² = a and r₂² = 1 − a.',177,grey,20);
+   label('L² = k₁ r₁² + k₂ r₂² = k₁ a + k₂ (1 − a)',214,ink,24);
+   label('k₂ − L² = (k₂ − k₁) a',254,ink,23);
+   label('The turns differ, so k₁ ≠ k₂. We can solve for a.',294,grey,20);
+   eq('a = ‖w₁‖² = r₁² = (k₂ − L²) / (k₂ − k₁)',353,rose,25)
+  }else if(j===17||j===19){
+   const x=226,y=268,O=[x,y],isH=j===19;
+   const radius=isH?304*norm(h):154;
+   const V=xy(x,y,radius,-G),U=[V[0],y];
+   label(isH?'In the plane of u and h':'Cross section perpendicular to w',34,grey,21);
+   path([[41,y],[585,y]],blue,2);path([xy(x,y,112,pi-G),xy(x,y,204,-G)],green,2);
+   arrow(O,[470,y],blue);arrow(O,V,green);arc(x,y,56,-G,0,gold);
+   txt('γ',...xy(x,y,79,-G/2),gold,22);
+   txt(isH?'h':'v  in H',V[0],V[1]-21,green,22);
+   txt(isH?'u':'u  in Π',509,y+28,blue,21);
+   if(isH){
+    path([V,U],rose,2,[5,5]);path([O,U],rose,4);
+    path([[U[0]-10,y],[U[0]-10,y-10],[U[0],y-10]],grey,1.4);
+    txt('|b|',(x+U[0])/2,y+29,rose,21)
+   }
+   ball(...O,ink,5);label(isH?'|b| = '+fmt(Math.abs(b))+'       ‖h‖ = '+fmt(norm(h)):'γ is the smaller angle between these lines.',361,ink,21)
+  }else if(j===18){
+   const x=119,y=248,sc=354,W=[x+sc,y],P=[x+sc*A,y],V=[P[0],y-sc*norm(h)];
+   path([[57,y],[554,y]],pale,2);arrow([x,y],W,blue);arrow([x,y],V,green);
+   arrow(P,V,rose);path([[P[0]-12,y],[P[0]-12,y-12],[P[0],y-12]],grey,1.6);
+   ball(x,y,ink,4);ball(...P,blue,5);txt('w',W[0]+24,y+6,blue,25);
+   txt('w₁',V[0]-13,V[1]-15,green,24);txt('h',P[0]+22,(V[1]+y)/2,rose,23);
+   txt('a w',P[0],y+27,blue,22);
+   label('‖h‖² = ‖w₁‖² − a² = a(1 − a)',340,ink,25)
+  }else if(j===20){
+   const O=[153,192],p=ellipseFrame(z).left,U=ellipseFrame(z-pi/2).left;
+   const W=combine(O,1,p,109),V=combine(O,1,U,109),H=combine(O,1,p,109*A),Q=combine(H,1,U,109*b);
+   arc(...O,109,0,tau,pale);
+   path([combine(O,1,p,-116),W],blue,1.7);path([combine(O,1,U,-116),V],green,1.7);
+   path([H,Q],rose,2,[4,4]);arrow(O,Q,rose);ball(...Q,rose,6);
+   txt('w',...combine(O,1,p,132),blue,22);txt('u',...combine(O,1,U,132),green,22);
+   txt('Π',155,355,grey,24);
+   txt('w   →   w₁   →   Qw',462,80,ink,24);
+   txt('Qw = a w + b u',462,149,rose,25);
+   txt('a = '+fmt(A),462,225,blue,22);txt('b = '+fmt(b),462,266,green,22);
+   txt('The pink arrow is Qw.',462,331,grey,18)
+  }else if(j===21){
+   label('Q in the moving basis w, u',32,grey,21);
+   path([[214,62],[198,62],[198,164],[214,164]],ink,2);
+   path([[426,62],[442,62],[442,164],[426,164]],ink,2);
+   for(let k=0;k<4;k++)txt(['a','b','b','d'][k]+' = '+fmt([A,b,b,1-A][k]),264+113*(k%2),101+44*Math.floor(k/2),[blue,rose,rose,green][k],19);
+   label('τ = a + d                  Δ = ad − b²',219,ink,24);
+   label('d = τ − a',263,grey,22);
+   eq('b² = a(τ − a) − Δ',334,rose,28)
+  }else if(j===22){
+   label('Drop the common fixed coordinate w.',33,grey,22);
+   label('R = S₂⁻¹                 A = 2Pᵥ − I',92,green,25);
+   label('R rotates about u.      Pᵥ projects onto v.',135,grey,20);
+   eq('tr₃(S₃) = 2 ⟨v, vR⟩ − tr₃(R)',210,ink,25);
+   label('Along u, the component of v stays fixed.',284,blue,21);
+   label('⟨v, vR⟩ = cos² γ + c sin² γ',337,rose,26)
+  }else if(j===23){
+   label('Restore w. Use tr₃(R) = 1 + 2c.',34,grey,22);
+   label('tr₄(S₃) = 1 + 2(cos² γ + c sin² γ) − (1 + 2c)',96,ink,22);
+   label('= 2(1 − c) cos² γ',151,blue,26);
+   line(184);label('S₃ fixes a plane and turns by θ₃ on its complement.',224,ink,21);
+   eq('2 + 2 cos θ₃ = 2(1 − c) cos² γ',300,green,26);
+   label('The right side is determined by L.',365,grey,20)
+  }
+ }else if(i===3||i===6){
+  const O=[146,190],R=[491,190],P=v=>combine(O,1,v,108),Q=v=>combine(R,1,v,72);
+  const raw=b=>combine(v0,1-b,v3,b), out=b=>Q(imagePoint(raw(b)));
+  const phase=i===3?0:2;
+  const b=phase===0?.5+.58*Math.sin(tau*t):.5;
+  const pt=ellipseFrame(tau*t);
+  const X=phase?P(pt.left):P(chart(b));
+  const Y=phase?Q(pt.right):out(b);
+  txt(phase?'Unit vector w':'Point p on the line',146,32,phase?green:blue,21);
+  txt(phase?'Edge vector F(w)':'Image F(p)',491,32,phase?rose:blue,21);
+  txt('F',319,175,ink,26);arrow([280,190],[358,190],ink);
+  if(phase)arc(...O,108,0,tau,pale);
+  g.globalAlpha=phase===2?.22:1;
+  path([P(chart(-.43)),P(chart(1.22))],blue,2);if(!phase)path([out(-.43),out(1.22)],blue,2);
+  for(const j of [0,1]){ball(...P(chart(j)),blue,5);if(!phase)ball(...out(j),blue,5)}
+  if(phase===0){
+   const A=P(chart(0)),D=P(chart(1));
+   path([[A[0],A[1]-9],[A[0],A[1]-28]],blue,1);
+   txt('Base vertex',A[0]+3,A[1]-35,blue,17);
+   path([[D[0]+9,D[1]+3],[D[0]+31,D[1]+19]],blue,1);
+   txt('Facet center',D[0]+58,D[1]+37,blue,17)
+  }
+  g.globalAlpha=1;
+  if(phase===2){
+   path(oval.map(Q),'#e5a5b8',3);
+   path([combine(O,1,pt.left,-130),combine(O,1,pt.left,130)],grey,1,[4,5]);
+   if(pt.alpha>-.43&&pt.alpha<1.22)ball(...P(chart(pt.alpha)),rose,6)
+  }
+  arrow(O,X,phase?green:blue);arrow(R,Y,phase?rose:blue);
+  ball(...O,ink,5);ball(...R,ink,5);ball(...X,phase?green:blue,7);ball(...Y,phase?rose:blue,7);
+  if(phase===2){
+   txt('α = '+(Number.isFinite(pt.alpha)?pt.alpha.toFixed(2):'∞'),146,355,grey,21);
+   txt('Length = '+norm(pt.e).toFixed(3),491,355,rose,21)
+  }else {
+   fixedReading('α =',b,158,295,2);
+   fixedReading('‖F(p)‖ =',norm(F(raw(b))),518,295,3);
+   txt('Define a map F by  F(x) = x S₁⁻¹ − x.',320,355,green,26)
+  }
+ }
+ g.restore();$('bar').style.width=100*t+'%'
+}
+function play(b){run=b;$('play').textContent=b?'Ⅱ Pause':'▶ Play'}
+function go(n){
+ if(n<0||n>=scenes.length)return;
+ i=n;t=0;play(true);
+ $('back').disabled=i===0;
+ $('next').disabled=i===scenes.length-1;
+ const hash='#'+(i+1)+(location.hash.includes('notools')?'&notools':'');
+ if(location.hash!==hash){
+   try{history.replaceState(null,'',hash)}catch{location.hash=hash}
+ }
+ $('why').open=false;$('jump').value=i;
+ $('chapter').textContent='PETCOX   /   '+String(i+1).padStart(2,'0')+'   ·   '+scenes[i][0].toUpperCase();
+
+
+ $('title').textContent=scenes[i][1];$('caption').innerHTML=scenes[i][2];$('note').textContent=scenes[i][3];
+ Array.from($('dots').children).forEach((b,k)=>b.className=i===k?'on':'');
+
+ draw()
+}
+scenes.forEach(([name],k)=>{let b=document.createElement('button');b.title=(k+1)+' · '+name;b.setAttribute('aria-label',b.title);b.onclick=()=>go(k);$('dots').appendChild(b);$('jump').add(new Option(b.title,k))});
+$('jump').onchange=e=>go(+e.target.value);
+$('next').onclick=()=>go(i+1);$('back').onclick=()=>go(i-1);$('again').onclick=()=>go(i);
+$('play').onclick=()=>play(!run);$('why').ontoggle=()=>{if($('why').open)play(false);draw()};
+for(let b of [false,true]){let field=$(b?'dkD':'dkL');field.checked=b===dark;field.onchange=()=>{dark=b;try{localStorage.darkCols=b?'1':'0'}catch{} draw()}}
+window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(TEXTAREA)$/.test(e.target.tagName))return;if(!['ArrowLeft','ArrowRight',' ','Home'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(e.key===' ')play(!run);else if(e.key==='Home'){go(0)}else go(i+(e.key==='ArrowLeft'?-1:1))},true);
+window.addEventListener('resize',draw);
+let last=0;
+function tick(now){if(run){t+=Math.min(80,now-last)/13000;if(t>=1)t-=1;draw()}last=now;requestAnimationFrame(tick)}
+const load=()=>go(Math.max(1,Math.min(scenes.length,parseInt(location.hash.slice(1))||1))-1);
+window.addEventListener('hashchange',load);load();requestAnimationFrame(tick);
+</script>
+<script>
+// ---------- full screen (whole page, so the controls stay; key f, Esc leaves) ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, el = d.documentElement, w = d.getElementById("fsW"), f = d.getElementById("fsF");
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!w || !f) return; if (!req || !exit) { w.closest(".fs").style.display = "none"; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const sync = () => { f.checked = on(); w.checked = !on(); };
+  const set = want => { if (want === on()) return sync(); try { const p = want ? req.call(el) : exit.call(d); if (p && p.catch) p.catch(sync); } catch (e) { sync(); } };
+  f.onchange = () => set(true); w.onchange = () => set(false);
+  d.addEventListener("fullscreenchange", sync); d.addEventListener("webkitfullscreenchange", sync);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "f" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!on()); });
+  sync();
+})();
+</script>
+<script>
+// ---------- toolbox (the panel under the figure) shown or hidden; key t ----------
+if (typeof document !== "undefined") (function () {
+  const d = document, s = d.getElementById("tbS"), h = d.getElementById("tbH"); if (!s || !h) return;
+  const set = hide => { d.body.classList.toggle("notools", hide); h.checked = hide; s.checked = !hide; window.dispatchEvent(new Event("resize")); };
+  s.onchange = () => set(false); h.onchange = () => set(true);
+  d.addEventListener("keydown", e => { const t = e.target, typing = t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(range|radio|checkbox|button)$/.test(t.type));
+    if (e.key === "t" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) set(!d.body.classList.contains("notools")); });
+  if (/(^|[#&])notools\b/.test(location.hash)) set(true);
+})();
+</script>
+</body>
+</html>
